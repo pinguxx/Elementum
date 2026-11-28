@@ -9,13 +9,13 @@
 
 | Field | Verified Value |
 | :--- | :--- |
-| **Package & Version** | `@wcomp/elementum@0.8.8` |
-| **Git Commit SHA (HEAD)** | `c87f4da` |
-| **Audit Date (UTC)** | `2026-11-26` |
+| **Package & Version** | `@wcomp/elementum@0.9.0` |
+| **Git Commit SHA (HEAD)** | `5a463ee` |
+| **Audit Date (UTC)** | `2026-11-28` |
 | **Runtime Dependencies** | **0 (Verified)** (optional React `peerDependencies`: `>=18.0.0`) |
-| **Registered Components** | **113** Custom Elements (`113` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |
-| **Canonical MCP Endpoint** | `https://elementum-sage.vercel.app/mcp` (**113** component specs) |
-| **Gated Entrypoint Budgets** | **90** ESM entrypoints tracked in [size-budget.json](./size-budget.json) |
+| **Registered Components** | **115** Custom Elements (`115` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |
+| **Canonical MCP Endpoint** | `https://elementum-sage.vercel.app/mcp` (**115** component specs) |
+| **Gated Entrypoint Budgets** | **91** ESM entrypoints tracked in [size-budget.json](./size-budget.json) |
 
 ### Toolchain Versions Used
 

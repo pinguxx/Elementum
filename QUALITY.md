@@ -9,12 +9,12 @@
 - **🔵 Stable**: Catalog schema verified + instantiated in unit tests + explicit `test()` coverage.
 - **🟡 Experimental**: Covered by automated catalog schema & mount contract tests (`Catalog Contract 1–6`), pending dedicated behavior & browser E2E suites.
 
-## Summary (`@wcomp/elementum@0.8.8`)
+## Summary (`@wcomp/elementum@0.9.0`)
 
 - **Total Registered Custom Elements**: **115**
-- **🟢 Production Verified**: **114**
+- **🟢 Production Verified**: **115**
 - **🔵 Stable**: **0**
-- **🟡 Experimental**: **1**
+- **🟡 Experimental**: **0**
 - **Instantiated in Unit Tests**: **115 / 115**
 - **Dedicated `test()` Blocks**: **97 / 115**
 - **Direct Real-Browser Playwright E2E**: **115 / 115** (Chromium, Firefox, WebKit)
@@ -37,7 +37,7 @@
 | `<el-badge>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-border-beam>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-bottom-nav>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
-| `<el-bottom-nav-item>` | 🟡 Experimental | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
+| `<el-bottom-nav-item>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-breadcrumb>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-breadcrumb-item>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-button>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |

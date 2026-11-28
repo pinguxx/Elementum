@@ -5844,5 +5844,32 @@ export const components = {
         "code": "<el-bottom-nav value=\"home\">\n  <el-bottom-nav-item value=\"home\" label=\"Home\"></el-bottom-nav-item>\n  <el-bottom-nav-item value=\"inbox\" label=\"Inbox\" badge=\"128\"></el-bottom-nav-item>\n  <el-bottom-nav-item value=\"profile\" label=\"Profile\"></el-bottom-nav-item>\n</el-bottom-nav>"
       }
     ]
+  },
+  "el-bottom-nav-item": {
+    "tag": "el-bottom-nav-item",
+    "name": "Bottom Nav Item",
+    "category": "navigation",
+    "description": "Individual tab item inside el-bottom-nav with optional href, icon slot, aria-current=\"page\", and 99+ capped badge pill.",
+    "formAssociated": false,
+    "props": [
+      { "name": "value", "type": "text", "default": "home", "description": "Item identifier value." },
+      { "name": "label", "type": "text", "default": "Home", "description": "Visible item label." },
+      { "name": "href", "type": "text", "default": "", "description": "Optional link URL." },
+      { "name": "badge", "type": "text", "default": "", "description": "Optional badge text or numeric count (values above 99 cap at 99+)." },
+      { "name": "active", "type": "boolean", "default": false, "description": "Marks item active with aria-current=\"page\"." },
+      { "name": "disabled", "type": "boolean", "default": false, "description": "Disables activation." },
+      { "name": "haptic", "type": "boolean", "default": false, "description": "Opt-in coarse-pointer tactile vibration." }
+    ],
+    "slots": [
+      { "name": "icon", "description": "Optional icon slot." },
+      { "name": "default", "description": "Optional label slot." }
+    ],
+    "events": [],
+    "examples": [
+      {
+        "title": "Bottom Nav Item",
+        "code": "<el-bottom-nav-item value=\"inbox\" label=\"Inbox\" badge=\"12\"></el-bottom-nav-item>"
+      }
+    ]
   }
 };

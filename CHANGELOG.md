@@ -4,6 +4,26 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-11-28
+
+### Added
+- **Composable Mobile Navigation (`<el-bottom-nav>`, `<el-bottom-nav-item>`, 115 Production Verified Components)**: Added mobile-first bottom tab navigation with `env(safe-area-inset-bottom)` padding, `aria-current="page"` state, automatic `99+` badge capping, safe `href` sanitization, and roving arrow-key navigation (#10).
+- **Responsive Foldable Drawer (`<el-drawer inline-at="..." mode="auto">`)**: Added responsive inline side-pane mode via `matchMedia` (`(min-width: ...)` and `(horizontal-viewport-segments: 2)`) with `modechange` events and automatic scroll-lock release (#9).
+- **Touch-Aware Popover Quick-Peek (`<el-popover trigger="hover long-press">`)**: Added fine-pointer desktop hover and 380ms touch/stylus long-press with `> 10px` movement scroll cancellation (#11).
+- **Reactive DOM Binding Helpers (`bindAttr`, `bindClass`, `bindText`)**: Exported zero-dependency, tree-shakable reactive DOM binding helpers with cleanup functions and `AbortSignal` support (`src/dom-bind.js`) (#13).
+- **Opt-In Mobile Haptic Feedback (`triggerHaptic`, `haptic` attribute)**: Added coarse-pointer, reduced-motion-safe `navigator.vibrate(10)` support on `<el-button>`, `<el-switch>`, and `<el-segmented-control>` (#14).
+- **Runtime Version Exposure (`elementum.version`, `Elementum.version`, `version` / `VERSION`)**: Exposed a frozen `globalThis.elementum.version` global, static `Elementum.version`, and ESM `version`/`VERSION` exports backed by `src/version.js` and `npm run check:release`.
+- **Executable WCAG 2.2 AA Contrast Gate & Expanded CLI/MCP Checks (`tools/check-contrast.js`, `mcp/core.js`, `bin/elementum.js`)**: Added `npm run check:contrast` (38 light/dark pairs `>= 4.5:1` + zero solid-fill foreground leaks) wired into GitHub Actions CI, plus deterministic CLI/MCP warnings for `scale(0)`, layout-property transitions, bare `100vh`, `e.detail.value` on `<el-switch>`/`<el-checkbox>`, `dialog.open = true`, and small-app barrel imports (#17). Also added `starters/angular` to `tools/verify-starters.js` and CI.
+
+### Fixed
+- **Scoped `:defined` Mount Animation (`src/tokens.css`)**: Wrapped `:defined` fade animation inside `:where(:root:not([data-dsd]) :defined:is(el-...))` (specificity `(0, 0, 0)`) so consumer `@keyframes` on standard HTML/SVG elements are never overridden (#4).
+- **Single-Line `<el-separator>` (`src/components/el-separator.js`)**: Kept `:host` as a transparent layout wrapper so only `.separator` renders the 1px rule (#5).
+- **Themeable Button/Switch Contrast & Focus Tokens (`src/tokens.css`, `el-button.js`, `el-switch.js`)**: Added `--el-color-primary-contrast`, `--el-color-danger-contrast`, and `--el-focus-ring` tokens (#6).
+- **Layered Token Overrides (`src/tokens.css`)**: Wrapped default light/dark token blocks and dark `::part(button)` overrides inside `@layer elementum.tokens` for predictable consumer theming (#7).
+- **Mobile Hover Hygiene (`src/components/el-button.js`, `src/tokens.css`)**: Gated `:hover` rules inside `@media (hover: hover) and (pointer: fine)` while preserving `:active` touch feedback (#8).
+- **Bidirectional Form Property Reflection (`src/elementum.js`, form controls)**: Reflected `.checked`, `.value`, and `.disabled` bidirectionally while snapshotting `defaultChecked`/`defaultValue` on first connect so `formReset()` restores initial markup values (#12).
+- **AI Agent Docs (`llms.txt`, `llms-full.txt`, `docs/agent-rules-snippet.md`)**: Documented granular `@wcomp/elementum/components/*.js` imports (#15) and clarified `e.detail?.checked` vs `e.detail?.value` (#16).
+
 ## [0.8.8] - 2026-11-26
 
 ### Added
