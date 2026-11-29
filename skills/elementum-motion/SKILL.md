@@ -14,5 +14,6 @@ High-craft UI motion feels crisp, physical, and unobtrusive. Follow [STANDARDS.m
    - Micro-feedback (`:active` press): **100ms–150ms** with `transform: scale(0.97)`.
 3. **Origin-Aware Overlays**: Popovers, dropdowns, tooltips, and context menus scale from their trigger edge (`transform-origin: bottom center` when placed `top`, `top center` when `bottom`, etc.). Modals (`<el-dialog>`) stay centered.
 4. **Compositor-Only Motion**: Animate `transform` and `opacity` (and keep animated `blur()` ≤ `20px`). Avoid animating `width`, `height`, `top`, or `left` on high-frequency interactions.
-5. **Respect Reduced Motion**: Every component with `@keyframes` or transform transitions must include `@media (prefers-reduced-motion: reduce)` to disable or calm animations.
-6. **Know What NOT to Animate**: Keep keyboard-driven interactions (`<el-command>` `⌘K` selection, `<el-tabs>` arrow switching, table row focus) snappy and instant—motion should clarify spatial changes, never delay power users.
+5. **Respect Reduced Motion (Intentional Still State)**: Every component with `@keyframes` or transform transitions must include `@media (prefers-reduced-motion: reduce)` that disables spatial movement and ensures entrance/reveal elements render visibly at `opacity: 1; transform: none;` (never stuck at `opacity: 0`).
+6. **Lock One Motion Language**: Reuse Elementum's shared `--el-ease-out-expo` and `--el-transition-snappy` / `--el-transition-fluid` tokens across a view rather than mixing unrelated easing curves.
+7. **Know What NOT to Animate**: Keep keyboard-driven interactions (`<el-command>` `⌘K` selection, `<el-tabs>` arrow switching, table row focus) snappy and instant—motion should clarify spatial changes, never delay power users.
