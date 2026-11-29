@@ -54,9 +54,9 @@ Exports: `signal`, `computed`, `effect`, `batch`, `asyncSignal`, `isSignal`, `is
 
 ```bash
 npm run verify:formal    # 6 formal invariants (6,162 states/topologies across signal, a2ui, ag-ui, el-toast)
-npm run audit:api        # 113-component API surface & 17-FACE consistency audit
+npm run audit:api        # 115-component API surface & 17-FACE consistency audit
 npm run catalog:diff     # Source observedAttributes vs custom-elements.json & catalog-data.js
-npm run check:size       # 90 entrypoints against size-budget.json
+npm run check:size       # 91 entrypoints against size-budget.json
 npm run check:release    # Version sync across lockfile, server.json, docs, HTML badges, Penpot tools
 npm run verify:all       # Full local release gate (tests >= 95% coverage, consumer, React 18/19, E2E)
 ```

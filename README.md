@@ -7,27 +7,28 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 [![M8ven Score](https://m8ven.ai/badge/mcp/pinguxx-elementum-yeg3a6?v=f862621d58ec4975d1943f2ea62028c7)](https://m8ven.ai/mcp/pinguxx-elementum-yeg3a6?s=readme)
 
-> **Elementum** (*Latin*: /e.leˈmen.tum/) is a framework-independent UI component library and MCP contract server built on 113 zero-dependency Web Components.
+> **Elementum** (*Latin*: /e.leˈmen.tum/) is a framework-independent UI component library and MCP contract server built on 115 zero-dependency Web Components.
 
 | Component count | Dependencies | Bundle (min+gzip) | Accessibility | License |
 | :--- | :---: | :---: | :---: | :---: |
-| **113 custom elements** | **0 runtime deps** | **4.77 KB core** · **110.7 KB all 113** | **WCAG 2.2 AA** (`@axe-core/playwright`) | **MIT** |
+| **115 custom elements** | **0 runtime deps** | **4.77 KB core** · **110.7 KB all 115** | **WCAG 2.2 AA** (`@axe-core/playwright`) | **MIT** |
 
-[**Live Showcase**](https://elementum-sage.vercel.app/) · [**Catalog (113 elements)**](https://elementum-sage.vercel.app/examples/index.html) · [**AG-UI Demo**](https://elementum-sage.vercel.app/examples/ag-ui.html) · [**A2UI Demo**](https://elementum-sage.vercel.app/examples/a2ui.html) · [**WebMCP Demo**](https://elementum-sage.vercel.app/examples/webmcp.html) · [**Live DSD SSR**](https://elementum-sage.vercel.app/ssr) · [**Docs**](https://elementum-sage.vercel.app/docs.html)
+[**Live Showcase**](https://elementum-sage.vercel.app/) · [**Catalog (115 elements)**](https://elementum-sage.vercel.app/examples/index.html) · [**AG-UI Demo**](https://elementum-sage.vercel.app/examples/ag-ui.html) · [**A2UI Demo**](https://elementum-sage.vercel.app/examples/a2ui.html) · [**WebMCP Demo**](https://elementum-sage.vercel.app/examples/webmcp.html) · [**Live DSD SSR**](https://elementum-sage.vercel.app/ssr) · [**Docs**](https://elementum-sage.vercel.app/docs.html)
 
 ## Verification and browser matrix (`v0.9.0`)
 
 - **Core release gate (`npm run verify:all`).** Runs `catalog:diff`, `check:release`, `typecheck`, `check:size`, `verify:formal`, `test` (unit, fuzz, and >= 95% line coverage), `verify:consumer` (packed `.tgz`), `verify:react` (React 18 and 19 SSR/StrictMode), and `test:e2e` (Chromium, Firefox, WebKit Playwright + `axe-core`).
-- **Companion workflows.** `npm run audit:api`, `npm run verify:starters`, `npm run test:visual`, `npm run bench:frameworks`, `npm run bench:agents`, `npm run quality:report` ([QUALITY.md](./QUALITY.md)), and `npm run audits:report` ([AUDITS.md](./AUDITS.md)).
+- **GitHub Actions CI (`.github/workflows/ci.yml`).** Splits the same gates across parallel jobs (OS/Node test matrix, `catalog:diff`, `audit:api`, `check:release`, `check:contrast`, `typecheck`, `check:size`, `verify:formal`, `verify:consumer`, `verify:react`, `verify:starters`, and cross-browser Playwright E2E).
+- **Companion workflows.** `npm run test:visual`, `npm run bench:frameworks`, `npm run bench:agents`, `npm run quality:report` ([QUALITY.md](./QUALITY.md)), and `npm run audits:report` ([AUDITS.md](./AUDITS.md)).
 
 | Verification layer | Tooling | Scope |
 | :--- | :--- | :--- |
 | **Formal invariant verifier** | `npm run verify:formal` | 6 invariants (6,162 states/topologies): 1,440 4-node reactive DAGs, `batch()` fault isolation, `AsyncSignal` self-subscription/races, A2UI cyclic/URL bounds, `ElToaster` active-deck exclusivity, AG-UI `runId`/path isolation |
-| **API surface & catalog sync** | `npm run audit:api`, `npm run catalog:diff` | 113 components, 17 FACE controls, canonical variant/size/event naming, source-vs-catalog parity |
+| **API surface & catalog sync** | `npm run audit:api`, `npm run catalog:diff` | 115 components, 17 FACE controls, canonical variant/size/event naming, source-vs-catalog parity |
 | **Unit, fuzz & security suite** | `node:test` + `happy-dom` (Node 20/22/24; Linux, Windows, macOS) | 275+ tests, >= 95% line coverage enforced in CI, 1,000-graph signal fuzzer, XSS/ReDoS/prototype-pollution checks, CodeQL |
-| **Gzipped size budgets** | `npm run check:size` (`size-budget.json`) | 90 entrypoints gated in CI (`4.77 KB` min+gzip core, `110.7 KB` min+gzip all 113 components, `2.29 KB` avg unminified component gzip, `38.4 KB` core + behaviors + agent + ssr) |
+| **Gzipped size budgets** | `npm run check:size` (`size-budget.json`) | 91 entrypoints gated in CI (`4.77 KB` min+gzip core, `110.7 KB` min+gzip all 115 components, `2.29 KB` avg unminified component gzip, `38.4 KB` core + behaviors + agent + ssr) |
 | **External consumer & React 18/19** | `npm run verify:consumer`, `npm run verify:react` | Real packed `.tgz` install, strict `tsc --noEmit --strict`, React 18 & 19 SSR, StrictMode, and TSX checks |
-| **Real browser E2E & WCAG 2.2 AA** | Playwright (Chromium, Firefox, WebKit) + `@axe-core/playwright` | All 113 catalog components, 0/113 dark-mode contrast violations, 10-widget WAI-ARIA APG keyboard suite, zero-JS DSD SSR, AG-UI SSE, A2UI |
+| **Real browser E2E & WCAG 2.2 AA** | Playwright (Chromium, Firefox, WebKit) + `@axe-core/playwright` | All 115 catalog components, 0/115 dark-mode contrast violations, 10-widget WAI-ARIA APG keyboard suite, zero-JS DSD SSR, AG-UI SSE, A2UI |
 
 ## Quick start
 
@@ -44,7 +45,7 @@ Paste two lines into any HTML file or CodePen with no bundler or `npm install` (
 
 ```bash
 npm install @wcomp/elementum
-npx @wcomp/elementum init   # Detects React/Next/Vue/Svelte/Vanilla, writes .mcp.json, .cursor/mcp.json & starter files
+npx @wcomp/elementum init   # Detects React/Next/Vue/Svelte/Angular/Vanilla, writes .mcp.json, .cursor/mcp.json & starter files
 ```
 
 Import the design tokens CSS and register the Custom Elements in your entry point:
@@ -56,11 +57,11 @@ import '@wcomp/elementum';
 
 ## Core capabilities
 
-- **113 zero-dependency Web Components.** Shadow DOM with Constructable Stylesheets, WCAG 2.2 AA contrast in light and dark mode, and 17 Form-Associated Custom Elements (`el.form`, native `<form>` submit/reset, `ElementInternals` validation).
+- **115 zero-dependency Web Components.** Shadow DOM with Constructable Stylesheets, WCAG 2.2 AA contrast in light and dark mode, and 17 Form-Associated Custom Elements (`el.form`, native `<form>` submit/reset, `ElementInternals` validation).
 - **Fine-grained and async signals.** `signal`, `computed`, `effect`, `batch`, and `asyncSignal` update only the bound DOM text or attribute node without Virtual DOM diffing.
 - **Declarative Shadow DOM SSR (`@wcomp/elementum/ssr`).** Pure-Node rendering of `<template shadowrootmode="open">` with zero-JS first paint and client hydration.
 - **Headless behaviors & testing (`@wcomp/elementum/behaviors`, `@wcomp/elementum/testing`).** Reusable press, disclosure, roving-focus, dismissable-layer, selection, reorder, spring/FLIP/InView/pointer motion primitives, and WAI-ARIA contract utilities.
-- **AI protocol stack (MCP + AG-UI + A2UI).** Build-time MCP contract server (`https://elementum-sage.vercel.app/mcp`), runtime AG-UI SSE store with `runId` isolation and RFC 6902 patch allowlists (`@wcomp/elementum/ag-ui`), and locked-catalog A2UI declarative JSON renderer (`@wcomp/elementum/a2ui`).
+- **AI protocol stack (MCP + A2UI + AG-UI + WebMCP).** Build-time MCP contract server (`https://elementum-sage.vercel.app/mcp`), locked-catalog A2UI declarative JSON renderer (`@wcomp/elementum/a2ui`), runtime AG-UI SSE store with `runId` isolation and RFC 6902 patch allowlists (`@wcomp/elementum/ag-ui`), and browser-native WebMCP declarative `<el-form toolname>` / `navigator.modelContext` registration (`@wcomp/elementum/agent`).
 
 ## Agent MCP server
 
@@ -106,7 +107,7 @@ Copy-paste starter projects verified in CI (`npm run verify:starters`):
 | [`docs/authoring-components.md`](./docs/authoring-components.md) | Build custom Web Components using `Elementum`, signals, behaviors, and FACE |
 | [`docs/events.md`](./docs/events.md) | Custom event bubbling/composition, `e.detail` payloads, Vanilla/React/Vue/Svelte |
 | [`docs/theming.md`](./docs/theming.md) | Light/dark theme activation and `--el-*` token overrides |
-| [`docs/styling-reference.md`](./docs/styling-reference.md) | Auto-generated `::part()` and CSS custom property reference for all 113 elements |
+| [`docs/styling-reference.md`](./docs/styling-reference.md) | Auto-generated `::part()` and CSS custom property reference for all 115 elements |
 | [`docs/tailwind-guide.md`](./docs/tailwind-guide.md) | Tailwind CSS `[&::part(...)]:` styling and `unstyled` mode |
 | [`docs/framework-integration.md`](./docs/framework-integration.md) | React 18/19, Next.js, Vue 3, Svelte 5, Angular 19+, and Vanilla HTML setup |
 | [`docs/migration-guide.md`](./docs/migration-guide.md) | Migrating from Shoelace, Radix, and shadcn/ui |

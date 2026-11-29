@@ -4,11 +4,11 @@
 
 ## Key Links
 - Homepage & Live Showcase: https://elementum-sage.vercel.app/
-- Interactive Component Catalog (113 elements): https://elementum-sage.vercel.app/examples/index.html
+- Interactive Component Catalog (115 elements): https://elementum-sage.vercel.app/examples/index.html
 - Documentation: https://elementum-sage.vercel.app/docs.html
 - Hosted MCP Server (Vercel Edge, Streamable HTTP): https://elementum-sage.vercel.app/mcp
 - GitHub Repository: https://github.com/pinguxx/Elementum
-- Audit & Verification Hub (113/113 Production Verified): https://github.com/pinguxx/Elementum/blob/main/AUDITS.md
+- Audit & Verification Hub (115/115 Production Verified): https://github.com/pinguxx/Elementum/blob/main/AUDITS.md
 - Component Quality Matrix: https://github.com/pinguxx/Elementum/blob/main/QUALITY.md
 - UI Development Guidelines for Agents: https://github.com/pinguxx/Elementum/blob/main/docs/agent-craft-guide.md
 - Framework Integration Guide: https://github.com/pinguxx/Elementum/blob/main/docs/framework-integration.md
@@ -36,10 +36,10 @@
 - Installable Agent Skills: `npx skills@latest add pinguxx/Elementum --skill elementum`
 
 ## Package Subpath Exports
-- `@wcomp/elementum` — Full barrel (all 113 Custom Elements + micro-signals: `signal`, `computed`, `effect`, `batch`, `asyncSignal`)
+- `@wcomp/elementum` — Full barrel (all 115 Custom Elements + micro-signals: `signal`, `computed`, `effect`, `batch`, `asyncSignal`)
 - `@wcomp/elementum/components/*.js` — **Granular per-component imports** (recommended for tree-shaking when using `< 15` components, e.g. `import '@wcomp/elementum/components/el-button.js'` — ~5x smaller bundles)
 - `@wcomp/elementum/tokens.css` — Light & Dark W3C DTCG CSS custom properties
-- `@wcomp/elementum/react` — Strictly-typed React 18 & 19 wrappers for all 113 components
+- `@wcomp/elementum/react` — Strictly-typed React 18 & 19 wrappers for all 115 components
 - `@wcomp/elementum/ssr` — Pure Node.js Declarative Shadow DOM SSR (`renderComponentToDSD`, `renderTemplateToString`)
 - `@wcomp/elementum/behaviors` — 20 composable headless interaction, focus, motion & overlay primitives
 - `@wcomp/elementum/agent` — W3C WebMCP (`registerWebMCP`, `discoverFormTools`) + Shadow-DOM-piercing `snapshot(root)` and `act(root, command)`
@@ -59,7 +59,7 @@
 
 ---
 
-# Complete 113-Component Schema Contract (`custom-elements.json`)
+# Complete 115-Component Schema Contract (`custom-elements.json`)
 
 | Tag | Class | Attributes | Events | Slots | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |

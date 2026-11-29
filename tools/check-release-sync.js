@@ -180,11 +180,65 @@ check(
   `missing runtime version constant "export const VERSION = '${version}';"`
 );
 
+// 12. Authoritative componentCount & size-budget entrypoint count sync
+const cem = readJson('custom-elements.json');
+const componentCount = (cem.modules || []).reduce(
+  (sum, mod) => sum + (mod.declarations || []).filter((d) => d.tagName).length,
+  0
+);
+const budgets = readJson('size-budget.json');
+const budgetCount = Object.keys(budgets).length;
+
+const staleCountRe = new RegExp(
+  `\\b(109|113)\\s*(?:\\/\\s*(?:109|113)|(?:zero-dependency|accessible|custom|catalog|registered|tree-shakeable|typed|production)?\\s*(?:Web\\s+Components?|components?|custom\\s+elements?|elements?|Primitives?|Master\\s+Components?))`,
+  'i'
+);
+
+const countSyncedFiles = [
+  'README.md',
+  'AGENTS.md',
+  'index.html',
+  'docs.html',
+  'llms.txt',
+  'QUALITY.md',
+  'AUDITS.md',
+  'docs/accessibility-audit.md',
+  'docs/stability-and-1.0.md',
+  'examples/index.html',
+  'examples/registry.html',
+];
+
+for (const rel of countSyncedFiles) {
+  const text = readText(rel);
+  check(
+    `${rel} (componentCount=${componentCount})`,
+    text.includes(String(componentCount)),
+    `expected authoritative component count "${componentCount}" from custom-elements.json`
+  );
+  const stale = staleCountRe.exec(text);
+  check(
+    `${rel} (no stale component count)`,
+    !stale,
+    `found stale component count "${stale?.[0]}" (expected ${componentCount})`
+  );
+}
+
+if (budgetCount > 0) {
+  for (const rel of ['README.md', 'AGENTS.md']) {
+    const text = readText(rel);
+    check(
+      `${rel} (budgetCount=${budgetCount} entrypoints)`,
+      text.includes(`${budgetCount} entrypoints`),
+      `expected "${budgetCount} entrypoints" matching size-budget.json`
+    );
+  }
+}
+
 if (failures.length > 0) {
   console.error(`❌ Release sync check FAILED for @wcomp/elementum@${version}:\n${failures.join('\n')}`);
   process.exit(1);
 }
 
 console.log(
-  `✔ Release sync check PASSED: @wcomp/elementum@${version} (${minorLine}) synced across lockfile, src/version.js, server.json, CHANGELOG, README, QUALITY, SECURITY, stability docs, HTML badges, and Penpot tools.`
+  `✔ Release sync check PASSED: @wcomp/elementum@${version} (${minorLine}, ${componentCount} components, ${budgetCount} budgeted entrypoints) synced across lockfile, src/version.js, server.json, CHANGELOG, README, AGENTS, QUALITY, AUDITS, SECURITY, stability/a11y docs, llms.txt, HTML pages, and Penpot tools.`
 );

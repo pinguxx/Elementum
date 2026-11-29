@@ -10,8 +10,8 @@
 | Field | Verified Value |
 | :--- | :--- |
 | **Package & Version** | `@wcomp/elementum@0.9.0` |
-| **Git Commit SHA (HEAD)** | `5a463ee` |
-| **Audit Date (UTC)** | `2026-11-28` |
+| **Git Commit SHA (HEAD)** | `14fbf3c` |
+| **Audit Date (UTC)** | `2026-11-29` |
 | **Runtime Dependencies** | **0 (Verified)** (optional React `peerDependencies`: `>=18.0.0`) |
 | **Registered Components** | **115** Custom Elements (`115` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |
 | **Canonical MCP Endpoint** | `https://elementum-sage.vercel.app/mcp` (**115** component specs) |
@@ -34,7 +34,7 @@
 | Audit Area | Dedicated Report / Artifact | Automated Gate |
 | :--- | :--- | :--- |
 | **Per-Component Maturity Matrix** | [QUALITY.md](./QUALITY.md) | `npm run quality:report` & `npm run catalog:diff` |
-| **Manual Assistive-Technology Audit** | [docs/accessibility-audit.md](./docs/accessibility-audit.md) | Automated WCAG 2.2 AA `113 / 113` + pre-`1.0.0` NVDA / VoiceOver sign-off log |
+| **Manual Assistive-Technology Audit** | [docs/accessibility-audit.md](./docs/accessibility-audit.md) | Automated WCAG 2.2 AA `115 / 115` + pre-`1.0.0` NVDA / VoiceOver sign-off log |
 | **Security & MCP Threat Model** | [SECURITY.md](./SECURITY.md) & [test/security.test.js](./test/security.test.js) | GitHub CodeQL (0 alerts) + `npm test` |
 | **Performance Benchmarks** | [BENCHMARKS.md](./BENCHMARKS.md) | `npm run bench` |
 | **3-Way Framework Parity Benchmark** | [starters/framework-comparison/README.md](./starters/framework-comparison/README.md) | `npm run bench:frameworks` (React vs. Vue 3 vs. Vanilla) |

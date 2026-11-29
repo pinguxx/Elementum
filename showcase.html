@@ -221,7 +221,7 @@
       <div class="hero-eyebrow">One Component Contract, End to End</div>
       <h1>Build Interfaces for Developers &amp; AI Agents with One Component System</h1>
       <p class="lead">
-        A shared UI foundation that works for design systems, multi-framework apps, Declarative Shadow DOM SSR, and runtime AI agent protocols (MCP, AG-UI, A2UI) with zero runtime dependencies.
+        A shared UI foundation that works for design systems, multi-framework apps, Declarative Shadow DOM SSR, and runtime AI agent protocols (MCP, A2UI, AG-UI, WebMCP) with zero runtime dependencies.
       </p>
       <div class="actions">
         <el-button variant="primary" onclick="document.getElementById('featured-demos')?.scrollIntoView({ behavior: 'smooth' })">Explore the Live Demo</el-button>
@@ -296,12 +296,54 @@
       </div>
     </section>
 
-    <!-- Chapter 2: Live Interactive A2UI Transformation -->
+    <!-- Chapter 2: 4-Protocol Agent Architecture (MCP, A2UI, AG-UI, WebMCP) -->
     <section class="chapter" aria-labelledby="ch2-a2ui-heading">
       <div>
-        <div class="chapter-kicker">Chapter 2 · Declarative Agent-to-UI (A2UI)</div>
-        <h2 id="ch2-a2ui-heading" class="section-title">Structured JSON → Live, Locked-Catalog Web Components</h2>
-        <p class="muted-note">Agents never emit raw HTML or JavaScript. Click the live chips or button on the right. This card is rendered in real time by <code>@wcomp/elementum/a2ui</code> from the JSON on the left.</p>
+        <div class="chapter-kicker">Chapter 2 · Agent Protocol Stack (MCP · A2UI · AG-UI · WebMCP)</div>
+        <h2 id="ch2-a2ui-heading" class="section-title">From Components to Browser-Native Agent Capabilities</h2>
+        <p class="muted-note">One component contract spans build-time discovery, locked-catalog rendering, live event streaming, and browser-native tool invocation via <code>navigator.modelContext</code>.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+        <el-card bordered>
+          <el-card-content>
+            <div class="card-body">
+              <div class="tag-row"><el-badge variant="primary" count="MCP"></el-badge></div>
+              <strong style="font-size: 0.98rem;">Discover &amp; Build</strong>
+              <p class="card-desc" style="font-size: 0.86rem;">Hosted Edge MCP server for build-time component docs, usage validation, and layout scaffolding.</p>
+            </div>
+          </el-card-content>
+        </el-card>
+        <el-card bordered>
+          <el-card-content>
+            <div class="card-body">
+              <div class="tag-row"><el-badge variant="success" count="A2UI"></el-badge></div>
+              <strong style="font-size: 0.98rem;">Generate &amp; Render</strong>
+              <p class="card-desc" style="font-size: 0.86rem;">Declarative JSON surfaces rendered through a locked Elementum catalog with zero raw HTML injection.</p>
+            </div>
+          </el-card-content>
+        </el-card>
+        <el-card bordered>
+          <el-card-content>
+            <div class="card-body">
+              <div class="tag-row"><el-badge variant="info" count="AG-UI"></el-badge></div>
+              <strong style="font-size: 0.98rem;">Stream &amp; Update</strong>
+              <p class="card-desc" style="font-size: 0.86rem;">Runtime SSE events, RFC 6902 JSON Patch state deltas, and <code>runId</code> / surface isolation.</p>
+            </div>
+          </el-card-content>
+        </el-card>
+        <el-card bordered>
+          <el-card-content>
+            <div class="card-body">
+              <div class="tag-row"><el-badge variant="warning" count="WebMCP"></el-badge></div>
+              <strong style="font-size: 0.98rem;">Discover &amp; Invoke</strong>
+              <p class="card-desc" style="font-size: 0.86rem;">Declarative <code>&lt;el-form toolname&gt;</code> &amp; <code>getToolSchema()</code> exposing live UI actions to browser agents.</p>
+              <div class="actions">
+                <el-button variant="primary" size="sm" onclick="window.location.href='./examples/webmcp.html'">Open WebMCP Playground</el-button>
+              </div>
+            </div>
+          </el-card-content>
+        </el-card>
       </div>
 
       <el-card bordered>
@@ -316,7 +358,8 @@
               <div id="showcase-a2ui-host"></div>
               <div class="actions" style="margin-top: 14px;">
                 <el-button variant="primary" size="sm" onclick="window.location.href='./examples/a2ui.html'">Open Full A2UI Playground</el-button>
-                <el-button variant="secondary" size="sm" onclick="window.location.href='./docs.html#a2ui-protocol'">A2UI Docs</el-button>
+                <el-button variant="secondary" size="sm" onclick="window.location.href='./examples/webmcp.html'">WebMCP Playground</el-button>
+                <el-button variant="secondary" size="sm" onclick="window.location.href='./docs.html#webmcp'">WebMCP Docs</el-button>
               </div>
             </div>
           </div>

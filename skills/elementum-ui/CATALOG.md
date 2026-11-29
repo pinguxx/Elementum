@@ -1,4 +1,4 @@
-# Elementum Component Quick Catalog (8 Categories · 113 Elements)
+# Elementum Component Quick Catalog (8 Categories · 115 Elements)
 
 | Category | Key Components |
 | :--- | :--- |

@@ -57,7 +57,7 @@ npm run penpot:mcp -- --dry-run
 
 ### What Gets Generated in Penpot
 Running `npm run penpot:mcp` creates or updates:
-- **Page**: `Elementum Design System` (arranged on 113 non-overlapping boards: 8 category headers + 105 component cards in a 3-column grid).
+- **Page**: `Elementum Design System` (arranged on 115 non-overlapping boards: 8 category headers + 105 component cards in a 3-column grid).
 - **Design Token Sets (54 tokens total)**:
   - `Elementum Core` (active): 9 dimension/radius/spacing tokens
   - `Elementum Light` (active): 28 light-mode semantic, surface, step, and chart color tokens
