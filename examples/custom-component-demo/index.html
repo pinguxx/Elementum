@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Elementum Component Demo (&lt;my-action-panel&gt;)</title>
+  <link rel="stylesheet" href="https://unpkg.com/@wcomp/elementum@0.9.0/src/tokens.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "@wcomp/elementum": "https://esm.sh/@wcomp/elementum@0.9.0",
+        "@wcomp/elementum/behaviors": "https://esm.sh/@wcomp/elementum@0.9.0/behaviors"
+      }
+    }
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 32px 24px;
+      font-family: var(--el-font-sans, system-ui, sans-serif);
+      background: var(--el-surface-base);
+      color: var(--el-text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-log {
+      font-family: var(--el-font-mono);
+      font-size: 0.8125rem;
+      color: var(--el-text-secondary);
+      padding: 10px 12px;
+      border-radius: var(--el-radius-md);
+      background: var(--el-surface-muted);
+      border: 1px solid var(--el-surface-border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="margin: 0; font-size: 1.25rem;">&lt;my-action-panel&gt; Demo</h1>
+      <p style="margin: 4px 0 0; font-size: 0.875rem; color: var(--el-text-secondary);">
+        Built in 1 file with Elementum signals &amp; headless behaviors (press Escape or click outside to dismiss).
+      </p>
+    </div>
+    <el-theme-switch></el-theme-switch>
+  </header>
+
+  <main>
+    <my-action-panel id="demo" label="Project Actions" haptic>
+      <div class="panel-actions">
+        <strong style="font-size: 0.875rem;">Quick Actions</strong>
+        <el-button variant="primary" size="sm">Deploy Preview</el-button>
+        <el-button variant="outline" size="sm">Copy Share Link</el-button>
+      </div>
+    </my-action-panel>
+
+    <div id="log" class="event-log" aria-live="polite">Last event: none yet</div>
+  </main>
+
+  <script type="module" src="./my-action-panel.js"></script>
+  <script type="module">
+    const panel = document.getElementById('demo');
+    const log = document.getElementById('log');
+    panel.addEventListener('open', (e) => {
+      log.textContent = `Last event: open (${JSON.stringify(e.detail)})`;
+    });
+    panel.addEventListener('close', (e) => {
+      log.textContent = `Last event: close (${JSON.stringify(e.detail)})`;
+    });
+  </script>
+</body>
+</html>
