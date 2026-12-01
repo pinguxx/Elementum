@@ -596,7 +596,7 @@ test('MCP lint_accessibility flags deterministic UI anti-slop patterns as warnin
     },
     metadata: {},
     tokens: {},
-    pkg: { version: '0.10.1' },
+    pkg: { version: '0.10.2' },
   });
   const sloppy = `
     <style>
@@ -652,7 +652,7 @@ test('MCP lint_accessibility and CLI runCheck validate markup against exported D
     manifest: { modules: [] },
     metadata: {},
     tokens: {},
-    pkg: { version: '0.10.1' },
+    pkg: { version: '0.10.2' },
   });
 
   const nonCompliant = `
@@ -661,18 +661,35 @@ test('MCP lint_accessibility and CLI runCheck validate markup against exported D
       .hero { background: linear-gradient(135deg, #7c3aed, #6366f1); }
     </style>
     <p>Lorem ipsum dolor sit amet.</p>
-    <el-button variant="primary">Save</el-button>
-    <el-button variant="primary">Publish</el-button>
+    <el-bottom-nav>
+      <el-bottom-nav-item value="a" label="A"></el-bottom-nav-item>
+      <el-bottom-nav-item value="b" label="B"></el-bottom-nav-item>
+      <el-bottom-nav-item value="c" label="C"></el-bottom-nav-item>
+      <el-bottom-nav-item value="d" label="D"></el-bottom-nav-item>
+      <el-bottom-nav-item value="e" label="E"></el-bottom-nav-item>
+      <el-bottom-nav-item value="f" label="F"></el-bottom-nav-item>
+    </el-bottom-nav>
+    <el-tabs>
+      <el-tab value="1" label="1"></el-tab><el-tab value="2" label="2"></el-tab>
+      <el-tab value="3" label="3"></el-tab><el-tab value="4" label="4"></el-tab>
+      <el-tab value="5" label="5"></el-tab><el-tab value="6" label="6"></el-tab>
+      <el-tab value="7" label="7"></el-tab><el-tab value="8" label="8"></el-tab>
+    </el-tabs>
+    <el-button variant="primary">Click here</el-button>
+    <el-button variant="primary">Okay that sounds really good to me right now</el-button>
   `;
   const badRes = handleToolCall('lint_accessibility', { markup: nonCompliant, designMd });
   assert.equal(badRes.designContractApplied, true);
   const badCriteria = badRes.warnings.map((w) => w.criterion);
+  assert.ok(badCriteria.includes('UI Craft (Thumb Navigation)'));
+  assert.ok(badCriteria.includes('UI Craft (Progressive Disclosure)'));
   assert.ok(badCriteria.includes('DESIGN.md Contract (Primary Accent)'));
   assert.ok(badCriteria.includes('DESIGN.md Contract (Radius Scale)'));
   assert.ok(badCriteria.includes('DESIGN.md Contract (Typography)'));
   assert.ok(badCriteria.includes('DESIGN.md Contract (Primary CTA Budget)'));
   assert.ok(badCriteria.includes('DESIGN.md Contract (Placeholder Copy)'));
   assert.ok(badCriteria.includes('DESIGN.md Contract (Forbidden Gradient)'));
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Concise CTA)'));
 
   const compliant = `
     <style>:root { --el-color-primary: #2563eb; --el-radius-md: 8px; --el-font-sans: Inter, system-ui, sans-serif; }</style>

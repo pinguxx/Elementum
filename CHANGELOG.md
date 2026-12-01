@@ -4,6 +4,15 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.2] - 2026-12-01
+
+### Added
+- **Progressive Disclosure, Thumb-Navigation Cap & Concise CTA Checks (`mcp/core.js`, `bin/elementum.js`)**: Added deterministic lint warnings in `lint_accessibility` and `npx @wcomp/elementum check` for `<el-bottom-nav>` with `> 5` destinations (`UI Craft (Thumb Navigation)`), `<el-tabs>` with `> 7` tabs (`UI Craft (Progressive Disclosure)`), and verbose (`> 6` words) or vague (`Click here`) button labels when a `DESIGN.md` brief is active (`DESIGN.md Contract (Concise CTA)`).
+- **Unhappy-Path & Thumb-Zone Guidance (`mcp/prompts.js`, `skills/elementum-ui/SKILL.md`, `skills/elementum-mobile/SKILL.md`)**: Updated `build_screen` prompt and Elementum skills to require loading (`<el-skeleton>`), empty (`<el-empty-state>`), error + retry (`<el-alert variant="danger">`), and partial-data fallbacks, plus thumb-zone mobile ergonomics (`<el-bottom-nav>` + bottom `<el-drawer>`).
+
+### Fixed
+- **Mobile OS SMS OTP Autofill (`src/components/el-otp-input.js`)**: Added `autocomplete="one-time-code"` and full-length `maxlength` on the first OTP cell and distributed multi-character `input` autofill values across all cells so iOS Safari and Android Chrome SMS autofill populates every digit and fires `complete`.
+
 ## [0.10.1] - 2026-12-01
 
 ### Added

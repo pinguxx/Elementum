@@ -810,6 +810,29 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
         });
       }
 
+      // Progressive Disclosure & Chunking (Miller's Law 3-7 items, mobile thumb-bar cap)
+      const bottomNavBlocks = markup.match(/<el-bottom-nav\b[^>]*>[\s\S]*?<\/el-bottom-nav>/gi) || [];
+      for (const block of bottomNavBlocks) {
+        const items = block.match(/<el-bottom-nav-item\b/gi) || [];
+        if (items.length > 5) {
+          warnings.push({
+            criterion: 'UI Craft (Thumb Navigation)',
+            message: `<el-bottom-nav> has ${items.length} destinations; keep mobile bottom navigation to 3–5 items and move secondary routes into a drawer or menu.`,
+          });
+        }
+      }
+
+      const tabsBlocks = markup.match(/<el-tabs\b[^>]*>[\s\S]*?<\/el-tabs>/gi) || [];
+      for (const block of tabsBlocks) {
+        const tabs = block.match(/<el-tab\b/gi) || [];
+        if (tabs.length > 7) {
+          warnings.push({
+            criterion: 'UI Craft (Progressive Disclosure)',
+            message: `<el-tabs> has ${tabs.length} tabs; chunk navigation into 3–7 groups or use progressive disclosure (<el-dropdown> / <el-collapsible>) to avoid choice overload.`,
+          });
+        }
+      }
+
       // Optional DESIGN.md Contract Validation (#28)
       const designMd = typeof args.designMd === 'string' && args.designMd.trim() ? args.designMd : '';
       if (designMd) {
@@ -874,10 +897,21 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
           });
         }
 
+        for (const match of buttonMatches) {
+          const inner = match.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const words = inner ? inner.split(' ') : [];
+          if (words.length > 6 || /^click here$/i.test(inner)) {
+            warnings.push({
+              criterion: 'DESIGN.md Contract (Concise CTA)',
+              message: `Button label "${inner.slice(0, 60)}" is verbose or vague; use a clear, concise 1–4 word action label (e.g. "Save", "Next", "Create project").`,
+            });
+          }
+        }
+
         if (warnings.length === beforeCount) {
           passed.push({
             criterion: 'DESIGN.md Contract',
-            message: 'Markup conforms to the provided DESIGN.md brief (tokens, primary CTA budget, and guardrails).',
+            message: 'Markup conforms to the provided DESIGN.md brief (tokens, primary CTA budget, concise CTAs, and guardrails).',
           });
         }
       }

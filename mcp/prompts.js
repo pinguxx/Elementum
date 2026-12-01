@@ -97,8 +97,9 @@ export function createPromptHandlers({ allDeclarations, declByTag, getResolvedMe
               text: [
                 `Design and assemble an Elementum UI screen (${fw}) for: ${goal}`,
                 '1. Read elementum://setup and call list_components (using category/hasMotion/formAssociated filters) to pick minimal components.',
-                '2. Inspect design tokens via elementum://tokens or list_tokens and plan imports with get_bundle_plan.',
-                '3. Verify the resulting markup using validate_component_usage and lint_accessibility.',
+                '2. Inspect design tokens via elementum://tokens or list_tokens and plan tree-shaken imports with get_bundle_plan (use @wcomp/elementum/signal or @wcomp/elementum/core alongside per-component imports).',
+                '3. Design the unhappy path: wire loading (<el-skeleton>), empty (<el-empty-state>), error + retry (<el-alert variant="danger"> + refetch), and partial-data fallbacks (<el-avatar> initials, missing-field defaults), keeping one clear primary CTA per view.',
+                '4. Verify the resulting markup using validate_component_usage and lint_accessibility.',
               ].join('\n'),
             },
           },

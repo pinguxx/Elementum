@@ -58,8 +58,8 @@ Once `1.0.0` is tagged, **breaking changes require a major version bump (`2.0.0`
 ### Completed hardening (`0.9.x` – `0.10.x`)
 
 - [x] **Cross-browser dark-mode parity without `:host-context()`**: Migrate remaining `:host-context([data-theme="dark"])` rules in `src/components/*.js` to `--el-*` CSS custom properties so Firefox and Safari dark mode match Chromium 1:1.
-- [x] **API surface consistency pass (`v0.10.1`, #18)**: Normalized attribute types, closed variant/size/orientation unions, and `name` parity across all 115 components and 17 FACE controls, permanently enforced by `npm run audit:api`.
-- [x] **State-transition E2E coverage across stateful components (`v0.10.1`, #19)**: Expanded real pointer and keyboard interaction assertions across form controls, groups, pickers, disclosures, overlays, and navigation (`e2e/state-transitions.spec.js`).
+- [x] **API surface consistency pass (`v0.10.2`, #18)**: Normalized attribute types, closed variant/size/orientation unions, and `name` parity across all 115 components and 17 FACE controls, permanently enforced by `npm run audit:api`.
+- [x] **State-transition E2E coverage across stateful components (`v0.10.2`, #19)**: Expanded real pointer and keyboard interaction assertions across form controls, groups, pickers, disclosures, overlays, and navigation (`e2e/state-transitions.spec.js`).
 - [ ] **Complex widget hardening (`0.11.x`)**: Deepen real-world edge-case handling in `el-table` (virtualization, column sizing, empty/loading states), `el-datepicker` / `el-date-range-picker` (locale parsing, min/max clamping), `el-autocomplete` / `el-combobox` (async error/retry states, creatable tags), `el-command` (nested sub-pages), and `el-tree-view`.
 
 ### Feedback-driven runway (`0.11.x` through `0.13.x+` before `1.0.0`)
@@ -71,7 +71,7 @@ Once `1.0.0` is tagged, **breaking changes require a major version bump (`2.0.0`
 
 ---
 
-## 5. 5-Minute `v0.10.1` Architecture & Release-Readiness Evaluation
+## 5. 5-Minute `v0.10.2` Architecture & Release-Readiness Evaluation
 
 Independent reviewers can reproduce every architectural, type-safety, performance, and accessibility claim locally without trusting pre-generated reports:
 
@@ -92,7 +92,7 @@ npx playwright test e2e/hard-8-stress.spec.js
 node benchmarks/agent-eval/score.js benchmarks/agent-eval/submissions/arm-1-elementum-mcp/index.html --arm="Arm 1: Elementum + MCP"
 ```
 
-### Known Trade-Offs (Honest Caveats at `v0.10.1`)
+### Known Trade-Offs (Honest Caveats at `v0.10.2`)
 - **Surface area vs. depth**: 115 components is a wide catalog; while all 115 pass unit + Playwright + `axe-core` gates, complex widgets (`el-table`, `el-datepicker`, `el-autocomplete`, `el-command`, `el-tree-view`) are our highest priority for real-world edge-case hardening before `1.0.0`.
 - **Shadow DOM & Tailwind**: Global utility classes do not pierce Shadow DOM; teams use `--el-*` tokens, `[&::part(...)]:` variants ([`docs/tailwind-guide.md`](./tailwind-guide.md)), or `unstyled` mode + `@wcomp/elementum/behaviors`.
 - **Protocol maturity**: `@wcomp/elementum/a2ui`, `@wcomp/elementum/ag-ui`, and `@wcomp/elementum/agent` remain `Beta` / `Experimental` while upstream agent UI protocols continue to evolve.

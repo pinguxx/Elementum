@@ -130,3 +130,31 @@ test('<el-popover> trigger="hover long-press" opens on fine-pointer hover and 38
     window.matchMedia = origMatchMedia;
   }
 });
+
+test('<el-otp-input> supports mobile OS SMS autofill (autocomplete="one-time-code" and multi-char input distribution)', async () => {
+  await import('../src/components/el-otp-input.js');
+  const otp = document.createElement('el-otp-input');
+  otp.setAttribute('length', '6');
+  document.body.appendChild(otp);
+
+  const cells = otp.shadowRoot.querySelectorAll('.otp-cell');
+  assert.equal(cells.length, 6);
+  assert.equal(cells[0].getAttribute('autocomplete'), 'one-time-code');
+  assert.equal(cells[0].getAttribute('maxlength'), '6');
+  assert.equal(cells[1].getAttribute('autocomplete'), 'off');
+
+  let completed = null;
+  otp.addEventListener('complete', (e) => {
+    completed = e.detail.value;
+  });
+
+  // Simulate iOS Safari / Android Chrome SMS autofill inserting full 6-digit code via input event
+  cells[0].value = '482910';
+  cells[0].dispatchEvent(new Event('input', { bubbles: true }));
+
+  assert.equal(otp.value.value, '482910');
+  assert.equal(cells[0].value, '4');
+  assert.equal(cells[5].value, '0');
+  assert.equal(completed, '482910');
+  otp.remove();
+});

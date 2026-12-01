@@ -140,16 +140,29 @@ export class ElOtpInput extends Elementum {
   }
 
   #onInput = (e, index) => {
-    const val = e.target.value.slice(-1); // Take only the last character
+    const raw = (e.target.value || '').trim();
     const arr = [...this.digits.value];
-    arr[index] = val;
-    this.digits.value = arr;
-    this.value.value = arr.join('');
-
     const inputs = this.root.querySelectorAll('.otp-cell');
-    if (val && index < this.length.value - 1) {
-      inputs[index + 1]?.focus();
-      inputs[index + 1]?.select?.();
+
+    if (raw.length > 1) {
+      const cleaned = raw.slice(0, this.length.value - index);
+      for (let offset = 0; offset < cleaned.length; offset++) {
+        arr[index + offset] = cleaned[offset];
+        if (inputs[index + offset]) inputs[index + offset].value = cleaned[offset];
+      }
+      this.digits.value = arr;
+      this.value.value = arr.join('');
+      const nextIndex = Math.min(index + cleaned.length, this.length.value - 1);
+      inputs[nextIndex]?.focus();
+    } else {
+      const val = raw.slice(-1);
+      arr[index] = val;
+      this.digits.value = arr;
+      this.value.value = arr.join('');
+      if (val && index < this.length.value - 1) {
+        inputs[index + 1]?.focus();
+        inputs[index + 1]?.select?.();
+      }
     }
 
     this.emit('change', { value: this.value.value });
@@ -239,7 +252,8 @@ export class ElOtpInput extends Elementum {
               <input
                 type=${isMasked ? 'password' : 'text'}
                 inputmode="numeric"
-                maxlength="1"
+                autocomplete=${i === 0 ? 'one-time-code' : 'off'}
+                maxlength=${i === 0 ? String(len) : '1'}
                 class="otp-cell"
                 part="cell"
                 aria-label=${`Digit ${i + 1} of ${len}`}
