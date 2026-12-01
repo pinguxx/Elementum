@@ -17,7 +17,12 @@ const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'custom-elements.
 const tokens = JSON.parse(fs.readFileSync(path.join(rootDir, 'tokens', 'figma-tokens.json'), 'utf8'));
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const metadata = JSON.parse(fs.readFileSync(path.join(rootDir, 'mcp', 'component-metadata.json'), 'utf8'));
-const sizeBudgets = JSON.parse(fs.readFileSync(path.join(rootDir, 'size-budget.json'), 'utf8'));
+let sizeBudgets = {};
+try {
+  sizeBudgets = JSON.parse(fs.readFileSync(path.join(rootDir, 'size-budget.json'), 'utf8'));
+} catch {
+  sizeBudgets = {};
+}
 
 export const { TOOLS, handleToolCall, handleJsonRpcLine } = createMcpHandler({
   manifest,

@@ -1,6 +1,6 @@
 {
   "name": "@wcomp/elementum",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "mcpName": "io.github.pinguxx/elementum",
   "description": "Ultra-lightweight, signal-driven, frameworkless Web Components for modern design systems",
   "type": "module",
@@ -23,6 +23,7 @@
     "bin",
     "src",
     "custom-elements.json",
+    "size-budget.json",
     "vscode.html-custom-data.json",
     "llms.txt",
     "llms-full.txt",
@@ -45,6 +46,14 @@
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
+    },
+    "./signal": {
+      "types": "./src/signal.d.ts",
+      "default": "./src/signal.js"
+    },
+    "./core": {
+      "types": "./src/core.d.ts",
+      "default": "./src/core.js"
     },
     "./ssr": "./src/ssr.js",
     "./ag-ui": "./src/ag-ui.js",
@@ -79,7 +88,7 @@
     "test:visual": "playwright test --config=playwright.visual.config.js",
     "test:visual:update": "playwright test --config=playwright.visual.config.js --update-snapshots",
     "test:catalog": "playwright test e2e/catalog-sweep.spec.js",
-    "typecheck": "tsc --noEmit --strict --lib es2022,dom --target es2022 src/index.d.ts",
+    "typecheck": "tsc --noEmit --strict --lib es2022,dom --target es2022 src/index.d.ts src/signal.d.ts src/core.d.ts",
     "verify:consumer": "node tools/verify-consumer.js",
     "verify:react": "node tools/verify-react.js",
     "verify:starters": "node tools/verify-starters.js",

@@ -596,7 +596,7 @@ test('MCP lint_accessibility flags deterministic UI anti-slop patterns as warnin
     },
     metadata: {},
     tokens: {},
-    pkg: { version: '0.10.0' },
+    pkg: { version: '0.10.1' },
   });
   const sloppy = `
     <style>
@@ -652,7 +652,7 @@ test('MCP lint_accessibility and CLI runCheck validate markup against exported D
     manifest: { modules: [] },
     metadata: {},
     tokens: {},
-    pkg: { version: '0.10.0' },
+    pkg: { version: '0.10.1' },
   });
 
   const nonCompliant = `

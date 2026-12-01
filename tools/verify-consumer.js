@@ -62,6 +62,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as main from '@wcomp/elementum';
+import { signal as subSignal, computed as subComputed, effect as subEffect, batch as subBatch } from '@wcomp/elementum/signal';
+import { Elementum as CoreElementum, html as coreHtml, css as coreCss, bindAttr as coreBindAttr, version as coreVersion } from '@wcomp/elementum/core';
 import { renderComponentToDSD } from '@wcomp/elementum/ssr';
 import { createAgUiStore, applyJsonPatch } from '@wcomp/elementum/ag-ui';
 import { createPressBehavior, createRovingFocus, createSelectionBehavior, createReorderBehavior, announce } from '@wcomp/elementum/behaviors';
@@ -75,6 +77,15 @@ assert.equal(typeof main.version, 'string');
 assert.equal(main.version, main.VERSION);
 assert.equal(main.Elementum.version, main.version);
 assert.equal(globalThis.elementum?.version, main.version);
+assert.equal(subSignal, main.signal);
+assert.equal(subComputed, main.computed);
+assert.equal(subEffect, main.effect);
+assert.equal(subBatch, main.batch);
+assert.equal(CoreElementum, main.Elementum);
+assert.equal(typeof coreHtml, 'function');
+assert.equal(typeof coreCss, 'function');
+assert.equal(typeof coreBindAttr, 'function');
+assert.equal(coreVersion, main.version);
 assert.equal(typeof createPressBehavior, 'function');
 assert.equal(typeof createRovingFocus, 'function');
 assert.equal(typeof createSelectionBehavior, 'function');
@@ -99,12 +110,33 @@ assert.ok(fs.readFileSync(tokensPath, 'utf8').includes('--el-color-primary'));
 const cem = JSON.parse(fs.readFileSync(cemPath, 'utf8'));
 assert.ok(cem.modules.length >= 70);
 
-console.log('✔ All 7 ESM subpath exports & pure-Node SSR/AG-UI/Behaviors verified');
+console.log('✔ All 9 ESM subpath exports & pure-Node SSR/AG-UI/Behaviors verified');
 `
   );
   execFileSync(process.execPath, [esmTestFile], { cwd: consumerDir, stdio: 'inherit' });
 
-  // 5. Verify strict TypeScript consumer compilation against installed index.d.ts
+  // 4b. Verify installed CLI (`elementum check`) & MCP server (`size-budget.json` included in tarball, #29)
+  fs.writeFileSync(
+    path.join(consumerDir, 'index.html'),
+    '<!doctype html><html><body><el-button variant="primary">Launch</el-button></body></html>\n',
+    'utf8'
+  );
+  const cliBin = path.join(consumerDir, 'node_modules', '@wcomp', 'elementum', 'bin', 'elementum.js');
+  const checkJson = execFileSync(process.execPath, [cliBin, 'check', 'index.html', '--json'], {
+    cwd: consumerDir,
+    encoding: 'utf8',
+  });
+  const checkReport = JSON.parse(checkJson);
+  if (!checkReport.valid || checkReport.totalTagsChecked < 1) {
+    throw new Error(`Installed CLI check failed: ${checkJson}`);
+  }
+  const installedBudget = path.join(consumerDir, 'node_modules', '@wcomp', 'elementum', 'size-budget.json');
+  if (!fs.existsSync(installedBudget)) {
+    throw new Error('size-budget.json missing from installed npm tarball');
+  }
+  console.log('✔ Installed CLI `elementum check` & MCP server tarball smoke test passed');
+
+  // 5. Verify strict TypeScript consumer compilation against installed index.d.ts, signal.d.ts & core.d.ts
   const tsFile = path.join(consumerDir, 'verify-types.ts');
   fs.writeFileSync(
     tsFile,
@@ -121,6 +153,8 @@ import {
   createSelectionBehavior,
   renderComponentToDSD,
 } from '@wcomp/elementum';
+import { signal as subSignal, computed as subComputed, batch as subBatch } from '@wcomp/elementum/signal';
+import { Elementum as CoreElementum, html as coreHtml, css as coreCss, bindText } from '@wcomp/elementum/core';
 
 const ver: string = version;
 const verUpper: string = VERSION;
@@ -129,7 +163,11 @@ const globalVer: string | undefined = globalThis.elementum?.version;
 void [ver, verUpper, clsVer, globalVer];
 
 const count = signal<number>(1);
+const subCount = subSignal<number>(2);
 const doubled = computed(() => count.value * 2);
+const subDoubled = subComputed(() => subCount.value * 2);
+subBatch(() => { subCount.value = 3; });
+void [CoreElementum, coreHtml, coreCss, bindText, subDoubled];
 const btn = document.createElement('el-button');
 const typedBtn: ElButton = btn;
 void typedBtn;

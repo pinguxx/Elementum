@@ -4,6 +4,15 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] - 2026-12-01
+
+### Added
+- **Side-Effect-Free `./signal` & `./core` Subpath Exports (`package.json`, `src/core.js`, `src/signal.d.ts`, `src/core.d.ts`)**: Exported `@wcomp/elementum/signal` (`signal`, `computed`, `effect`, `batch`, `asyncSignal`) and `@wcomp/elementum/core` (signals + `html`, `css`, `Elementum`, `bindAttr`, `bindClass`, `bindText`, `version`) without registering built-in custom elements, enabling ~80–85% smaller bundles when paired with granular `@wcomp/elementum/components/*.js` imports (#30).
+- **Installed Tarball CLI & MCP Smoke Gate (`tools/verify-consumer.js`)**: Verified `elementum check --json`, `size-budget.json` packaging, and `@wcomp/elementum/signal` / `@wcomp/elementum/core` ESM + strict TypeScript resolution directly from the packed `.tgz` artifact (#29, #30).
+
+### Fixed
+- **CLI `check` & MCP Server Tarball Packaging (`package.json`, `mcp/server.js`)**: Included `size-budget.json` in `package.json`'s `"files"` array and added a safe fallback in `mcp/server.js` so `npx @wcomp/elementum check` and `elementum-mcp` never fail with `ENOENT` in published installs (#29).
+
 ## [0.10.0] - 2026-12-01
 
 ### Added

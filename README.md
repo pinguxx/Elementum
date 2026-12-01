@@ -15,7 +15,7 @@
 
 [**Live Showcase**](https://elementum-sage.vercel.app/) · [**Catalog (115 elements)**](https://elementum-sage.vercel.app/examples/index.html) · [**AG-UI Demo**](https://elementum-sage.vercel.app/examples/ag-ui.html) · [**A2UI Demo**](https://elementum-sage.vercel.app/examples/a2ui.html) · [**WebMCP Demo**](https://elementum-sage.vercel.app/examples/webmcp.html) · [**Live DSD SSR**](https://elementum-sage.vercel.app/ssr) · [**Docs**](https://elementum-sage.vercel.app/docs.html)
 
-## Verification and browser matrix (`v0.10.0`)
+## Verification and browser matrix (`v0.10.1`)
 
 - **Core release gate (`npm run verify:all`).** Runs `catalog:diff`, `check:release`, `typecheck`, `check:size`, `verify:formal`, `test` (unit, fuzz, and >= 95% line coverage), `verify:consumer` (packed `.tgz`), `verify:react` (React 18 and 19 SSR/StrictMode), and `test:e2e` (Chromium, Firefox, WebKit Playwright + `axe-core`).
 - **GitHub Actions CI (`.github/workflows/ci.yml`).** Splits the same gates across parallel jobs (OS/Node test matrix, `catalog:diff`, `audit:api`, `check:release`, `check:contrast`, `typecheck`, `check:size`, `verify:formal`, `verify:consumer`, `verify:react`, `verify:starters`, and cross-browser Playwright E2E).
@@ -34,7 +34,7 @@
 
 ### Option A: Zero-build 2-line CDN (HTML, CodePen, Claude Artifacts)
 
-Paste two lines into any HTML file or CodePen with no bundler or `npm install` (pin `@wcomp/elementum@0.10.0` in production):
+Paste two lines into any HTML file or CodePen with no bundler or `npm install` (pin `@wcomp/elementum@0.10.1` in production):
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/@wcomp/elementum/tokens.css" />

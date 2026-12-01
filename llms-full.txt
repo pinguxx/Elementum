@@ -37,6 +37,8 @@
 
 ## Package Subpath Exports
 - `@wcomp/elementum` — Full barrel (all 115 Custom Elements + micro-signals: `signal`, `computed`, `effect`, `batch`, `asyncSignal`)
+- `@wcomp/elementum/signal` — **Side-effect-free reactive primitives** (`signal`, `computed`, `effect`, `batch`, `asyncSignal`) for tree-shaking alongside per-component imports without pulling all 115 elements
+- `@wcomp/elementum/core` — **Side-effect-free core runtime** (`signal`, `computed`, `effect`, `batch`, `html`, `css`, `Elementum`, `bindAttr`, `bindClass`, `bindText`, `version`) with zero component registrations
 - `@wcomp/elementum/components/*.js` — **Granular per-component imports** (recommended for tree-shaking when using `< 15` components, e.g. `import '@wcomp/elementum/components/el-button.js'` — ~5x smaller bundles)
 - `@wcomp/elementum/tokens.css` — Light & Dark W3C DTCG CSS custom properties
 - `@wcomp/elementum/react` — Strictly-typed React 18 & 19 wrappers for all 115 components
