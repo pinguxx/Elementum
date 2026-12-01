@@ -326,16 +326,50 @@
               "name": "default"
             },
             {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
               "name": "success"
             },
             {
               "name": "danger"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "info"
+            },
+            {
+              "name": "outline"
             }
           ]
         },
         {
           "name": "count",
           "description": "count attribute on <el-badge>"
+        },
+        {
+          "name": "label",
+          "description": "label attribute on <el-badge>"
+        },
+        {
+          "name": "size",
+          "description": "size attribute on <el-badge>",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
         }
       ],
       "references": [
@@ -564,11 +598,42 @@
       "attributes": [
         {
           "name": "variant",
-          "description": "variant attribute on <el-callout>"
+          "description": "variant attribute on <el-callout>",
+          "values": [
+            {
+              "name": "info"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            }
+          ]
         },
         {
           "name": "size",
-          "description": "size attribute on <el-callout>"
+          "description": "size attribute on <el-callout>",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
         }
       ],
       "references": [
@@ -743,7 +808,12 @@
     {
       "name": "el-checkbox",
       "description": "Form-associated accessible checkbox with indeterminate tri-state support.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-checkbox>"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -761,11 +831,17 @@
         },
         {
           "name": "checked",
-          "description": "checked attribute on <el-checkbox-card>"
+          "description": "checked attribute on <el-checkbox-card>",
+          "valueSet": "v"
         },
         {
           "name": "disabled",
-          "description": "disabled attribute on <el-checkbox-card>"
+          "description": "disabled attribute on <el-checkbox-card>",
+          "valueSet": "v"
+        },
+        {
+          "name": "name",
+          "description": "name attribute on <el-checkbox-card>"
         }
       ],
       "references": [
@@ -929,7 +1005,8 @@
         },
         {
           "name": "disabled",
-          "description": "disabled attribute on <el-command-item>"
+          "description": "disabled attribute on <el-command-item>",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -956,11 +1033,30 @@
       "attributes": [
         {
           "name": "orientation",
-          "description": "orientation attribute on <el-data-list>"
+          "description": "orientation attribute on <el-data-list>",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
         },
         {
           "name": "size",
-          "description": "size attribute on <el-data-list>"
+          "description": "size attribute on <el-data-list>",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
         }
       ],
       "references": [
@@ -1015,6 +1111,10 @@
           "name": "required",
           "description": "required attribute on <el-datepicker>",
           "valueSet": "v"
+        },
+        {
+          "name": "name",
+          "description": "name attribute on <el-datepicker>"
         }
       ],
       "references": [
@@ -1324,6 +1424,10 @@
       "description": "Form-associated text/form input with prefix/suffix slots and design token styling.",
       "attributes": [
         {
+          "name": "name",
+          "description": "name attribute on <el-input>"
+        },
+        {
           "name": "value",
           "description": "value attribute on <el-input>"
         },
@@ -1419,7 +1523,21 @@
         },
         {
           "name": "variant",
-          "description": "variant attribute on <el-insight-card>"
+          "description": "variant attribute on <el-insight-card>",
+          "values": [
+            {
+              "name": "info"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            }
+          ]
         },
         {
           "name": "summary",
@@ -1516,7 +1634,8 @@
         },
         {
           "name": "open",
-          "description": "open attribute on <el-navbar>"
+          "description": "open attribute on <el-navbar>",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1578,7 +1697,12 @@
     {
       "name": "el-number-field",
       "description": "Precision numeric stepper with keyboard arrow scrubbing and bounds.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-number-field>"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1623,6 +1747,10 @@
       "name": "el-otp-input",
       "description": "Segmented one-time-password and PIN verification box with auto-advance, backspace retreat, and paste splitting.",
       "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-otp-input>"
+        },
         {
           "name": "length",
           "description": "length attribute on <el-otp-input>"
@@ -1821,6 +1949,10 @@
           "name": "clear-on-submit",
           "description": "clear-on-submit attribute on <el-prompt-input>",
           "valueSet": "v"
+        },
+        {
+          "name": "name",
+          "description": "name attribute on <el-prompt-input>"
         }
       ],
       "references": [
@@ -1833,7 +1965,12 @@
     {
       "name": "el-radio",
       "description": "Accessible radio button primitive working inside ElRadioGroup.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-radio>"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1846,16 +1983,22 @@
       "description": "ElRadioCard Web Component (<el-radio-card>).",
       "attributes": [
         {
+          "name": "name",
+          "description": "name attribute on <el-radio-card>"
+        },
+        {
           "name": "value",
           "description": "value attribute on <el-radio-card>"
         },
         {
           "name": "checked",
-          "description": "checked attribute on <el-radio-card>"
+          "description": "checked attribute on <el-radio-card>",
+          "valueSet": "v"
         },
         {
           "name": "disabled",
-          "description": "disabled attribute on <el-radio-card>"
+          "description": "disabled attribute on <el-radio-card>",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1903,11 +2046,13 @@
         },
         {
           "name": "disabled",
-          "description": "disabled attribute on <el-radio-group>"
+          "description": "disabled attribute on <el-radio-group>",
+          "valueSet": "v"
         },
         {
           "name": "required",
-          "description": "required attribute on <el-radio-group>"
+          "description": "required attribute on <el-radio-group>",
+          "valueSet": "v"
         },
         {
           "name": "orientation",
@@ -1925,6 +2070,10 @@
       "name": "el-rating",
       "description": "Form-associated star rating component with keyboard arrows and hover preview.",
       "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-rating>"
+        },
         {
           "name": "value",
           "description": "value attribute on <el-rating>"
@@ -2023,7 +2172,8 @@
       "attributes": [
         {
           "name": "disabled",
-          "description": "disabled attribute on <el-resizable-handle>"
+          "description": "disabled attribute on <el-resizable-handle>",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -2129,6 +2279,10 @@
       "description": "Form-associated pill segment switcher with arrow key navigation and ARIA radiogroup semantics.",
       "attributes": [
         {
+          "name": "name",
+          "description": "name attribute on <el-segmented-control>"
+        },
+        {
           "name": "value",
           "description": "value attribute on <el-segmented-control>"
         },
@@ -2169,6 +2323,10 @@
       "name": "el-select",
       "description": "Form-associated custom select dropdown with option list.",
       "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-select>"
+        },
         {
           "name": "value",
           "description": "value attribute on <el-select>"
@@ -2387,7 +2545,12 @@
     {
       "name": "el-slider",
       "description": "Accessible continuous or stepped range slider with keyboard navigation.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-slider>"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2409,7 +2572,8 @@
         },
         {
           "name": "expanded",
-          "description": "expanded attribute on <el-sources>"
+          "description": "expanded attribute on <el-sources>",
+          "valueSet": "v"
         },
         {
           "name": "open",
@@ -2504,6 +2668,10 @@
       "name": "el-switch",
       "description": "Form-associated accessible toggle switch with keyboard support and token styling.",
       "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-switch>"
+        },
         {
           "name": "checked",
           "description": "checked attribute on <el-switch>",
@@ -2649,6 +2817,10 @@
       "name": "el-textarea",
       "description": "Form-associated auto-resizing multi-line text input with character counting.",
       "attributes": [
+        {
+          "name": "name",
+          "description": "name attribute on <el-textarea>"
+        },
         {
           "name": "placeholder",
           "description": "placeholder attribute on <el-textarea>"
@@ -2803,7 +2975,8 @@
         },
         {
           "name": "disabled",
-          "description": "disabled attribute on <el-toggle-group>"
+          "description": "disabled attribute on <el-toggle-group>",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -2843,7 +3016,8 @@
         },
         {
           "name": "open",
-          "description": "open attribute on <el-tool-call>"
+          "description": "open attribute on <el-tool-call>",
+          "valueSet": "v"
         }
       ],
       "references": [

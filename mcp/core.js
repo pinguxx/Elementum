@@ -291,11 +291,12 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
     {
       name: 'lint_accessibility',
       title: 'Lint HTML accessibility',
-      description: 'Static HTML accessibility linter for common WCAG 2.2 labeling and attribute issues (not a substitute for real-browser axe-core auditing).',
+      description: 'Static HTML accessibility, UI craft, and optional DESIGN.md contract linter for common WCAG 2.2 and design-system issues (not a substitute for real-browser axe-core auditing).',
       inputSchema: {
         type: 'object',
         properties: {
           markup: { type: 'string', minLength: 1, maxLength: 65536, description: 'HTML markup snippet to inspect' },
+          designMd: { type: 'string', maxLength: 32768, description: 'Optional DESIGN.md brief (e.g. exported from Theme Studio) to validate token, CTA, typography, and guardrail compliance' },
         },
         required: ['markup'],
       },
@@ -303,11 +304,12 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
     {
       name: 'validate_accessibility',
       title: 'Validate HTML accessibility',
-      description: 'Alias for lint_accessibility: static HTML accessibility linter for common WCAG 2.2 labeling issues.',
+      description: 'Alias for lint_accessibility: static HTML accessibility, UI craft, and optional DESIGN.md contract linter.',
       inputSchema: {
         type: 'object',
         properties: {
           markup: { type: 'string', minLength: 1, maxLength: 65536, description: 'HTML markup snippet to inspect' },
+          designMd: { type: 'string', maxLength: 32768, description: 'Optional DESIGN.md brief to validate token, CTA, typography, and guardrail compliance' },
         },
         required: ['markup'],
       },
@@ -808,10 +810,83 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
         });
       }
 
+      // Optional DESIGN.md Contract Validation (#28)
+      const designMd = typeof args.designMd === 'string' && args.designMd.trim() ? args.designMd : '';
+      if (designMd) {
+        const beforeCount = warnings.length;
+        const accentMatch = /Primary Accent:\*\*\s*`([^`]+)`/i.exec(designMd);
+        if (accentMatch) {
+          const expectedAccent = accentMatch[1].trim().toLowerCase();
+          const overrideMatch = /--el-color-primary\s*:\s*([^;}"'\n]+)/i.exec(markup);
+          if (overrideMatch && overrideMatch[1].trim().toLowerCase() !== expectedAccent) {
+            warnings.push({
+              criterion: 'DESIGN.md Contract (Primary Accent)',
+              message: `\`--el-color-primary\` is overridden to \`${overrideMatch[1].trim()}\`, diverging from DESIGN.md accent \`${accentMatch[1].trim()}\`.`,
+            });
+          }
+        }
+
+        const radiusMatch = /Radius Scale:\*\*\s*`([^`]+)`/i.exec(designMd);
+        if (radiusMatch) {
+          const expectedRadius = radiusMatch[1].trim().toLowerCase();
+          const overrideMatch = /--el-radius-md\s*:\s*([^;}"'\n]+)/i.exec(markup);
+          if (overrideMatch && overrideMatch[1].trim().toLowerCase() !== expectedRadius) {
+            warnings.push({
+              criterion: 'DESIGN.md Contract (Radius Scale)',
+              message: `\`--el-radius-md\` is overridden to \`${overrideMatch[1].trim()}\`, diverging from DESIGN.md radius \`${radiusMatch[1].trim()}\`.`,
+            });
+          }
+        }
+
+        const fontMatch = /Typography:\*\*\s*`([^`]+)`/i.exec(designMd);
+        if (fontMatch) {
+          const expectedFont = fontMatch[1].trim().toLowerCase();
+          const overrideMatch = /--el-font-sans\s*:\s*([^;}"'\n]+)/i.exec(markup);
+          if (overrideMatch && overrideMatch[1].trim().toLowerCase() !== expectedFont) {
+            warnings.push({
+              criterion: 'DESIGN.md Contract (Typography)',
+              message: `\`--el-font-sans\` is overridden to \`${overrideMatch[1].trim()}\`, diverging from DESIGN.md font stack \`${fontMatch[1].trim()}\`.`,
+            });
+          }
+        }
+
+        if (/one\s+`?variant=["']primary["']`?\s+CTA/i.test(designMd) || /one\s+primary\s+CTA/i.test(designMd)) {
+          const primaryCtas = markup.match(/<el-button\b[^>]*\bvariant=["']primary["'][^>]*>/gi) || [];
+          if (primaryCtas.length > 1) {
+            warnings.push({
+              criterion: 'DESIGN.md Contract (Primary CTA Budget)',
+              message: `Found ${primaryCtas.length} \`<el-button variant="primary">\` elements; DESIGN.md limits views to one primary CTA (use \`variant="secondary"\` or \`variant="ghost"\` for supporting actions).`,
+            });
+          }
+        }
+
+        if (/placeholder\s+copy/i.test(designMd) && /\blorem\s+ipsum\b/i.test(markup)) {
+          warnings.push({
+            criterion: 'DESIGN.md Contract (Placeholder Copy)',
+            message: 'Detected "Lorem ipsum" placeholder copy, which violates the DESIGN.md guardrail against placeholder copy.',
+          });
+        }
+
+        if (/purple\s+gradient/i.test(designMd) && /(?:linear|radial)-gradient\([^)]*(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|6d28d9|6366f1)|\b(?:purple|violet|fuchsia)\b)/i.test(markup)) {
+          warnings.push({
+            criterion: 'DESIGN.md Contract (Forbidden Gradient)',
+            message: 'Detected a purple/violet CSS gradient, which violates the DESIGN.md guardrail against unrequested purple gradients.',
+          });
+        }
+
+        if (warnings.length === beforeCount) {
+          passed.push({
+            criterion: 'DESIGN.md Contract',
+            message: 'Markup conforms to the provided DESIGN.md brief (tokens, primary CTA budget, and guardrails).',
+          });
+        }
+      }
+
       return {
         scope: 'static-html-lint',
         disclaimer:
           'Static HTML lint only — run `npm run test:e2e` (@axe-core/playwright) in real browsers for full WCAG 2.2 AA auditing.',
+        designContractApplied: Boolean(designMd),
         valid: violations.length === 0,
         violationsCount: violations.length,
         warningsCount: warnings.length,

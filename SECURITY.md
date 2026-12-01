@@ -2,12 +2,12 @@
 
 ## 1. Supported Versions
 
-Security fixes are released on the active `0.9.x` line (leading to `1.0.0`):
+Security fixes are released on the active `0.10.x` line (leading to `1.0.0`):
 
 | Version | Supported | Notes |
 | :--- | :---: | :--- |
-| `0.9.x` | ✅ Yes | Active security & stability updates |
-| `< 0.9.0` | ❌ No | Upgrade to the latest `0.9.x` release |
+| `0.10.x` | ✅ Yes | Active security & stability updates |
+| `< 0.10.0` | ❌ No | Upgrade to the latest `0.10.x` release |
 
 ---
 

@@ -4,6 +4,19 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-01
+
+### Added
+- **DESIGN.md Contract Validation in CLI & MCP (`mcp/core.js`, `bin/elementum.js`)**: Added optional `designMd` validation to MCP `lint_accessibility` / `validate_accessibility` and automatic `DESIGN.md` detection (plus `--design=<path>` / `--no-design` flags) in `npx @wcomp/elementum check`. Flags `--el-color-primary`, `--el-radius-md`, and `--el-font-sans` override drift, multiple `variant="primary"` CTAs per view, placeholder copy, and unrequested purple gradients (#28).
+- **Stateful Component Pointer & Keyboard E2E Suite (`e2e/state-transitions.spec.js`)**: Added real-browser pointer and keyboard state-transition assertions across 14 stateful controls (`el-checkbox-card`, `el-radio-group`, `el-radio-card-group`, `el-rating`, `el-otp-input`, `el-toggle-group`, `el-segmented-control`, `el-number-field`, `el-slider`, `el-pagination`, `el-reasoning-card`, `el-sources`, `el-streaming-text`, `el-popover`, `el-bottom-nav`) (#19).
+- **Authoritative Component & Entrypoint Count Gate (`tools/check-release-sync.js`)**: Derived `componentCount` (`115`) from `custom-elements.json` and `budgetCount` (`91`) from `size-budget.json` to block public documentation drift in CI.
+- **4-Protocol Agent Architecture in Showcase (`showcase.html`)**: Promoted WebMCP alongside MCP, A2UI, and AG-UI in Chapter 2 with direct Playground and docs links.
+
+### Changed & Fixed
+- **API Surface Consistency Pass across all 115 Components (`custom-elements.json`, `src/react/index.d.ts`, `mcp/component-metadata.json`, `tools/audit-api-surface.js`)**: Normalized 12 canonical boolean attributes from `string` to `boolean`, tightened `variant`/`size`/`orientation` unions on `el-badge`, `el-callout`, `el-insight-card`, and `el-data-list`, declared `name` across all 16 value-bearing FACE controls, and enforced all rules in `npm run audit:api` (#18).
+- **`<el-otp-input>` `complete` Event Fix (`src/components/el-otp-input.js`)**: Fixed `complete` event condition (`arr.every(Boolean)` instead of always-false `!this.value.value.includes('')`) caught by the new state-transition E2E suite.
+- **`elementum-motion` Skill (`skills/elementum-motion/SKILL.md`)**: Enforced intentional still-frame `prefers-reduced-motion: reduce` parity and single motion language per view (#27).
+
 ## [0.9.0] - 2026-11-28
 
 ### Added

@@ -427,6 +427,20 @@ function collectSourceFiles(targetPath, acc = []) {
 
 export async function runCheck(argv = [], cwd = process.cwd()) {
   const { handleToolCall } = await import('../mcp/server.js');
+  const designFlag = argv.find((a) => a.startsWith('--design='));
+  const noDesignFlag = argv.includes('--no-design');
+  let designMd = '';
+  let designMdPath = null;
+  if (!noDesignFlag) {
+    const candidate = designFlag
+      ? path.resolve(cwd, designFlag.slice('--design='.length))
+      : path.join(cwd, 'DESIGN.md');
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      designMd = fs.readFileSync(candidate, 'utf8');
+      designMdPath = path.relative(cwd, candidate) || path.basename(candidate);
+    }
+  }
+
   const rawTargets = argv.filter((a) => !a.startsWith('--'));
   const targets = rawTargets.length > 0 ? rawTargets.map((t) => path.resolve(cwd, t)) : [cwd];
 
@@ -461,7 +475,7 @@ export async function runCheck(argv = [], cwd = process.cwd()) {
 
     if (hasElTag) {
       const usage = handleToolCall('validate_component_usage', { markup: content });
-      const a11y = handleToolCall('lint_accessibility', { markup: content });
+      const a11y = handleToolCall('lint_accessibility', designMd ? { markup: content, designMd } : { markup: content });
       totalTagsChecked += usage.checkedCount || 0;
       usageIssues = Array.isArray(usage.issues) ? usage.issues : [];
       const violations = Array.isArray(a11y.violations)
@@ -539,6 +553,7 @@ export async function runCheck(argv = [], cwd = process.cwd()) {
     totalTagsChecked,
     errorCount,
     warningCount,
+    designMdPath,
     fileReports,
   };
 }
@@ -558,7 +573,7 @@ export function isCliEntry(metaUrl, argv1 = process.argv[1]) {
 if (isCliEntry(import.meta.url)) {
   const args = process.argv.slice(2);
   const usageText =
-    `Usage:\n  npx @wcomp/elementum init [--dir=<path>] [--example] [--mcp-only] [--dry-run]\n  npx @wcomp/elementum check [files-or-dirs...] [--json]\n  npx @wcomp/elementum mcp`;
+    `Usage:\n  npx @wcomp/elementum init [--dir=<path>] [--example] [--mcp-only] [--dry-run]\n  npx @wcomp/elementum check [files-or-dirs...] [--design=<path>] [--no-design] [--json]\n  npx @wcomp/elementum mcp`;
 
   if (args[0] === 'mcp' || (args.length === 0 && !process.stdin.isTTY)) {
     const { startStdioServer } = await import('../mcp/server.js');
@@ -572,8 +587,9 @@ if (isCliEntry(import.meta.url)) {
     if (checkArgs.includes('--json')) {
       console.log(JSON.stringify(report, null, 2));
     } else {
+      const designSuffix = report.designMdPath ? ` [DESIGN.md: ${report.designMdPath}]` : '';
       console.log(
-        `Elementum Check: scanned ${report.filesScanned} file(s), ${report.totalTagsChecked} <el-*> tag(s) (${report.errorCount} error(s), ${report.warningCount} warning(s)).`
+        `Elementum Check: scanned ${report.filesScanned} file(s), ${report.totalTagsChecked} <el-*> tag(s) (${report.errorCount} error(s), ${report.warningCount} warning(s))${designSuffix}.`
       );
       for (const r of report.fileReports) {
         console.log(`  ${r.file}:`);

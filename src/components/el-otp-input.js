@@ -154,7 +154,7 @@ export class ElOtpInput extends Elementum {
 
     this.emit('change', { value: this.value.value });
 
-    if (this.value.value.length === this.length.value && !this.value.value.includes('')) {
+    if (this.value.value.length === this.length.value && arr.every(Boolean)) {
       this.emit('complete', { value: this.value.value });
     }
   };

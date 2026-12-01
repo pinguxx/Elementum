@@ -30,12 +30,29 @@ for (const mod of cem.modules || []) {
 
 const errors = [];
 
-// 1. Check size values, danger vs destructive, and event prefixes across CEM
+// 1. Check size values, danger vs destructive, closed unions, boolean attr types, and event prefixes across CEM
 const disallowedSizes = new Set(['small', 'medium', 'large']);
+const canonicalBooleanAttrs = new Set([
+  'disabled',
+  'checked',
+  'open',
+  'required',
+  'readonly',
+  'selected',
+  'loading',
+  'expanded',
+  'collapsed',
+]);
 for (const d of decls) {
   for (const a of d.attributes || []) {
     const t = a.type?.text || '';
+    if (canonicalBooleanAttrs.has(a.name) && t !== 'boolean') {
+      errors.push(`${d.tagName}: canonical boolean attribute "${a.name}" has type "${t}" instead of "boolean"`);
+    }
     if (a.name === 'size') {
+      if (t === 'string') {
+        errors.push(`${d.tagName}: size attribute uses generic "string" instead of explicit union (e.g. 'sm' | 'md' | 'lg')`);
+      }
       for (const m of t.matchAll(/"([^"]+)"|'([^']+)'/g)) {
         const val = m[1] || m[2];
         if (disallowedSizes.has(val)) {
@@ -44,6 +61,9 @@ for (const d of decls) {
       }
     }
     if (a.name === 'variant') {
+      if (t === 'string') {
+        errors.push(`${d.tagName}: variant attribute uses generic "string" instead of explicit union`);
+      }
       for (const m of t.matchAll(/"([^"]+)"|'([^']+)'/g)) {
         const val = m[1] || m[2];
         if (val === 'destructive') {
@@ -78,13 +98,25 @@ if (!baseSrc.includes('formResetCallback()') || !baseSrc.includes('formDisabledC
   errors.push('src/elementum.js: missing base formResetCallback() or formDisabledCallback(disabled)');
 }
 
-// Count FACE components
+// 4. Count FACE components and verify value-bearing FACE controls declare `name` in CEM
 const compDir = path.join(rootDir, 'src', 'components');
 let faceCount = 0;
 for (const f of fs.readdirSync(compDir)) {
   if (!f.endsWith('.js')) continue;
   const src = fs.readFileSync(path.join(compDir, f), 'utf8');
-  if (src.includes('formAssociated = true')) faceCount++;
+  if (src.includes('formAssociated = true')) {
+    faceCount++;
+    if (src.includes('setFormValue')) {
+      const tagMatch = /customElements\.define\(\s*['"](el-[a-z0-9-]+)['"]/.exec(src);
+      if (tagMatch) {
+        const d = decls.find((x) => x.tagName === tagMatch[1]);
+        const hasName = (d?.attributes || []).some((a) => a.name === 'name');
+        if (!hasName) {
+          errors.push(`${tagMatch[1]}: value-bearing FACE control missing "name" attribute in CEM`);
+        }
+      }
+    }
+  }
 }
 
 if (errors.length > 0) {

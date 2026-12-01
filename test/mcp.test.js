@@ -596,7 +596,7 @@ test('MCP lint_accessibility flags deterministic UI anti-slop patterns as warnin
     },
     metadata: {},
     tokens: {},
-    pkg: { version: '0.9.0' },
+    pkg: { version: '0.10.0' },
   });
   const sloppy = `
     <style>
@@ -626,4 +626,80 @@ test('MCP lint_accessibility flags deterministic UI anti-slop patterns as warnin
   const ngPlan = handleToolCall('get_bundle_plan', { tags: ['el-button'], framework: 'angular' });
   assert.equal(ngPlan.framework, 'angular');
   assert.ok(Array.isArray(ngPlan.imports) && ngPlan.imports.length > 0);
+});
+
+test('MCP lint_accessibility and CLI runCheck validate markup against exported DESIGN.md (#28)', async () => {
+  const { createMcpHandler } = await import('../mcp/core.js');
+  const { runCheck } = await import('../bin/elementum.js');
+  const os = await import('node:os');
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const designMd = `# DESIGN.md
+
+## Aesthetic Brief
+- **System:** @wcomp/elementum (zero-dependency Web Components + W3C DTCG tokens)
+- **Primary Accent:** \`#2563eb\` (\`--el-color-primary\`)
+- **Radius Scale:** \`8px\` (\`--el-radius-md\`)
+- **Typography:** \`Inter, system-ui, sans-serif\` (\`--el-font-sans\`), \`tabular-nums\` for metrics & tables
+
+## Guardrails
+- **ALWAYS:** Use \`--el-*\` CSS custom properties, one \`variant="primary"\` CTA per view, visible \`:focus-visible\` rings, and WCAG 2.2 AA contrast in light & dark mode.
+- **NEVER:** Hardcode hex colors in inline styles, use \`transition: all\`, nest \`<el-card>\` inside \`<el-card>\`, or add unrequested purple gradients or placeholder copy.
+`;
+
+  const { handleToolCall } = createMcpHandler({
+    manifest: { modules: [] },
+    metadata: {},
+    tokens: {},
+    pkg: { version: '0.10.0' },
+  });
+
+  const nonCompliant = `
+    <style>
+      :root { --el-color-primary: #dc2626; --el-radius-md: 20px; --el-font-sans: Comic Sans MS; }
+      .hero { background: linear-gradient(135deg, #7c3aed, #6366f1); }
+    </style>
+    <p>Lorem ipsum dolor sit amet.</p>
+    <el-button variant="primary">Save</el-button>
+    <el-button variant="primary">Publish</el-button>
+  `;
+  const badRes = handleToolCall('lint_accessibility', { markup: nonCompliant, designMd });
+  assert.equal(badRes.designContractApplied, true);
+  const badCriteria = badRes.warnings.map((w) => w.criterion);
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Primary Accent)'));
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Radius Scale)'));
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Typography)'));
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Primary CTA Budget)'));
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Placeholder Copy)'));
+  assert.ok(badCriteria.includes('DESIGN.md Contract (Forbidden Gradient)'));
+
+  const compliant = `
+    <style>:root { --el-color-primary: #2563eb; --el-radius-md: 8px; --el-font-sans: Inter, system-ui, sans-serif; }</style>
+    <el-button variant="primary">Save</el-button>
+    <el-button variant="secondary">Cancel</el-button>
+  `;
+  const okRes = handleToolCall('lint_accessibility', { markup: compliant, designMd });
+  assert.equal(okRes.designContractApplied, true);
+  assert.equal(okRes.warnings.length, 0);
+  assert.ok(okRes.passed.some((p) => p.criterion === 'DESIGN.md Contract'));
+
+  // CLI auto-detects DESIGN.md in cwd, supports --design=<path> and --no-design
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'el-design-check-'));
+  try {
+    fs.writeFileSync(path.join(tmpDir, 'DESIGN.md'), designMd, 'utf8');
+    fs.writeFileSync(path.join(tmpDir, 'index.html'), nonCompliant, 'utf8');
+
+    const autoReport = await runCheck([], tmpDir);
+    assert.equal(autoReport.designMdPath, 'DESIGN.md');
+    const allCriteria = autoReport.fileReports.flatMap((r) => r.a11yIssues.map((i) => i.criterion));
+    assert.ok(allCriteria.includes('DESIGN.md Contract (Primary CTA Budget)'));
+
+    const disabledReport = await runCheck(['--no-design'], tmpDir);
+    assert.equal(disabledReport.designMdPath, null);
+    const noDesignCriteria = disabledReport.fileReports.flatMap((r) => r.a11yIssues.map((i) => i.criterion));
+    assert.equal(noDesignCriteria.includes('DESIGN.md Contract (Primary CTA Budget)'), false);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

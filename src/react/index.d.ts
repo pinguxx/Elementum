@@ -159,8 +159,10 @@ export type ElAvatarGroupProps = ElementumComponentProps<ElementFor<'el-avatar-g
 export declare const ElAvatarGroup: ElementumReactComponent<ElAvatarGroupProps>;
 
 export type ElBadgeProps = ElementumComponentProps<ElementFor<'el-badge'>, {
-  variant?: 'default' | 'success' | 'danger';
+  variant?: 'default' | 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'outline';
   count?: string;
+  label?: string;
+  size?: 'sm' | 'md' | 'lg';
 }, {}>;
 export declare const ElBadge: ElementumReactComponent<ElBadgeProps>;
 
@@ -201,8 +203,8 @@ export type ElCalendarProps = ElementumComponentProps<ElementFor<'el-calendar'>,
 export declare const ElCalendar: ElementumReactComponent<ElCalendarProps>;
 
 export type ElCalloutProps = ElementumComponentProps<ElementFor<'el-callout'>, {
-  variant?: string;
-  size?: string;
+  variant?: 'info' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
 }, {}>;
 export declare const ElCallout: ElementumReactComponent<ElCalloutProps>;
 
@@ -251,12 +253,15 @@ export declare const ElChart: ElementumReactComponent<ElChartProps>;
 
 export type ElCheckboxCardProps = ElementumComponentProps<ElementFor<'el-checkbox-card'>, {
   value?: string;
-  checked?: string;
-  disabled?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  name?: string;
 }, {}>;
 export declare const ElCheckboxCard: ElementumReactComponent<ElCheckboxCardProps>;
 
-export type ElCheckboxProps = ElementumComponentProps<ElementFor<'el-checkbox'>, {}, {}>;
+export type ElCheckboxProps = ElementumComponentProps<ElementFor<'el-checkbox'>, {
+  name?: string;
+}, {}>;
 export declare const ElCheckbox: ElementumReactComponent<ElCheckboxProps>;
 
 export type ElChipProps = ElementumComponentProps<ElementFor<'el-chip'>, {
@@ -294,7 +299,7 @@ export declare const ElCommand: ElementumReactComponent<ElCommandProps>;
 export type ElCommandItemProps = ElementumComponentProps<ElementFor<'el-command-item'>, {
   value?: string;
   shortcut?: string;
-  disabled?: string;
+  disabled?: boolean;
 }, {}>;
 export declare const ElCommandItem: ElementumReactComponent<ElCommandItemProps>;
 
@@ -307,8 +312,8 @@ export type ElContextMenuProps = ElementumComponentProps<ElementFor<'el-context-
 export declare const ElContextMenu: ElementumReactComponent<ElContextMenuProps>;
 
 export type ElDataListProps = ElementumComponentProps<ElementFor<'el-data-list'>, {
-  orientation?: string;
-  size?: string;
+  orientation?: 'horizontal' | 'vertical';
+  size?: 'sm' | 'md' | 'lg';
 }, {}>;
 export declare const ElDataList: ElementumReactComponent<ElDataListProps>;
 
@@ -324,6 +329,7 @@ export type ElDatepickerProps = ElementumComponentProps<ElementFor<'el-datepicke
   placeholder?: string;
   disabled?: boolean;
   required?: boolean;
+  name?: string;
 }, {
   onChange?: (event: CustomEvent<any> & Event) => void;
 }>;
@@ -403,6 +409,7 @@ export type ElFieldsetProps = ElementumComponentProps<ElementFor<'el-fieldset'>,
 export declare const ElFieldset: ElementumReactComponent<ElFieldsetProps>;
 
 export type ElInputProps = ElementumComponentProps<ElementFor<'el-input'>, {
+  name?: string;
   value?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -428,7 +435,7 @@ export type ElInsightCardProps = ElementumComponentProps<ElementFor<'el-insight-
   category?: string;
   metric?: string;
   delta?: string;
-  variant?: string;
+  variant?: 'info' | 'success' | 'warning' | 'danger';
   summary?: string;
   'action-label'?: string;
 }, {}>;
@@ -452,7 +459,7 @@ export type ElNavbarProps = ElementumComponentProps<ElementFor<'el-navbar'>, {
   badge?: string;
   'badge-variant'?: string;
   sticky?: string;
-  open?: string;
+  open?: boolean;
 }, {}>;
 export declare const ElNavbar: ElementumReactComponent<ElNavbarProps>;
 
@@ -470,7 +477,9 @@ export declare const ElNavigationMenuTrigger: ElementumReactComponent<ElNavigati
 export type ElNavigationMenuContentProps = ElementumComponentProps<ElementFor<'el-navigation-menu-content'>, {}, {}>;
 export declare const ElNavigationMenuContent: ElementumReactComponent<ElNavigationMenuContentProps>;
 
-export type ElNumberFieldProps = ElementumComponentProps<ElementFor<'el-number-field'>, {}, {}>;
+export type ElNumberFieldProps = ElementumComponentProps<ElementFor<'el-number-field'>, {
+  name?: string;
+}, {}>;
 export declare const ElNumberField: ElementumReactComponent<ElNumberFieldProps>;
 
 export type ElNumberFlowProps = ElementumComponentProps<ElementFor<'el-number-flow'>, {
@@ -483,6 +492,7 @@ export type ElNumberFlowProps = ElementumComponentProps<ElementFor<'el-number-fl
 export declare const ElNumberFlow: ElementumReactComponent<ElNumberFlowProps>;
 
 export type ElOtpInputProps = ElementumComponentProps<ElementFor<'el-otp-input'>, {
+  name?: string;
   length?: number;
   value?: string;
   type?: 'text' | 'password';
@@ -530,6 +540,7 @@ export type ElPromptInputProps = ElementumComponentProps<ElementFor<'el-prompt-i
   'max-rows'?: number;
   'min-rows'?: number;
   'clear-on-submit'?: boolean;
+  name?: string;
 }, {
   onSubmit?: (event: CustomEvent<any> & Event) => void;
   onInput?: (event: CustomEvent<any> & Event) => void;
@@ -538,9 +549,10 @@ export type ElPromptInputProps = ElementumComponentProps<ElementFor<'el-prompt-i
 export declare const ElPromptInput: ElementumReactComponent<ElPromptInputProps>;
 
 export type ElRadioCardProps = ElementumComponentProps<ElementFor<'el-radio-card'>, {
+  name?: string;
   value?: string;
-  checked?: string;
-  disabled?: string;
+  checked?: boolean;
+  disabled?: boolean;
 }, {}>;
 export declare const ElRadioCard: ElementumReactComponent<ElRadioCardProps>;
 
@@ -551,19 +563,22 @@ export type ElRadioCardGroupProps = ElementumComponentProps<ElementFor<'el-radio
 }, {}>;
 export declare const ElRadioCardGroup: ElementumReactComponent<ElRadioCardGroupProps>;
 
-export type ElRadioProps = ElementumComponentProps<ElementFor<'el-radio'>, {}, {}>;
+export type ElRadioProps = ElementumComponentProps<ElementFor<'el-radio'>, {
+  name?: string;
+}, {}>;
 export declare const ElRadio: ElementumReactComponent<ElRadioProps>;
 
 export type ElRadioGroupProps = ElementumComponentProps<ElementFor<'el-radio-group'>, {
   value?: string;
   name?: string;
-  disabled?: string;
-  required?: string;
+  disabled?: boolean;
+  required?: boolean;
   orientation?: string;
 }, {}>;
 export declare const ElRadioGroup: ElementumReactComponent<ElRadioGroupProps>;
 
 export type ElRatingProps = ElementumComponentProps<ElementFor<'el-rating'>, {
+  name?: string;
   value?: number;
   max?: number;
   readonly?: boolean;
@@ -594,7 +609,7 @@ export type ElResizableProps = ElementumComponentProps<ElementFor<'el-resizable'
 export declare const ElResizable: ElementumReactComponent<ElResizableProps>;
 
 export type ElResizableHandleProps = ElementumComponentProps<ElementFor<'el-resizable-handle'>, {
-  disabled?: string;
+  disabled?: boolean;
 }, {}>;
 export declare const ElResizableHandle: ElementumReactComponent<ElResizableHandleProps>;
 
@@ -626,6 +641,7 @@ export type ElScrollAreaProps = ElementumComponentProps<ElementFor<'el-scroll-ar
 export declare const ElScrollArea: ElementumReactComponent<ElScrollAreaProps>;
 
 export type ElSegmentedControlProps = ElementumComponentProps<ElementFor<'el-segmented-control'>, {
+  name?: string;
   value?: string;
   disabled?: boolean;
   size?: 'sm' | 'md' | 'lg';
@@ -636,6 +652,7 @@ export type ElSegmentedControlProps = ElementumComponentProps<ElementFor<'el-seg
 export declare const ElSegmentedControl: ElementumReactComponent<ElSegmentedControlProps>;
 
 export type ElSelectProps = ElementumComponentProps<ElementFor<'el-select'>, {
+  name?: string;
   value?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -678,13 +695,15 @@ export type ElSkeletonProps = ElementumComponentProps<ElementFor<'el-skeleton'>,
 }, {}>;
 export declare const ElSkeleton: ElementumReactComponent<ElSkeletonProps>;
 
-export type ElSliderProps = ElementumComponentProps<ElementFor<'el-slider'>, {}, {}>;
+export type ElSliderProps = ElementumComponentProps<ElementFor<'el-slider'>, {
+  name?: string;
+}, {}>;
 export declare const ElSlider: ElementumReactComponent<ElSliderProps>;
 
 export type ElSourcesProps = ElementumComponentProps<ElementFor<'el-sources'>, {
   sources?: string;
   label?: string;
-  expanded?: string;
+  expanded?: boolean;
   open?: boolean;
 }, {}>;
 export declare const ElSources: ElementumReactComponent<ElSourcesProps>;
@@ -709,6 +728,7 @@ export type ElStreamingTextProps = ElementumComponentProps<ElementFor<'el-stream
 export declare const ElStreamingText: ElementumReactComponent<ElStreamingTextProps>;
 
 export type ElSwitchProps = ElementumComponentProps<ElementFor<'el-switch'>, {
+  name?: string;
   checked?: boolean;
   disabled?: boolean;
   required?: boolean;
@@ -751,6 +771,7 @@ export type ElTaskListProps = ElementumComponentProps<ElementFor<'el-task-list'>
 export declare const ElTaskList: ElementumReactComponent<ElTaskListProps>;
 
 export type ElTextareaProps = ElementumComponentProps<ElementFor<'el-textarea'>, {
+  name?: string;
   placeholder?: string;
   rows?: number;
   'auto-resize'?: boolean;
@@ -791,7 +812,7 @@ export declare const ElToggle: ElementumReactComponent<ElToggleProps>;
 export type ElToggleGroupProps = ElementumComponentProps<ElementFor<'el-toggle-group'>, {
   type?: string;
   value?: string;
-  disabled?: string;
+  disabled?: boolean;
 }, {}>;
 export declare const ElToggleGroup: ElementumReactComponent<ElToggleGroupProps>;
 
@@ -802,7 +823,7 @@ export type ElToolCallProps = ElementumComponentProps<ElementFor<'el-tool-call'>
   result?: string;
   'call-id'?: string;
   approval?: string;
-  open?: string;
+  open?: boolean;
 }, {}>;
 export declare const ElToolCall: ElementumReactComponent<ElToolCallProps>;
 

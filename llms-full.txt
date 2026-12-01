@@ -72,7 +72,7 @@
 | `<el-autocomplete>` | `ElAutocomplete` | name: string, value: string, placeholder: string, disabled: boolean, required: boolean, multiple: boolean, url: string, query-param: string, debounce: number, min-chars: number, label-key: string, value-key: string, size: 'sm' \| 'md' \| 'lg' | select, remove, change, clear | — | Form-associated combobox component supporting static data arrays, remote URL queries with debouncing, flexible key mapping, and ARIA 1.2 accessibility. |
 | `<el-avatar>` | `ElAvatar` | src: string, alt: string, name: string, size: 'sm' \| 'md' \| 'lg', shape: 'circle' \| 'square', status: 'online' \| 'offline' \| 'busy' \| 'away' | — | — | User avatar with image fallback, automatic initials, and status indicator. |
 | `<el-avatar-group>` | `ElAvatarGroup` | — | — | — | Clustered avatar stack with overlapping borders. |
-| `<el-badge>` | `ElBadge` | variant: 'default' \| 'success' \| 'danger', count: string | — | — | Minimal status indicator and notification badge. |
+| `<el-badge>` | `ElBadge` | variant: 'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'outline', count: string, label: string, size: 'sm' \| 'md' \| 'lg' | — | — | Minimal status indicator and notification badge. |
 | `<el-border-beam>` | `ElBorderBeam` | size: number, duration: number, color-from: string, color-to: string, border-width: number, reverse: boolean | — | — | Luminous animated border ray highlight that circles any container perimeter. |
 | `<el-bottom-nav>` | `ElBottomNav` | value: string, label: string, fixed: boolean | change | (default) | Mobile-first bottom tab navigation bar with env(safe-area-inset-bottom) padding, aria-current="page" state, and keyboard arrow roving focus. |
 | `<el-bottom-nav-item>` | `ElBottomNavItem` | value: string, label: string, href: string, badge: string, active: boolean, disabled: boolean, haptic: boolean | — | icon, (default) | Individual tab item inside <el-bottom-nav> with optional href, icon slot, aria-current="page", and 99+ capped badge pill. |
@@ -80,7 +80,7 @@
 | `<el-breadcrumb-item>` | `ElBreadcrumbItem` | href: string, current: boolean | — | — | Individual breadcrumb link or terminal item. |
 | `<el-button>` | `ElButton` | variant: 'primary' \| 'secondary' \| 'danger' \| 'ghost', size: 'sm' \| 'md' \| 'lg', disabled: boolean, haptic: boolean | click | (default), prefix, suffix | Frameworkless, signal-driven button component with 1:1 Figma variant parity. |
 | `<el-calendar>` | `ElCalendar` | value: string | select | — | Standalone accessible calendar month-grid component. |
-| `<el-callout>` | `ElCallout` | variant: string, size: string | — | — | ElCallout Web Component (<el-callout>). |
+| `<el-callout>` | `ElCallout` | variant: 'info' \| 'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger', size: 'sm' \| 'md' \| 'lg' | — | — | ElCallout Web Component (<el-callout>). |
 | `<el-card>` | `ElCard` | hoverable: boolean | — | — | Structured card container with header, title, description, content and footer subcomponents. |
 | `<el-card-content>` | `ElCardContent` | — | — | — |  |
 | `<el-card-description>` | `ElCardDescription` | — | — | — |  |
@@ -90,18 +90,18 @@
 | `<el-carousel>` | `ElCarousel` | auto-play: boolean, interval: number, loop: boolean | slide-change | — | Accessible touch-swipeable and keyboard navigable carousel with autoplay and indicators. |
 | `<el-carousel-slide>` | `ElCarouselSlide` | — | — | — |  |
 | `<el-chart>` | `ElChart` | type: 'area' \| 'line' \| 'bar', x-key: string, y-key: string, secondary-key: string, height: number, show-grid: boolean, show-dots: boolean | — | — | Zero-dependency native SVG chart primitive with area, bar, line modes, reactive tooltips, and token theming. |
-| `<el-checkbox>` | `ElCheckbox` | — | — | — | Form-associated accessible checkbox with indeterminate tri-state support. |
-| `<el-checkbox-card>` | `ElCheckboxCard` | value: string, checked: string, disabled: string | — | — | ElCheckboxCard Web Component (<el-checkbox-card>). |
+| `<el-checkbox>` | `ElCheckbox` | name: string | — | — | Form-associated accessible checkbox with indeterminate tri-state support. |
+| `<el-checkbox-card>` | `ElCheckboxCard` | value: string, checked: boolean, disabled: boolean, name: string | — | — | ElCheckboxCard Web Component (<el-checkbox-card>). |
 | `<el-chip>` | `ElChip` | variant: 'primary' \| 'success' \| 'danger' \| 'warning' \| 'muted', size: 'sm' \| 'md', removable: boolean, selectable: boolean, selected: boolean, value: string | remove, change | — | Interactive pill / tag chip supporting selection, dismiss buttons, and slot icons. |
 | `<el-code-block>` | `ElCodeBlock` | code: string, language: string, copyable: string, compact: string | — | — | ElCodeBlock Web Component (<el-code-block>). |
 | `<el-collapsible>` | `ElCollapsible` | — | — | — | Accessible disclosure panel with smooth animated height expansion. |
 | `<el-command>` | `ElCommand` | open: boolean, placeholder: string | select | — | Accessible keyboard-first command menu and search palette (⌘K / cmdk style). |
 | `<el-command-group>` | `ElCommandGroup` | heading: string | — | — | ElCommandGroup Web Component (<el-command-group>). |
-| `<el-command-item>` | `ElCommandItem` | value: string, shortcut: string, disabled: string | — | — | ElCommandItem Web Component (<el-command-item>). |
+| `<el-command-item>` | `ElCommandItem` | value: string, shortcut: string, disabled: boolean | — | — | ElCommandItem Web Component (<el-command-item>). |
 | `<el-context-menu>` | `ElContextMenu` | — | — | — | Floating context menu opening at cursor coordinates on right-click. |
-| `<el-data-list>` | `ElDataList` | orientation: string, size: string | — | — | ElDataList Web Component (<el-data-list>). |
+| `<el-data-list>` | `ElDataList` | orientation: 'horizontal' \| 'vertical', size: 'sm' \| 'md' \| 'lg' | — | — | ElDataList Web Component (<el-data-list>). |
 | `<el-data-list-item>` | `ElDataListItem` | label: string, value: string, copyable: string | — | — | ElDataListItem Web Component (<el-data-list-item>). |
-| `<el-datepicker>` | `ElDatepicker` | value: string, placeholder: string, disabled: boolean, required: boolean | change | — | Form-associated composite Datepicker combining dropdown, input, and calendar. |
+| `<el-datepicker>` | `ElDatepicker` | value: string, placeholder: string, disabled: boolean, required: boolean, name: string | change | — | Form-associated composite Datepicker combining dropdown, input, and calendar. |
 | `<el-dialog>` | `ElDialog` | open: boolean, title: string | open, close | header, (default), footer | Accessible modal dialog powered by native <dialog> with overscroll containment. |
 | `<el-diff-viewer>` | `ElDiffViewer` | filename: string, before: string, after: string, mode: string, approval: string | — | — | ElDiffViewer Web Component (<el-diff-viewer>). |
 | `<el-drawer>` | `ElDrawer` | open: boolean, placement: 'left' \| 'right' \| 'top' \| 'bottom', title: string, inline-at: string, mode: 'overlay' \| 'inline' \| 'auto' | open, close | — | Accessible slide-over drawer panel with backdrop light-dismiss and keyboard traps. |
@@ -112,40 +112,40 @@
 | `<el-fieldset>` | `ElFieldset` | legend: string, disabled: boolean | — | — | Accessible field grouping container with legend and cascade disable support. |
 | `<el-form>` | `ElForm` | novalidate: boolean, toolname: string, tooldescription: string, toolautosubmit: boolean | submit | — | Form container orchestrating validation, serialization and data collection across Elementum inputs. |
 | `<el-hold-button>` | `ElHoldButton` | duration: number, variant: 'danger' \| 'primary' \| 'secondary', size: 'sm' \| 'md' \| 'lg', disabled: boolean, confirmed-label: string | confirm, cancel | default | Press-and-hold confirmation button for deliberate actions with pointer and keyboard fill progress. |
-| `<el-input>` | `ElInput` | value: string, placeholder: string, disabled: boolean, readonly: boolean, required: boolean, pattern: string, minlength: number, size: 'sm' \| 'md' \| 'lg' | input, change | — | Form-associated text/form input with prefix/suffix slots and design token styling. |
+| `<el-input>` | `ElInput` | name: string, value: string, placeholder: string, disabled: boolean, readonly: boolean, required: boolean, pattern: string, minlength: number, size: 'sm' \| 'md' \| 'lg' | input, change | — | Form-associated text/form input with prefix/suffix slots and design token styling. |
 | `<el-inset>` | `ElInset` | side: string, clip: string | — | — | ElInset Web Component (<el-inset>). |
-| `<el-insight-card>` | `ElInsightCard` | title: string, category: string, metric: string, delta: string, variant: string, summary: string, action-label: string | — | — | ElInsightCard Web Component (<el-insight-card>). |
+| `<el-insight-card>` | `ElInsightCard` | title: string, category: string, metric: string, delta: string, variant: 'info' \| 'success' \| 'warning' \| 'danger', summary: string, action-label: string | — | — | ElInsightCard Web Component (<el-insight-card>). |
 | `<el-kbd>` | `ElKbd` | keys: string, size: 'sm' \| 'md' \| 'lg' | — | — | Keycap keyboard shortcut parser and badge renderer. |
 | `<el-menubar>` | `ElMenubar` | — | — | — | Desktop application menubar with arrow key roving focus and hover switching. |
 | `<el-meter>` | `ElMeter` | — | — | — | Scalar gauge primitive for displaying storage, CPU, and threshold metrics. |
-| `<el-navbar>` | `ElNavbar` | brand: string, href: string, badge: string, badge-variant: string, sticky: string, open: string | — | — | ElNavbar Web Component (<el-navbar>). |
+| `<el-navbar>` | `ElNavbar` | brand: string, href: string, badge: string, badge-variant: string, sticky: string, open: boolean | — | — | ElNavbar Web Component (<el-navbar>). |
 | `<el-navigation-menu>` | `ElNavigationMenu` | orientation: string | — | — | ElNavigationMenu Web Component (<el-navigation-menu>). |
 | `<el-navigation-menu-content>` | `ElNavigationMenuContent` | — | — | — | ElNavigationMenuContent Web Component (<el-navigation-menu-content>). |
 | `<el-navigation-menu-item>` | `ElNavigationMenuItem` | — | — | — | ElNavigationMenuItem Web Component (<el-navigation-menu-item>). |
 | `<el-navigation-menu-trigger>` | `ElNavigationMenuTrigger` | — | — | — | ElNavigationMenuTrigger Web Component (<el-navigation-menu-trigger>). |
-| `<el-number-field>` | `ElNumberField` | — | — | — | Precision numeric stepper with keyboard arrow scrubbing and bounds. |
+| `<el-number-field>` | `ElNumberField` | name: string | — | — | Precision numeric stepper with keyboard arrow scrubbing and bounds. |
 | `<el-number-flow>` | `ElNumberFlow` | value: number \| string, prefix: string, suffix: string, duration: number, animated: boolean | — | — | Smooth vertical rolling odometer number reel with prefix/suffix support and reduced-motion fallback. |
-| `<el-otp-input>` | `ElOtpInput` | length: number, value: string, type: 'text' \| 'password', disabled: boolean, required: boolean | complete, change | — | Segmented one-time-password and PIN verification box with auto-advance, backspace retreat, and paste splitting. |
+| `<el-otp-input>` | `ElOtpInput` | name: string, length: number, value: string, type: 'text' \| 'password', disabled: boolean, required: boolean | complete, change | — | Segmented one-time-password and PIN verification box with auto-advance, backspace retreat, and paste splitting. |
 | `<el-pagination>` | `ElPagination` | page: number, total: number, page-size: number, sibling-count: number | pagechange | — | Accessible pagination component with dynamic page windowing, ellipsis, and W3C navigation semantics. |
 | `<el-popover>` | `ElPopover` | trigger: 'click' \| 'hover' \| 'hover long-press' | — | — | Non-modal floating overlay anchored to a trigger with light-dismiss. |
 | `<el-preview-card>` | `ElPreviewCard` | — | — | — | Hover card popup showing rich preview content with hover intent delays. |
 | `<el-progress>` | `ElProgress` | value: number, max: number, variant: 'primary' \| 'success' \| 'danger', size: 'sm' \| 'md' \| 'lg', indeterminate: boolean, striped: boolean | — | — | Accessible progress bar with determinate and indeterminate states and WCAG role='progressbar'. |
-| `<el-prompt-input>` | `ElPromptInput` | value: string, placeholder: string, disabled: boolean, loading: boolean, max-rows: number, min-rows: number, clear-on-submit: boolean | submit, input, change | — | Auto-expanding AI prompt composer with action bar slots and Enter-to-submit keyboard shortcuts. |
-| `<el-radio>` | `ElRadio` | — | — | — | Accessible radio button primitive working inside ElRadioGroup. |
-| `<el-radio-card>` | `ElRadioCard` | value: string, checked: string, disabled: string | — | — | ElRadioCard Web Component (<el-radio-card>). |
+| `<el-prompt-input>` | `ElPromptInput` | value: string, placeholder: string, disabled: boolean, loading: boolean, max-rows: number, min-rows: number, clear-on-submit: boolean, name: string | submit, input, change | — | Auto-expanding AI prompt composer with action bar slots and Enter-to-submit keyboard shortcuts. |
+| `<el-radio>` | `ElRadio` | name: string | — | — | Accessible radio button primitive working inside ElRadioGroup. |
+| `<el-radio-card>` | `ElRadioCard` | name: string, value: string, checked: boolean, disabled: boolean | — | — | ElRadioCard Web Component (<el-radio-card>). |
 | `<el-radio-card-group>` | `ElRadioCardGroup` | name: string, value: string, columns: string | — | — | ElRadioCardGroup Web Component (<el-radio-card-group>). |
-| `<el-radio-group>` | `ElRadioGroup` | value: string, name: string, disabled: string, required: string, orientation: string | — | — | ElRadioGroup Web Component (<el-radio-group>). |
-| `<el-rating>` | `ElRating` | value: number, max: number, readonly: boolean, disabled: boolean | change | — | Form-associated star rating component with keyboard arrows and hover preview. |
+| `<el-radio-group>` | `ElRadioGroup` | value: string, name: string, disabled: boolean, required: boolean, orientation: string | — | — | ElRadioGroup Web Component (<el-radio-group>). |
+| `<el-rating>` | `ElRating` | name: string, value: number, max: number, readonly: boolean, disabled: boolean | change | — | Form-associated star rating component with keyboard arrows and hover preview. |
 | `<el-reasoning-card>` | `ElReasoningCard` | open: boolean, thinking: boolean, duration: string, summary: string | toggle | — | Collapsible AI thinking process disclosure with pulsing indicator dot and duration timer badge. |
 | `<el-resizable>` | `ElResizable` | direction: 'horizontal' \| 'vertical', size: number, min: number, max: number | resize | — | Split-pane divider handle with pointer dragging and keyboard arrow resize. |
-| `<el-resizable-handle>` | `ElResizableHandle` | disabled: string | — | — | ElResizableHandle Web Component (<el-resizable-handle>). |
+| `<el-resizable-handle>` | `ElResizableHandle` | disabled: boolean | — | — | ElResizableHandle Web Component (<el-resizable-handle>). |
 | `<el-resizable-panel>` | `ElResizablePanel` | default-size: string, min-size: string, max-size: string | — | — | ElResizablePanel Web Component (<el-resizable-panel>). |
 | `<el-route>` | `ElRoute` | path: string, exact: string | — | — | ElRoute Web Component (<el-route>). |
 | `<el-route-link>` | `ElRouteLink` | to: string, exact: string | — | — | ElRouteLink Web Component (<el-route-link>). |
 | `<el-router>` | `ElRouter` | default: string | — | — | ElRouter Web Component (<el-router>). |
 | `<el-scroll-area>` | `ElScrollArea` | — | — | — | Custom cross-browser scrollbar container avoiding OS layout shifts. |
-| `<el-segmented-control>` | `ElSegmentedControl` | value: string, disabled: boolean, size: 'sm' \| 'md' \| 'lg', haptic: boolean | change | — | Form-associated pill segment switcher with arrow key navigation and ARIA radiogroup semantics. |
-| `<el-select>` | `ElSelect` | value: string, placeholder: string, disabled: boolean, required: boolean | change | — | Form-associated custom select dropdown with option list. |
+| `<el-segmented-control>` | `ElSegmentedControl` | name: string, value: string, disabled: boolean, size: 'sm' \| 'md' \| 'lg', haptic: boolean | change | — | Form-associated pill segment switcher with arrow key navigation and ARIA radiogroup semantics. |
+| `<el-select>` | `ElSelect` | name: string, value: string, placeholder: string, disabled: boolean, required: boolean | change | — | Form-associated custom select dropdown with option list. |
 | `<el-separator>` | `ElSeparator` | — | — | — | Visual or semantic horizontal/vertical content divider. |
 | `<el-shimmer-text>` | `ElShimmerText` | duration: number, spread: number, variant: 'muted' \| 'primary' \| 'accent', paused: boolean | — | default | Animated light-sweep sheen across status or AI thinking text with solid WCAG contrast. |
 | `<el-sidebar>` | `ElSidebar` | collapsed: boolean, collapsible: 'offcanvas' \| 'icon' \| 'none', side: 'left' \| 'right' | collapse, expand | — | Collapsible application sidebar with off-canvas drawer mode and responsive collapse. |
@@ -154,24 +154,24 @@
 | `<el-sidebar-header>` | `ElSidebarHeader` | — | — | — |  |
 | `<el-sidebar-trigger>` | `ElSidebarTrigger` | — | — | — |  |
 | `<el-skeleton>` | `ElSkeleton` | variant: 'text' \| 'circular' \| 'rectangular', animation: 'pulse' \| 'wave' \| 'none', width: string, height: string | — | — | Shimmer wave/pulse placeholder box preventing layout shifts. |
-| `<el-slider>` | `ElSlider` | — | — | — | Accessible continuous or stepped range slider with keyboard navigation. |
-| `<el-sources>` | `ElSources` | sources: string, label: string, expanded: string, open: boolean | — | — | ElSources Web Component (<el-sources>). |
+| `<el-slider>` | `ElSlider` | name: string | — | — | Accessible continuous or stepped range slider with keyboard navigation. |
+| `<el-sources>` | `ElSources` | sources: string, label: string, expanded: boolean, open: boolean | — | — | ElSources Web Component (<el-sources>). |
 | `<el-spinner>` | `ElSpinner` | size: 'sm' \| 'md' \| 'lg', variant: 'primary' \| 'muted' \| 'white', label: string | — | — | Smooth SVG loading spinner with accessible status role. |
 | `<el-streaming-text>` | `ElStreamingText` | text: string, speed: number, cursor: boolean, auto-start: boolean | stream-start, stream-end, stream-tick | — | Simulated token-by-token streaming typewriter text with organic jitter, blinking cursor, and completion events. |
-| `<el-switch>` | `ElSwitch` | checked: boolean, disabled: boolean, required: boolean, size: 'sm' \| 'md' \| 'lg', haptic: boolean | change | — | Form-associated accessible toggle switch with keyboard support and token styling. |
+| `<el-switch>` | `ElSwitch` | name: string, checked: boolean, disabled: boolean, required: boolean, size: 'sm' \| 'md' \| 'lg', haptic: boolean | change | — | Form-associated accessible toggle switch with keyboard support and token styling. |
 | `<el-tab>` | `ElTab` | label: string, value: string | — | — | Individual tab panel inside <el-tabs>. |
 | `<el-table>` | `ElTable` | selectable: boolean, filter: string, highlight-only: boolean | sort, selectionchange | — | Fine-grained reactive data table with column sorting and row selection. |
 | `<el-tabs>` | `ElTabs` | value: string, variant: 'underline' \| 'pill' | tabchange | — | Accessible tablist and tab panel container with keyboard navigation. |
 | `<el-task-list>` | `ElTaskList` | heading: string, tasks: string, compact: string | — | — | ElTaskList Web Component (<el-task-list>). |
-| `<el-textarea>` | `ElTextarea` | placeholder: string, rows: number, auto-resize: boolean, disabled: boolean, required: boolean, maxlength: number | input, change | — | Form-associated auto-resizing multi-line text input with character counting. |
+| `<el-textarea>` | `ElTextarea` | name: string, placeholder: string, rows: number, auto-resize: boolean, disabled: boolean, required: boolean, maxlength: number | input, change | — | Form-associated auto-resizing multi-line text input with character counting. |
 | `<el-theme-switch>` | `ElThemeSwitch` | — | themechange | — | Color theme toggle between Light and Dark mode with localStorage persistence. |
 | `<el-timeline>` | `ElTimeline` | orientation: 'vertical' \| 'horizontal' | — | — | Activity progression trail container. |
 | `<el-timeline-item>` | `ElTimelineItem` | status: 'default' \| 'active' \| 'success' \| 'warning' \| 'destructive', date: string | — | — | Individual chronological milestone node with status badges. |
 | `<el-toast>` | `ElToast` | — | — | — | Individual notification toast item managed by ToastManager. |
 | `<el-toaster>` | `ElToaster` | — | — | — | Viewport overlay container rendering programmatic toast notifications. |
 | `<el-toggle>` | `ElToggle` | — | — | — | Two-state toggle button with pressed state and group support. |
-| `<el-toggle-group>` | `ElToggleGroup` | type: string, value: string, disabled: string | — | — | ElToggleGroup Web Component (<el-toggle-group>). |
-| `<el-tool-call>` | `ElToolCall` | name: string, status: string, args: string, result: string, call-id: string, approval: string, open: string | — | — | ElToolCall Web Component (<el-tool-call>). |
+| `<el-toggle-group>` | `ElToggleGroup` | type: string, value: string, disabled: boolean | — | — | ElToggleGroup Web Component (<el-toggle-group>). |
+| `<el-tool-call>` | `ElToolCall` | name: string, status: string, args: string, result: string, call-id: string, approval: string, open: boolean | — | — | ElToolCall Web Component (<el-tool-call>). |
 | `<el-toolbar>` | `ElToolbar` | — | — | — | Accessible action bar container with roving tabindex keyboard navigation. |
 | `<el-tooltip>` | `ElTooltip` | content: string, placement: 'top' \| 'bottom' \| 'left' \| 'right', delay: number | — | — | Accessible lightweight tooltip anchored to wrapped trigger element. |
 | `<el-tree-item>` | `ElTreeItem` | label: string, expanded: boolean, selected: boolean, disabled: boolean | expand, collapse, select | — | Expandable/collapsible tree node. |
