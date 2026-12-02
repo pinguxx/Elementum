@@ -592,7 +592,14 @@ function recordPass(id, title, statesChecked) {
   recordPass('INV-6', 'AG-UI Multi-Run Late STATE_DELTA Isolation & Path Allowlist', checked);
 }
 
-console.log(`✔ Formal Invariant Verification PASSED across all ${results.length} state machines:`);
+const MIN_TOTAL_STATES = 6162;
+const totalStates = results.reduce((sum, r) => sum + r.statesChecked, 0);
+assert.ok(
+  totalStates >= MIN_TOTAL_STATES,
+  `Formal verifier state count regressed: ${totalStates} < minimum floor ${MIN_TOTAL_STATES}`
+);
+
+console.log(`✔ Formal Invariant Verification PASSED across all ${results.length} state machines (${totalStates} total states/topologies verified, floor >= ${MIN_TOTAL_STATES}):`);
 for (const r of results) {
   console.log(`  [${r.status}] ${r.id}: ${r.title} (${r.statesChecked} states/topologies verified)`);
 }

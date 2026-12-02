@@ -1,0 +1,11 @@
+# Protect automated verification gates, size budgets, and CI workflows from silent weakening
+/tools/verify-formal-invariants.js @pinguxx
+/tools/check-release-sync.js @pinguxx
+/tools/check-contrast.js @pinguxx
+/tools/audit-api-surface.js @pinguxx
+/tools/check-size.js @pinguxx
+/tools/verify-consumer.js @pinguxx
+/tools/verify-react.js @pinguxx
+/tools/verify-starters.js @pinguxx
+/size-budget.json @pinguxx
+/.github/workflows/ @pinguxx

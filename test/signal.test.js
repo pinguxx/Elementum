@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { signal, computed, effect } from '../src/signal.js';
+import { signal, computed, effect, batch } from '../src/signal.js';
 
 test('signal read, write, and notifications', () => {
   const count = signal(0);
@@ -83,4 +83,25 @@ test('signal string conversion, primitive coercion, and string methods', () => {
   assert.equal(Number(num), 42);
   assert.equal(+num, 42);
   assert.equal(num.valueOf(), 42);
+});
+
+test('batch() flushes all siblings and throws AggregateError when multiple subscribers throw', () => {
+  const s = signal(0);
+  let siblingRan = 0;
+
+  effect(() => {
+    if (s.value > 0) throw new Error('err-1');
+  });
+  effect(() => {
+    if (s.value > 0) siblingRan++;
+  });
+  effect(() => {
+    if (s.value > 0) throw new Error('err-2');
+  });
+
+  assert.throws(
+    () => batch(() => { s.value = 1; }),
+    (err) => err instanceof AggregateError && err.errors.length === 2 && err.errors[0].message === 'err-1' && err.errors[1].message === 'err-2'
+  );
+  assert.equal(siblingRan, 1);
 });

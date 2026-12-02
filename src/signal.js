@@ -33,20 +33,19 @@ export function batch(fn) {
     if (batchDepth === 0 && batchedSubscribers.size > 0) {
       const toRun = Array.from(batchedSubscribers);
       batchedSubscribers.clear();
-      let firstError;
-      let hasError = false;
+      const errors = [];
       for (const sub of toRun) {
         try {
           sub.run();
         } catch (err) {
-          if (!hasError) {
-            hasError = true;
-            firstError = err;
-          }
+          errors.push(err);
         }
       }
-      if (hasError) {
-        throw firstError;
+      if (errors.length === 1) {
+        throw errors[0];
+      }
+      if (errors.length > 1) {
+        throw new AggregateError(errors, `${errors.length} subscribers threw during batch() flush`);
       }
     }
   }
