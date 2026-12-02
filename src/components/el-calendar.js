@@ -39,9 +39,11 @@ function formatDateString(year, month, day) {
 }
 
 export class ElCalendar extends Elementum {
-  static observedAttributes = ['value', 'min-year', 'max-year', 'locale'];
+  static observedAttributes = ['value', 'min', 'max', 'min-year', 'max-year', 'locale'];
 
   value = signal(''); // 'YYYY-MM-DD'
+  min = signal(''); // 'YYYY-MM-DD'
+  max = signal(''); // 'YYYY-MM-DD'
   viewYear = signal(new Date().getFullYear());
   viewMonth = signal(new Date().getMonth()); // 0 - 11
   minYear = signal(new Date().getFullYear() - 50);
@@ -178,6 +180,12 @@ export class ElCalendar extends Elementum {
       background: var(--el-surface-muted, #f3f4f6);
     }
 
+    .day.disabled,
+    .day:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
     .day.other-month {
       color: var(--el-text-muted, #64748b);
       opacity: 0.78;
@@ -196,7 +204,8 @@ export class ElCalendar extends Elementum {
   `;
 
   connected() {
-    // If an initial value was provided, sync the initial view to it
+    if (this.hasAttribute('min')) this.min.value = this.getAttribute('min') || '';
+    if (this.hasAttribute('max')) this.max.value = this.getAttribute('max') || '';
     if (this.hasAttribute('min-year')) {
       const parsed = Number(this.getAttribute('min-year'));
       if (!isNaN(parsed)) this.minYear.value = parsed;
@@ -225,6 +234,10 @@ export class ElCalendar extends Elementum {
         this.viewYear.value = parts[0];
         this.viewMonth.value = parts[1] - 1;
       }
+    } else if (name === 'min') {
+      this.min.value = newValue || '';
+    } else if (name === 'max') {
+      this.max.value = newValue || '';
     } else if (name === 'min-year' && newValue) {
       const parsed = Number(newValue);
       if (!isNaN(parsed)) this.minYear.value = parsed;
@@ -235,6 +248,21 @@ export class ElCalendar extends Elementum {
       this.locale.value = newValue || 'en-US';
     }
     return true;
+  }
+
+  #isDisabled(dateStr) {
+    const min = this.min.value;
+    const max = this.max.value;
+    return (Boolean(min) && dateStr < min) || (Boolean(max) && dateStr > max);
+  }
+
+  focusActiveDay() {
+    const target =
+      this.shadowRoot?.querySelector('.grid .day.selected:not(:disabled)') ||
+      this.shadowRoot?.querySelector('.grid .day.today:not(:disabled)') ||
+      this.shadowRoot?.querySelector('.grid .day:not(:disabled)');
+    target?.focus();
+    return Boolean(target);
   }
 
   setMonth(m) {
@@ -293,6 +321,7 @@ export class ElCalendar extends Elementum {
   };
 
   #selectDate = (dateStr) => {
+    if (this.#isDisabled(dateStr)) return;
     this.value.value = dateStr;
     this.emit('select', { date: dateStr });
   };
@@ -326,6 +355,7 @@ export class ElCalendar extends Elementum {
         isOtherMonth: true,
         isToday: dateStr === todayStr,
         isSelected: dateStr === this.value.value,
+        isDisabled: this.#isDisabled(dateStr),
       });
     }
 
@@ -338,6 +368,7 @@ export class ElCalendar extends Elementum {
         isOtherMonth: false,
         isToday: dateStr === todayStr,
         isSelected: dateStr === this.value.value,
+        isDisabled: this.#isDisabled(dateStr),
       });
     }
 
@@ -354,6 +385,7 @@ export class ElCalendar extends Elementum {
         isOtherMonth: true,
         isToday: dateStr === todayStr,
         isSelected: dateStr === this.value.value,
+        isDisabled: this.#isDisabled(dateStr),
       });
     }
 
@@ -386,7 +418,14 @@ export class ElCalendar extends Elementum {
     else if (key === 'ArrowDown') nextIdx = Math.min(buttons.length - 1, idx + 7);
     else if (key === 'Home') nextIdx = idx - (idx % 7);
     else if (key === 'End') nextIdx = Math.min(buttons.length - 1, idx + (6 - (idx % 7)));
-    buttons[nextIdx]?.focus();
+
+    const step = nextIdx >= idx ? 1 : -1;
+    while (nextIdx >= 0 && nextIdx < buttons.length && buttons[nextIdx]?.disabled) {
+      nextIdx += step;
+    }
+    if (buttons[nextIdx] && !buttons[nextIdx].disabled) {
+      buttons[nextIdx].focus();
+    }
   };
 
   render() {
@@ -443,11 +482,13 @@ export class ElCalendar extends Elementum {
               (cell) => html`
                 <button
                   type="button"
-                  class=${() =>
-                    `day ${cell.isOtherMonth ? 'other-month' : ''} ${cell.isToday ? 'today' : ''} ${
-                      cell.isSelected ? 'selected' : ''
-                    }`}
-                  aria-selected=${() => (cell.isSelected ? 'true' : 'false')}
+                  class=${`day ${cell.isOtherMonth ? 'other-month' : ''} ${cell.isToday ? 'today' : ''} ${
+                    cell.isSelected ? 'selected' : ''
+                  } ${cell.isDisabled ? 'disabled' : ''}`}
+                  data-date=${cell.dateStr}
+                  ?disabled=${cell.isDisabled}
+                  aria-disabled=${cell.isDisabled ? 'true' : null}
+                  aria-selected=${cell.isSelected ? 'true' : 'false'}
                   @click=${() => this.#selectDate(cell.dateStr)}
                 >
                   ${cell.day}

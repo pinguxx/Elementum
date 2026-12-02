@@ -578,6 +578,20 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "Minimum selectable ISO date (YYYY-MM-DD)."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "Maximum selectable ISO date (YYYY-MM-DD)."
             }
           ],
           "events": [
@@ -1215,6 +1229,20 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "Minimum allowed ISO date (YYYY-MM-DD). Sets rangeUnderflow validity when violated."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "Maximum allowed ISO date (YYYY-MM-DD). Sets rangeOverflow validity when violated."
             }
           ],
           "events": [

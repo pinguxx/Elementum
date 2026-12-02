@@ -32,7 +32,7 @@
   "@wcomp/elementum/components/el-command": 5248,
   "@wcomp/elementum/components/el-context-menu": 3392,
   "@wcomp/elementum/components/el-data-list": 2240,
-  "@wcomp/elementum/components/el-datepicker": 2240,
+  "@wcomp/elementum/components/el-datepicker": 2600,
   "@wcomp/elementum/components/el-dialog": 2816,
   "@wcomp/elementum/components/el-diff-viewer": 4160,
   "@wcomp/elementum/components/el-drawer": 6848,

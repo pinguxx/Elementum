@@ -2304,17 +2304,21 @@ ${optionsHtml}
         const placeholder = p.placeholder ? ` placeholder="${escapeHtml(p.placeholder)}"` : '';
         const dis = p.disabled ? ' disabled' : '';
         const req = p.required ? ' required' : '';
+        const min = p.min ? ` min="${escapeHtml(p.min)}"` : '';
+        const max = p.max ? ` max="${escapeHtml(p.max)}"` : '';
         return `<div style="max-width: 280px; width: 100%;">
-  <el-datepicker value="${escapeHtml(val)}"${placeholder}${dis}${req}></el-datepicker>
+  <el-datepicker value="${escapeHtml(val)}"${placeholder}${dis}${req}${min}${max}></el-datepicker>
 </div>`;
       }
       if (tag === 'el-calendar') {
         const val = p.value || '2026-11-15';
+        const min = p.min ? ` min="${escapeHtml(p.min)}"` : '';
+        const max = p.max ? ` max="${escapeHtml(p.max)}"` : '';
         const minYear = p['min-year'] ? ` min-year="${p['min-year']}"` : '';
         const maxYear = p['max-year'] ? ` max-year="${p['max-year']}"` : '';
         const locale = p.locale && p.locale !== 'en-US' ? ` locale="${escapeHtml(p.locale)}"` : '';
         return `<div style="max-width: 320px; width: 100%;">
-  <el-calendar value="${escapeHtml(val)}"${minYear}${maxYear}${locale}></el-calendar>
+  <el-calendar value="${escapeHtml(val)}"${min}${max}${minYear}${maxYear}${locale}></el-calendar>
 </div>`;
       }
 

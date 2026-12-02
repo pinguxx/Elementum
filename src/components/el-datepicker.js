@@ -21,15 +21,19 @@ function getTodayString() {
 
 export class ElDatepicker extends Elementum {
   static formAssociated = true;
-  static observedAttributes = ['value', 'placeholder', 'disabled', 'required'];
+  static observedAttributes = ['value', 'placeholder', 'disabled', 'required', 'min', 'max'];
 
   value = signal('');
   placeholder = signal('Select date...');
   disabled = signal(false);
   required = signal(false);
+  min = signal('');
+  max = signal('');
 
   connected() {
     this.required.value = this.hasAttribute('required');
+    this.min.value = this.getAttribute('min') || '';
+    this.max.value = this.getAttribute('max') || '';
     this.setFormValue(this.value.value);
     this.validate();
   }
@@ -52,13 +56,29 @@ export class ElDatepicker extends Elementum {
     } else if (name === 'required') {
       this.required.value = newValue !== null && newValue !== 'false';
       this.validate();
+    } else if (name === 'min') {
+      this.min.value = newValue || '';
+      this.validate();
+    } else if (name === 'max') {
+      this.max.value = newValue || '';
+      this.validate();
     }
   }
 
   validate() {
-    const val = String(this.value.value || '');
-    if (this.required.value && !val.trim()) {
+    const val = String(this.value.value || '').trim();
+    if (this.required.value && !val) {
       this.setValidity({ valueMissing: true }, 'Please select a date.');
+      this.setAttribute('aria-invalid', 'true');
+      return false;
+    }
+    if (val && this.min.value && val < this.min.value) {
+      this.setValidity({ rangeUnderflow: true }, `Date must be on or after ${this.min.value}.`);
+      this.setAttribute('aria-invalid', 'true');
+      return false;
+    }
+    if (val && this.max.value && val > this.max.value) {
+      this.setValidity({ rangeOverflow: true }, `Date must be on or before ${this.max.value}.`);
       this.setAttribute('aria-invalid', 'true');
       return false;
     }
@@ -111,6 +131,12 @@ export class ElDatepicker extends Elementum {
     return this.root.querySelector('el-dropdown');
   }
 
+  #isOutOfRange(dateStr) {
+    if (!dateStr) return false;
+    return (Boolean(this.min.value) && dateStr < this.min.value) ||
+      (Boolean(this.max.value) && dateStr > this.max.value);
+  }
+
   #parseTypedDate(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
@@ -142,8 +168,8 @@ export class ElDatepicker extends Elementum {
     if (parsed !== this.value.value) {
       this.value.value = parsed;
       this.setFormValue(parsed);
-      this.validate();
-      this.emit('change', { value: parsed });
+      const valid = this.validate();
+      if (valid) this.emit('change', { value: parsed });
     }
   };
 
@@ -152,11 +178,16 @@ export class ElDatepicker extends Elementum {
     if (e.key === 'Enter') {
       this.#commitTypedInput(e);
       this.#getDropdown()?.close();
+    } else if (e.key === 'ArrowDown' && !this.disabled.value) {
+      e.preventDefault();
+      this.#getDropdown()?.open();
+      this.root.querySelector('el-calendar')?.focusActiveDay?.();
     }
   };
 
   #onDateSelect = (e) => {
     const selected = e.detail.date;
+    if (this.#isOutOfRange(selected)) return;
     this.value.value = selected;
     this.setFormValue(selected);
     this.validate();
@@ -166,6 +197,7 @@ export class ElDatepicker extends Elementum {
 
   #selectToday = () => {
     const today = getTodayString();
+    if (this.#isOutOfRange(today)) return;
     this.value.value = today;
     this.setFormValue(today);
     this.validate();
@@ -215,6 +247,8 @@ export class ElDatepicker extends Elementum {
         <div part="panel-content">
           <el-calendar
             .value=${this.value}
+            min=${this.min}
+            max=${this.max}
             @select=${this.#onDateSelect}
           ></el-calendar>
 
@@ -229,6 +263,7 @@ export class ElDatepicker extends Elementum {
             <el-button
               variant="primary"
               size="sm"
+              ?disabled=${() => this.#isOutOfRange(getTodayString())}
               @click=${this.#selectToday}
             >
               Today

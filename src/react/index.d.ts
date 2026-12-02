@@ -197,6 +197,8 @@ export declare const ElButton: ElementumReactComponent<ElButtonProps>;
 
 export type ElCalendarProps = ElementumComponentProps<ElementFor<'el-calendar'>, {
   value?: string;
+  min?: string;
+  max?: string;
 }, {
   onSelect?: (event: CustomEvent<any> & Event) => void;
 }>;
@@ -330,6 +332,8 @@ export type ElDatepickerProps = ElementumComponentProps<ElementFor<'el-datepicke
   disabled?: boolean;
   required?: boolean;
   name?: string;
+  min?: string;
+  max?: string;
 }, {
   onChange?: (event: CustomEvent<any> & Event) => void;
 }>;

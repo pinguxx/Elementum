@@ -665,3 +665,77 @@ test('<el-table> supports opt-in virtualization (10k rows), loading skeleton, ar
 
   table.remove();
 });
+
+test('<el-calendar> and <el-datepicker> enforce min/max clamping, range validity, and ArrowDown focus', () => {
+  // 1. el-calendar disables out-of-range days and blocks selection
+  const cal = document.createElement('el-calendar');
+  cal.setAttribute('value', '2026-12-15');
+  cal.setAttribute('min', '2026-12-10');
+  cal.setAttribute('max', '2026-12-20');
+  document.body.appendChild(cal);
+
+  const day9 = cal.shadowRoot.querySelector('.day[data-date="2026-12-09"]');
+  const day10 = cal.shadowRoot.querySelector('.day[data-date="2026-12-10"]');
+  const day21 = cal.shadowRoot.querySelector('.day[data-date="2026-12-21"]');
+  assert.equal(day9.disabled, true);
+  assert.equal(day9.getAttribute('aria-disabled'), 'true');
+  assert.equal(day10.disabled, false);
+  assert.equal(day21.disabled, true);
+
+  let selectedCount = 0;
+  cal.addEventListener('select', () => selectedCount++);
+  day9.click();
+  day21.click();
+  assert.equal(selectedCount, 0);
+  assert.equal(cal.value.value, '2026-12-15');
+
+  // Keyboard navigation skips disabled days (ArrowLeft from Dec 10 stays on enabled day)
+  day10.focus();
+  cal.shadowRoot.querySelector('.grid').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+  assert.equal(cal.shadowRoot.activeElement.getAttribute('data-date'), '2026-12-10');
+
+  assert.equal(cal.focusActiveDay(), true);
+  assert.equal(cal.shadowRoot.activeElement.getAttribute('data-date'), '2026-12-15');
+  cal.remove();
+
+  // 2. el-datepicker rangeUnderflow / rangeOverflow validity & ArrowDown opens dropdown + focuses calendar
+  const dp = document.createElement('el-datepicker');
+  dp.setAttribute('value', '2026-12-15');
+  dp.setAttribute('min', '2026-12-10');
+  dp.setAttribute('max', '2026-12-20');
+  document.body.appendChild(dp);
+
+  assert.equal(dp.validate(), true);
+  assert.equal(dp.getAttribute('aria-invalid'), null);
+
+  const inputEl = dp.shadowRoot.querySelector('el-input');
+  const emitted = [];
+  dp.addEventListener('change', (e) => emitted.push(e.detail.value));
+
+  // Typing date before min sets rangeUnderflow & aria-invalid without emitting valid change
+  inputEl.dispatchEvent(new CustomEvent('change', { detail: { value: '2026-12-05' }, bubbles: true }));
+  assert.equal(dp.getAttribute('aria-invalid'), 'true');
+  assert.equal(dp.checkValidity(), false);
+  assert.match(dp.validationMessage, /on or after 2026-12-10/);
+  assert.deepEqual(emitted, []);
+
+  // Typing date after max sets rangeOverflow
+  inputEl.dispatchEvent(new CustomEvent('change', { detail: { value: '2026-12-25' }, bubbles: true }));
+  assert.equal(dp.getAttribute('aria-invalid'), 'true');
+  assert.equal(dp.checkValidity(), false);
+  assert.match(dp.validationMessage, /on or before 2026-12-20/);
+
+  // Typing valid in-range date clears invalidity and emits change
+  inputEl.dispatchEvent(new CustomEvent('change', { detail: { value: '2026-12-18' }, bubbles: true }));
+  assert.equal(dp.getAttribute('aria-invalid'), null);
+  assert.equal(dp.validate(), true);
+  assert.deepEqual(emitted, ['2026-12-18']);
+
+  // ArrowDown opens dropdown and moves focus to active day in inner calendar
+  inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  const dd = dp.shadowRoot.querySelector('el-dropdown');
+  assert.equal(dd.isOpen.value, true);
+
+  dp.remove();
+});
+

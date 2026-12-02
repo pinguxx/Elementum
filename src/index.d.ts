@@ -207,9 +207,12 @@ export class ElDropdown extends Elementum {
 
 export class ElCalendar extends Elementum {
   value: Signal<string>;
+  min: Signal<string>;
+  max: Signal<string>;
   viewYear: Signal<number>;
   viewMonth: Signal<number>;
   selectDate(isoDate: string): void;
+  focusActiveDay(): boolean;
 }
 
 export class ElDatepicker extends Elementum {
@@ -217,6 +220,8 @@ export class ElDatepicker extends Elementum {
   placeholder: Signal<string>;
   disabled: Signal<boolean>;
   required: Signal<boolean>;
+  min: Signal<string>;
+  max: Signal<string>;
   validate(): boolean;
 }
 

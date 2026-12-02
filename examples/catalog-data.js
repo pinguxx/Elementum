@@ -2201,6 +2201,18 @@ export const components = {
         "type": "text",
         "default": "en-US",
         "description": "BCP 47 locale (e.g. en-US, es-ES, fr-FR, ja-JP) for localized month and weekday names via Intl.DateTimeFormat."
+      },
+      {
+        "name": "min",
+        "type": "text",
+        "default": "",
+        "description": "Minimum selectable ISO date (YYYY-MM-DD)."
+      },
+      {
+        "name": "max",
+        "type": "text",
+        "default": "",
+        "description": "Maximum selectable ISO date (YYYY-MM-DD)."
       }
     ],
     "slots": [
@@ -2801,6 +2813,18 @@ export const components = {
         "type": "boolean",
         "default": false,
         "description": "Configures required attribute."
+      },
+      {
+        "name": "min",
+        "type": "text",
+        "default": "",
+        "description": "Minimum allowed ISO date (YYYY-MM-DD)."
+      },
+      {
+        "name": "max",
+        "type": "text",
+        "default": "",
+        "description": "Maximum allowed ISO date (YYYY-MM-DD)."
       }
     ],
     "slots": [
