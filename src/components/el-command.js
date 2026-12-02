@@ -466,7 +466,7 @@ export class ElCommand extends Elementum {
   }
 
   #onKeyDown = (e) => {
-    if (!this.isOpen.value && !this.inline.value) return;
+    if ((!this.isOpen.value && !this.inline.value) || e.isComposing || e.keyCode === 229) return;
     const visible = this.#getVisibleItems();
 
     switch (e.key) {

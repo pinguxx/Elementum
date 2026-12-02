@@ -148,6 +148,7 @@ export class ElDatepicker extends Elementum {
   };
 
   #onInputKeyDown = (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter') {
       this.#commitTypedInput(e);
       this.#getDropdown()?.close();

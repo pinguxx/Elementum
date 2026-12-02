@@ -600,7 +600,7 @@ export class ElAutocomplete extends Elementum {
   };
 
   #onKeyDown = (e) => {
-    if (this.disabled.value) return;
+    if (this.disabled.value || e.isComposing || e.keyCode === 229) return;
     const items = this.suggestions.value;
     const input = e.target;
 

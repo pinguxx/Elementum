@@ -538,3 +538,60 @@ test('<el-datepicker> supports direct typed date entry (ISO, MM/DD/YYYY) and rej
   document.body.removeChild(dp);
 });
 
+test('IME composition guard prevents premature Enter selection/submission across text controls', () => {
+  const mkImeEnter = (useKeyCode = false) => {
+    const ev = new KeyboardEvent('keydown', { key: 'Enter', isComposing: !useKeyCode, bubbles: true });
+    if (useKeyCode) Object.defineProperty(ev, 'keyCode', { value: 229 });
+    return ev;
+  };
+
+  // 1. el-autocomplete
+  const ac = document.createElement('el-autocomplete');
+  document.body.appendChild(ac);
+  ac.suggestions.value = ['Alpha', 'Beta'];
+  ac.isOpen.value = true;
+  ac.activeIndex.value = 0;
+  let acSelected = 0;
+  ac.addEventListener('select', () => acSelected++);
+  const acInput = ac.shadowRoot.querySelector('input');
+  acInput.dispatchEvent(mkImeEnter(false));
+  acInput.dispatchEvent(mkImeEnter(true));
+  assert.equal(acSelected, 0);
+  ac.remove();
+
+  // 2. el-command
+  const cmd = document.createElement('el-command');
+  cmd.setAttribute('inline', '');
+  cmd.innerHTML = '<el-command-item value="deploy">Deploy</el-command-item>';
+  document.body.appendChild(cmd);
+  let cmdSelected = 0;
+  cmd.addEventListener('select', () => cmdSelected++);
+  cmd.dispatchEvent(mkImeEnter(false));
+  cmd.dispatchEvent(mkImeEnter(true));
+  assert.equal(cmdSelected, 0);
+  cmd.remove();
+
+  // 3. el-datepicker
+  const dp = document.createElement('el-datepicker');
+  dp.setAttribute('value', '2026-12-01');
+  document.body.appendChild(dp);
+  const dpInput = dp.shadowRoot.querySelector('el-input');
+  dpInput.value.value = '2027-01-05';
+  dpInput.dispatchEvent(mkImeEnter(false));
+  dpInput.dispatchEvent(mkImeEnter(true));
+  assert.equal(dp.value.value, '2026-12-01');
+  dp.remove();
+
+  // 4. el-prompt-input
+  const pi = document.createElement('el-prompt-input');
+  document.body.appendChild(pi);
+  pi.value.value = 'Hello IME';
+  let piSubmitted = 0;
+  pi.addEventListener('submit', () => piSubmitted++);
+  const ta = pi.shadowRoot.querySelector('textarea');
+  ta.dispatchEvent(mkImeEnter(false));
+  ta.dispatchEvent(mkImeEnter(true));
+  assert.equal(piSubmitted, 0);
+  pi.remove();
+});
+

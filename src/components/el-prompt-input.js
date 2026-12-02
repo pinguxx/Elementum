@@ -138,7 +138,8 @@ export class ElPromptInput extends Elementum {
   };
 
   #handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       this.submit();
     }
