@@ -6,7 +6,7 @@
 import { Elementum } from '../elementum.js';
 import { html, css } from '../template.js';
 import { signal } from '../signal.js';
-import { createPresenceBehavior } from '../behaviors/index.js';
+import { createPresenceBehavior, createRovingFocus } from '../behaviors/index.js';
 
 export class ElDropdown extends Elementum {
   static observedAttributes = ['open'];
@@ -65,6 +65,26 @@ export class ElDropdown extends Elementum {
     }
   `;
 
+  #getMenuItems() {
+    if (!this.isOpen.value) return [];
+    const selector = '[role="menuitem"], [role="option"], button, a[href], el-button';
+    return Array.from(this.querySelectorAll(selector)).filter((el) => {
+      if (el.getAttribute('slot') === 'trigger' || el.closest('[slot="trigger"]')) return false;
+      if (el.closest('el-calendar, [role="grid"]')) return false;
+      return true;
+    });
+  }
+
+  #onTriggerKeyDown = (e) => {
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'ArrowDown' && !this.isOpen.value && e.target?.closest?.('[slot="trigger"]')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.open();
+      this.#getMenuItems()[0]?.focus?.();
+    }
+  };
+
   connected() {
     if (this.hasAttribute('open') && this.getAttribute('open') !== 'false') {
       this.isOpen.value = true;
@@ -75,7 +95,6 @@ export class ElDropdown extends Elementum {
     // Light-dismiss: close on click outside or escape key
     const onDocPointerDown = (e) => {
       if (!this.isOpen.value) return;
-      // Check if click was inside this component (or shadow root)
       const path = e.composedPath();
       if (!path.includes(this)) {
         this.close();
@@ -85,12 +104,22 @@ export class ElDropdown extends Elementum {
     const onDocKeyDown = (e) => {
       if (this.isOpen.value && e.key === 'Escape') {
         this.close();
+        this.querySelector('[slot="trigger"]')?.focus?.();
         e.stopPropagation();
       }
     };
 
     document.addEventListener('pointerdown', onDocPointerDown, { signal: this.signal });
     document.addEventListener('keydown', onDocKeyDown, { signal: this.signal });
+    this.addEventListener('keydown', this.#onTriggerKeyDown, { signal: this.signal });
+
+    createRovingFocus(this, {
+      getItems: () => this.#getMenuItems(),
+      orientation: 'vertical',
+      loop: true,
+      typeahead: true,
+      signal: this.signal,
+    });
 
     this.#presence = createPresenceBehavior(() => this.root?.querySelector('.panel'), {
       initialOpen: this.isOpen.value,

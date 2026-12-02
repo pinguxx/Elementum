@@ -17,6 +17,9 @@ export class ElSelect extends Elementum {
   name = signal('');
   required = signal(false);
   options = signal([]); // [{ label, value }]
+  #announcement = signal('');
+  #typeBuffer = '';
+  #typeTimer = null;
 
   static styles = css`
     :host {
@@ -77,6 +80,18 @@ export class ElSelect extends Elementum {
       color: var(--el-text-muted, #6b7280);
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     @media (pointer: coarse) {
       select {
         font-size: max(16px, 1em);
@@ -102,7 +117,10 @@ export class ElSelect extends Elementum {
       this.validate();
     });
     observer.observe(this, { childList: true, subtree: true });
-    this.signal.addEventListener('abort', () => observer.disconnect());
+    this.signal.addEventListener('abort', () => {
+      observer.disconnect();
+      if (this.#typeTimer) clearTimeout(this.#typeTimer);
+    });
   }
 
   formReset() {
@@ -177,11 +195,45 @@ export class ElSelect extends Elementum {
     this.options.value = [];
   }
 
+  #activeDescendantId() {
+    const idx = this.options.value.findIndex((opt) => opt.value === this.value.value);
+    return idx >= 0 ? `opt-${idx}` : null;
+  }
+
+  #onKeyDown = (e) => {
+    if (this.disabled.value || e.isComposing || e.keyCode === 229) return;
+    if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    this.#typeBuffer += e.key.toLocaleLowerCase();
+    if (this.#typeTimer) clearTimeout(this.#typeTimer);
+    this.#typeTimer = setTimeout(() => {
+      this.#typeBuffer = '';
+    }, 500);
+
+    const match = this.options.value.find((opt) =>
+      String(opt.label || '').toLocaleLowerCase().startsWith(this.#typeBuffer)
+    );
+    if (!match) return;
+
+    e.preventDefault();
+    if (match.value !== this.value.value) {
+      this.value.value = match.value;
+      const selectEl = this.root?.querySelector?.('select');
+      if (selectEl) selectEl.value = match.value;
+      this.setFormValue(match.value);
+      this.validate();
+      this.#announcement.value = match.label;
+      this.emit('change', { value: match.value });
+    }
+  };
+
   #onChange = (e) => {
     const val = e.target.value;
     this.value.value = val;
     this.setFormValue(val);
     this.validate();
+    const match = this.options.value.find((opt) => opt.value === val);
+    if (match) this.#announcement.value = match.label;
     this.emit('change', { value: val });
   };
 
@@ -191,8 +243,10 @@ export class ElSelect extends Elementum {
         <select
           part="select"
           aria-label=${() => this.getAttribute('aria-label') || this.placeholder.value || this.getAttribute('name') || 'Select option'}
+          aria-activedescendant=${() => this.#activeDescendantId()}
           ?disabled=${this.disabled}
           @change=${this.#onChange}
+          @keydown=${this.#onKeyDown}
         >
           ${() =>
             this.placeholder.value
@@ -204,8 +258,9 @@ export class ElSelect extends Elementum {
               : ''}
           ${() =>
             this.options.value.map(
-              (opt) => html`
+              (opt, idx) => html`
                 <option
+                  id=${`opt-${idx}`}
                   value=${opt.value}
                   ?selected=${() => this.value.value === opt.value}
                 >
@@ -215,6 +270,7 @@ export class ElSelect extends Elementum {
             )}
         </select>
         <span class="arrow">▼</span>
+        <span class="sr-only" aria-live="polite" aria-atomic="true">${() => this.#announcement.value}</span>
       </div>
     `;
   }

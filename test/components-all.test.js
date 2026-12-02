@@ -739,3 +739,71 @@ test('<el-calendar> and <el-datepicker> enforce min/max clamping, range validity
   dp.remove();
 });
 
+test('<el-dropdown> roving focus & typeahead and <el-select> type-to-select + aria-activedescendant', () => {
+  // 1. el-dropdown roving focus (ArrowDown/Up/Home/End + first-letter typeahead + Escape restore)
+  const dd = document.createElement('el-dropdown');
+  dd.innerHTML = `
+    <button slot="trigger" id="dd-trig">Actions</button>
+    <button role="menuitem" id="mi-1">Archive</button>
+    <button role="menuitem" id="mi-2">Duplicate</button>
+    <button role="menuitem" id="mi-3">Share</button>
+  `;
+  document.body.appendChild(dd);
+  const trig = dd.querySelector('#dd-trig');
+  const mi1 = dd.querySelector('#mi-1');
+  const mi2 = dd.querySelector('#mi-2');
+  const mi3 = dd.querySelector('#mi-3');
+
+  // ArrowDown on trigger opens dropdown and focuses first menu item
+  trig.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  assert.equal(dd.isOpen.value, true);
+  assert.equal(document.activeElement, mi1);
+
+  // ArrowDown moves to second item, End jumps to last, Home jumps to first
+  mi1.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  assert.equal(document.activeElement, mi2);
+  mi2.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+  assert.equal(document.activeElement, mi3);
+  mi3.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+  assert.equal(document.activeElement, mi1);
+
+  // First-letter typeahead jumps to Share
+  mi1.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true }));
+  assert.equal(document.activeElement, mi3);
+
+  // Escape closes dropdown and restores focus to trigger
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(dd.isOpen.value, false);
+  assert.equal(document.activeElement, trig);
+  dd.remove();
+
+  // 2. el-select multi-char typeahead + aria-activedescendant + live announcement
+  const sel = document.createElement('el-select');
+  sel.setAttribute('options', JSON.stringify([
+    { label: 'Brazil', value: 'br' },
+    { label: 'Cameroon', value: 'cm' },
+    { label: 'Canada', value: 'ca' },
+  ]));
+  document.body.appendChild(sel);
+
+  const nativeSelect = sel.shadowRoot.querySelector('select');
+  const live = sel.shadowRoot.querySelector('[aria-live="polite"]');
+  const changes = [];
+  sel.addEventListener('change', (e) => changes.push(e.detail.value));
+
+  assert.equal(nativeSelect.getAttribute('aria-activedescendant'), 'opt-0');
+
+  // Typing "can" jumps from Brazil -> Cameroon -> Canada
+  nativeSelect.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+  assert.equal(sel.value.value, 'cm');
+  nativeSelect.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+  nativeSelect.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true }));
+  assert.equal(sel.value.value, 'ca');
+  assert.equal(nativeSelect.getAttribute('aria-activedescendant'), 'opt-2');
+  assert.equal(live.textContent, 'Canada');
+  assert.deepEqual(changes, ['cm', 'ca']);
+
+  sel.remove();
+});
+
+

@@ -211,4 +211,62 @@ test.describe('Stateful Component Pointer & Keyboard State Transitions (#19)', (
     const bnavEvent = await page.evaluate(() => window.__events.find((e) => e.id === 'st-bnav'));
     expect(bnavEvent?.detail?.value).toBe('alerts');
   });
+
+  test('el-dropdown roving focus + typeahead and el-select multi-char type-to-select', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => customElements.get('el-dropdown') && customElements.get('el-select'));
+
+    await page.evaluate(() => {
+      document.body.innerHTML = `
+        <main style="padding:24px; display:flex; flex-direction:column; gap:16px;">
+          <el-dropdown id="kb-dd">
+            <button slot="trigger" id="kb-trig">Menu</button>
+            <button role="menuitem" id="kb-m1">Archive</button>
+            <button role="menuitem" id="kb-m2">Duplicate</button>
+            <button role="menuitem" id="kb-m3">Share</button>
+          </el-dropdown>
+          <el-select id="kb-sel" aria-label="Country"></el-select>
+        </main>
+      `;
+      document.getElementById('kb-sel').setAttribute(
+        'options',
+        JSON.stringify([
+          { label: 'Brazil', value: 'br' },
+          { label: 'Cameroon', value: 'cm' },
+          { label: 'Canada', value: 'ca' },
+        ])
+      );
+    });
+
+    // Dropdown: ArrowDown opens + focuses first item, ArrowDown moves to Duplicate, typing 's' jumps to Share, Escape restores trigger focus
+    await page.locator('#kb-trig').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('#kb-dd')).toHaveAttribute('data-state', 'open');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('kb-m1');
+
+    await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('kb-m2');
+
+    await page.keyboard.press('s');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('kb-m3');
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#kb-dd')).toHaveAttribute('data-state', 'closed');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('kb-trig');
+
+    // Select: typing "can" selects Canada and updates aria-activedescendant
+    await page.evaluate(() => document.getElementById('kb-sel').shadowRoot.querySelector('select').focus());
+    await page.keyboard.type('can');
+    const selState = await page.evaluate(() => {
+      const el = document.getElementById('kb-sel');
+      const nativeSel = el.shadowRoot.querySelector('select');
+      return {
+        value: el.value.value,
+        activeDescendant: nativeSel.getAttribute('aria-activedescendant'),
+      };
+    });
+    expect(selState.value).toBe('ca');
+    expect(selState.activeDescendant).toBe('opt-2');
+  });
 });
+
