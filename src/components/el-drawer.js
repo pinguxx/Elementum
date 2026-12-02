@@ -1,6 +1,7 @@
 import { Elementum } from '../elementum.js';
 import { html, css } from '../template.js';
 import { signal } from '../signal.js';
+import { acquireScrollLock, releaseScrollLock } from '../behaviors/index.js';
 
 /**
  * <el-drawer>
@@ -66,9 +67,7 @@ export class ElDrawer extends Elementum {
     }
 
     if (this.isOpen.value && !this.isInline.value) {
-      if (typeof document !== 'undefined' && document.body) {
-        document.body.style.overflow = 'hidden';
-      }
+      acquireScrollLock(this);
       this.#applyBackgroundScale(true);
     }
   }
@@ -210,12 +209,12 @@ export class ElDrawer extends Elementum {
   }
 
   #releaseBodyScroll() {
+    releaseScrollLock(this);
     if (typeof document === 'undefined' || !document.body) return;
     const otherOpen = Array.from(document.querySelectorAll('el-drawer[data-state="open"]')).some(
       (el) => el !== this && el.isConnected
     );
     if (!otherOpen) {
-      document.body.style.overflow = '';
       document.body.style.transform = '';
       document.body.style.borderRadius = '';
     }
@@ -230,9 +229,7 @@ export class ElDrawer extends Elementum {
     this.setAttribute('data-state', 'open');
     this.setAttribute('data-side', this.placement.value);
 
-    if (typeof document !== 'undefined' && document.body) {
-      document.body.style.overflow = 'hidden';
-    }
+    acquireScrollLock(this);
     this.#applyBackgroundScale(true);
     this.emit('open');
 

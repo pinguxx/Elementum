@@ -8,7 +8,7 @@
 import { Elementum } from '../elementum.js';
 import { html, css } from '../template.js';
 import { signal } from '../signal.js';
-import { createPresenceBehavior } from '../behaviors/index.js';
+import { createPresenceBehavior, markEscapeConsumed } from '../behaviors/index.js';
 
 export class ElPopover extends Elementum {
   static observedAttributes = ['open', 'placement', 'offset', 'arrow', 'trigger'];
@@ -171,13 +171,16 @@ export class ElPopover extends Elementum {
 
     const onDocKeyDown = (e) => {
       if (this.isOpen.value && e.key === 'Escape') {
-        this.close();
+        e.preventDefault();
         e.stopPropagation();
+        markEscapeConsumed();
+        this.close();
+        this.querySelector('[slot="trigger"]')?.focus?.();
       }
     };
 
     document.addEventListener('pointerdown', onDocPointerDown, { signal: this.signal });
-    document.addEventListener('keydown', onDocKeyDown, { signal: this.signal });
+    document.addEventListener('keydown', onDocKeyDown, { capture: true, signal: this.signal });
   }
 
   disconnected() {

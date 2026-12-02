@@ -6,7 +6,7 @@
 import { Elementum } from '../elementum.js';
 import { html, css } from '../template.js';
 import { signal } from '../signal.js';
-import { createPresenceBehavior, createRovingFocus } from '../behaviors/index.js';
+import { createPresenceBehavior, createRovingFocus, markEscapeConsumed } from '../behaviors/index.js';
 
 export class ElDropdown extends Elementum {
   static observedAttributes = ['open'];
@@ -103,14 +103,16 @@ export class ElDropdown extends Elementum {
 
     const onDocKeyDown = (e) => {
       if (this.isOpen.value && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        markEscapeConsumed();
         this.close();
         this.querySelector('[slot="trigger"]')?.focus?.();
-        e.stopPropagation();
       }
     };
 
     document.addEventListener('pointerdown', onDocPointerDown, { signal: this.signal });
-    document.addEventListener('keydown', onDocKeyDown, { signal: this.signal });
+    document.addEventListener('keydown', onDocKeyDown, { capture: true, signal: this.signal });
     this.addEventListener('keydown', this.#onTriggerKeyDown, { signal: this.signal });
 
     createRovingFocus(this, {

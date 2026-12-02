@@ -806,4 +806,44 @@ test('<el-dropdown> roving focus & typeahead and <el-select> type-to-select + ar
   sel.remove();
 });
 
+test('Shared ref-counted scroll lock keeps body locked across nested <el-dialog> + <el-drawer>', async () => {
+  const { getScrollLockCount } = await import('../src/behaviors/index.js');
+  document.body.style.overflow = 'auto';
+
+  const dlg = document.createElement('el-dialog');
+  const drawer = document.createElement('el-drawer');
+  document.body.appendChild(dlg);
+  document.body.appendChild(drawer);
+
+  // Polyfill showModal/close if happy-dom dialog lacks them
+  const nativeDlg = dlg.shadowRoot.querySelector('dialog');
+  if (nativeDlg && typeof nativeDlg.showModal !== 'function') {
+    nativeDlg.showModal = () => { nativeDlg.open = true; };
+    nativeDlg.close = () => { nativeDlg.open = false; };
+  }
+
+  dlg.showModal();
+  assert.equal(document.body.style.overflow, 'hidden');
+  assert.equal(getScrollLockCount(), 1);
+
+  drawer.show();
+  assert.equal(document.body.style.overflow, 'hidden');
+  assert.equal(getScrollLockCount(), 2);
+
+  // Closing inner drawer must NOT unlock body scroll while outer dialog is still open
+  drawer.close();
+  assert.equal(getScrollLockCount(), 1);
+  assert.equal(document.body.style.overflow, 'hidden');
+
+  // Closing outer dialog restores previous body overflow ('auto')
+  dlg.close();
+  assert.equal(getScrollLockCount(), 0);
+  assert.equal(document.body.style.overflow, 'auto');
+
+  drawer.remove();
+  dlg.remove();
+  document.body.style.overflow = '';
+});
+
+
 

@@ -981,6 +981,9 @@ export function createRovingFocus(
     signal?: AbortSignal;
   }
 ): () => void;
+export function acquireScrollLock(owner: object): void;
+export function releaseScrollLock(owner: object): void;
+export function getScrollLockCount(): number;
 export function createDismissableLayer(
   host: Element,
   options?: {

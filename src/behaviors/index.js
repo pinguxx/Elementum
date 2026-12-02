@@ -423,6 +423,55 @@ export function createRovingFocus(
 // 4. Dismissable Layer Stack (Overlays)
 // ==========================================
 
+const scrollLockOwners = new Set();
+let savedBodyOverflow = '';
+
+/**
+ * Reference-counted document.body scroll lock shared across modal overlays
+ * (<el-dialog>, <el-drawer>) so closing an inner overlay never unlocks scroll
+ * while an outer overlay remains open.
+ */
+export function acquireScrollLock(owner) {
+  if (typeof document === 'undefined' || !document.body || !owner) return;
+  if (scrollLockOwners.has(owner)) return;
+  if (scrollLockOwners.size === 0) {
+    savedBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+  scrollLockOwners.add(owner);
+}
+
+export function releaseScrollLock(owner) {
+  if (typeof document === 'undefined' || !document.body || !owner) return;
+  if (!scrollLockOwners.delete(owner)) return;
+  if (scrollLockOwners.size === 0) {
+    document.body.style.overflow = savedBodyOverflow;
+    savedBodyOverflow = '';
+  }
+}
+
+export function getScrollLockCount() {
+  return scrollLockOwners.size;
+}
+
+let lastEscapeConsumedAt = 0;
+
+/**
+ * Mark an Escape keypress as already handled by a nested overlay (dropdown, popover)
+ * so an enclosing native <dialog>'s CloseWatcher `cancel` event can preventDefault().
+ */
+export function markEscapeConsumed() {
+  lastEscapeConsumedAt = Date.now();
+}
+
+export function consumePendingEscape() {
+  if (lastEscapeConsumedAt && Date.now() - lastEscapeConsumedAt < 100) {
+    lastEscapeConsumedAt = 0;
+    return true;
+  }
+  return false;
+}
+
 const dismissableStack = [];
 
 /**

@@ -201,6 +201,71 @@ test.describe('Hard-8 Complex Component Stress Tests (1000+ rows, Nested Modals,
     expect(outerClosed).toBe(false);
   });
 
+  test('nested el-dropdown & el-popover inside el-dialog: Escape closes only inner overlay, restores trigger focus, and scroll-lock ref-counts across dialog + drawer', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() =>
+      customElements.get('el-dialog') &&
+      customElements.get('el-drawer') &&
+      customElements.get('el-dropdown') &&
+      customElements.get('el-popover')
+    );
+
+    await page.evaluate(() => {
+      document.body.innerHTML = `
+        <main style="padding:24px;">
+          <h1>Overlay Stacking</h1>
+          <button id="open-dlg">Open Dialog</button>
+          <el-dialog id="parent-dlg" title="Project Settings">
+            <el-dropdown id="inner-dd">
+              <button slot="trigger" id="inner-dd-trig">Options</button>
+              <button role="menuitem" id="inner-dd-item">Export</button>
+            </el-dropdown>
+            <el-popover id="inner-pop">
+              <button slot="trigger" id="inner-pop-trig">Info</button>
+              <div style="padding:8px;">Popover help text</div>
+            </el-popover>
+          </el-dialog>
+          <el-drawer id="stacked-drawer" title="Details"><p>Drawer body</p></el-drawer>
+        </main>
+      `;
+      document.getElementById('open-dlg').addEventListener('click', () => {
+        document.getElementById('parent-dlg').showModal();
+      });
+    });
+
+    // 1. Open dialog -> body scroll locked
+    await page.click('#open-dlg');
+    await expect(page.locator('#parent-dlg')).toHaveAttribute('data-state', 'open');
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+    // 2. Open dropdown inside dialog -> Escape closes ONLY dropdown, dialog stays open, focus returns to trigger
+    await page.click('#inner-dd-trig');
+    await expect(page.locator('#inner-dd')).toHaveAttribute('data-state', 'open');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#inner-dd')).toHaveAttribute('data-state', 'closed');
+    await expect(page.locator('#parent-dlg')).toHaveAttribute('data-state', 'open');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('inner-dd-trig');
+
+    // 3. Open popover inside dialog -> Escape closes ONLY popover, dialog stays open, focus returns to trigger
+    await page.click('#inner-pop-trig');
+    await expect(page.locator('#inner-pop')).toHaveAttribute('data-state', 'open');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#inner-pop')).toHaveAttribute('data-state', 'closed');
+    await expect(page.locator('#parent-dlg')).toHaveAttribute('data-state', 'open');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('inner-pop-trig');
+
+    // 4. Open drawer while dialog is open -> closing drawer keeps body scroll locked until dialog closes
+    await page.evaluate(() => document.getElementById('stacked-drawer').show());
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.evaluate(() => document.getElementById('stacked-drawer').close());
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+    // 5. Closing parent dialog unlocks body scroll
+    await page.evaluate(() => document.getElementById('parent-dlg').close());
+    await expect(page.locator('#parent-dlg')).toHaveAttribute('data-state', 'closed');
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+  });
+
   test('el-autocomplete, el-datepicker, el-tabs, el-tree-view, el-dropdown, el-command: RTL + keyboard + ARIA + touch viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/index.html');

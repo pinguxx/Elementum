@@ -7,6 +7,7 @@
 import { Elementum } from '../elementum.js';
 import { html, css } from '../template.js';
 import { signal } from '../signal.js';
+import { acquireScrollLock, releaseScrollLock, consumePendingEscape } from '../behaviors/index.js';
 
 export class ElDialog extends Elementum {
   static observedAttributes = ['open', 'title', 'heading'];
@@ -176,6 +177,10 @@ export class ElDialog extends Elementum {
     }
   }
 
+  disconnected() {
+    releaseScrollLock(this);
+  }
+
   show() {
     this.showModal();
   }
@@ -187,6 +192,7 @@ export class ElDialog extends Elementum {
         this.#previousActiveElement = document.activeElement;
       }
       dlg.showModal();
+      acquireScrollLock(this);
       this.isOpen.value = true;
       this.setAttribute('data-state', 'open');
       dlg.setAttribute('data-state', 'open');
@@ -198,6 +204,7 @@ export class ElDialog extends Elementum {
     const dlg = this.#getNativeDialog();
     if (dlg && dlg.open) {
       dlg.close(returnValue);
+      releaseScrollLock(this);
       this.isOpen.value = false;
       this.setAttribute('data-state', 'closed');
       dlg.setAttribute('data-state', 'closed');
@@ -236,7 +243,9 @@ export class ElDialog extends Elementum {
   };
 
   #onDialogClose = (e) => {
-    const dlg = e.target;
+    const dlg = this.#getNativeDialog();
+    if (e.target !== dlg) return;
+    releaseScrollLock(this);
     this.isOpen.value = false;
     this.setAttribute('data-state', 'closed');
     if (dlg && typeof dlg.setAttribute === 'function') {
@@ -251,12 +260,23 @@ export class ElDialog extends Elementum {
     this.#restoreFocus();
   };
 
+  #onDialogCancel = (e) => {
+    if (e.target !== this.#getNativeDialog()) return;
+    if (
+      consumePendingEscape() ||
+      this.querySelector('el-dropdown[data-state="open"], el-popover[data-state="open"]')
+    ) {
+      e.preventDefault();
+    }
+  };
+
   render() {
     return html`
       <dialog
         part="dialog"
         aria-labelledby="dialog-title"
         @click=${this.#onBackdropClick}
+        @cancel=${this.#onDialogCancel}
         @close=${this.#onDialogClose}
       >
         <div class="dialog-container">
