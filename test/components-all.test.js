@@ -505,3 +505,36 @@ test('<el-radio-group> and <el-radio-card-group> safely sync un-upgraded or dyna
   document.body.removeChild(container);
 });
 
+test('<el-datepicker> supports direct typed date entry (ISO, MM/DD/YYYY) and rejects invalid dates', () => {
+  const dp = document.createElement('el-datepicker');
+  dp.setAttribute('value', '2026-12-01');
+  document.body.appendChild(dp);
+
+  const inputEl = dp.shadowRoot.querySelector('el-input');
+  assert.equal(inputEl.hasAttribute('readonly'), false);
+
+  const changes = [];
+  dp.addEventListener('change', (e) => changes.push(e.detail.value));
+
+  // Valid ISO typed date via change
+  inputEl.dispatchEvent(new CustomEvent('change', { detail: { value: '2026-12-15' }, bubbles: true }));
+  assert.equal(dp.value.value, '2026-12-15');
+  assert.deepEqual(changes, ['2026-12-15']);
+
+  // Valid US date via Enter keydown
+  inputEl.value.value = '1/5/2027';
+  inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.equal(dp.value.value, '2027-01-05');
+
+  // Invalid calendar date (Feb 31) restores last valid value without emitting
+  inputEl.dispatchEvent(new CustomEvent('change', { detail: { value: '2026-02-31' }, bubbles: true }));
+  assert.equal(dp.value.value, '2027-01-05');
+  assert.equal(inputEl.value.value, '2027-01-05');
+
+  // Empty string clears date
+  inputEl.dispatchEvent(new CustomEvent('change', { detail: { value: '' }, bubbles: true }));
+  assert.equal(dp.value.value, '');
+
+  document.body.removeChild(dp);
+});
+

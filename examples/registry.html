@@ -1796,6 +1796,12 @@ button.textContent = 'Submit Order';</code></pre>
 - **Typography:** \`${font}\` (\`--el-font-sans\`), \`tabular-nums\` for metrics & tables
 - **Surfaces:** Semantic light & dark tokens (\`--el-surface-canvas\`, \`--el-surface-card\`, \`--el-text-primary\`, \`--el-text-secondary\`)
 
+## Product Opinion (Answer Before Generating UI)
+- **Why open this view?** <One concrete user job>
+- **How is it actually used?** <Primary workflow & device context>
+- **What do they need next?** <Inline preview via \`<el-preview-card>\` / \`<el-popover>\` vs. navigation>
+- **What are we leaving out?** <Cargo-cult chrome or secondary features intentionally omitted>
+
 ## Guardrails
 - **ALWAYS:** Use \`--el-*\` CSS custom properties, one \`variant="primary"\` CTA per view, visible \`:focus-visible\` rings, and WCAG 2.2 AA contrast in light & dark mode.
 - **ALWAYS:** Propose 2-3 layout variants for new screens before committing; run \`npx @wcomp/elementum check\` before handoff.

@@ -111,6 +111,49 @@ export class ElDatepicker extends Elementum {
     return this.root.querySelector('el-dropdown');
   }
 
+  #parseTypedDate(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    let y;
+    let m;
+    let d;
+    const iso = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s);
+    const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+    if (iso) {
+      [, y, m, d] = iso.map(Number);
+    } else if (us) {
+      [, m, d, y] = us.map(Number);
+    } else {
+      return null;
+    }
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  #commitTypedInput = (e) => {
+    const raw = e?.detail?.value ?? e?.target?.value ?? '';
+    const parsed = this.#parseTypedDate(raw);
+    if (parsed === null) {
+      const inputEl = this.root.querySelector('el-input');
+      if (inputEl) inputEl.value.value = this.value.value;
+      return;
+    }
+    if (parsed !== this.value.value) {
+      this.value.value = parsed;
+      this.setFormValue(parsed);
+      this.validate();
+      this.emit('change', { value: parsed });
+    }
+  };
+
+  #onInputKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      this.#commitTypedInput(e);
+      this.#getDropdown()?.close();
+    }
+  };
+
   #onDateSelect = (e) => {
     const selected = e.detail.date;
     this.value.value = selected;
@@ -144,10 +187,11 @@ export class ElDatepicker extends Elementum {
         <el-input
           slot="trigger"
           part="input"
-          readonly
           .value=${this.value}
           placeholder=${this.placeholder}
           ?disabled=${this.disabled}
+          @change=${this.#commitTypedInput}
+          @keydown=${this.#onInputKeyDown}
         >
           <span slot="prefix" class="icon-prefix">📅</span>
           ${() =>
