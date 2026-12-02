@@ -68,6 +68,82 @@ test.describe('Hard-8 Complex Component Stress Tests (1000+ rows, Nested Modals,
     expect(serious).toEqual([]);
   });
 
+  test('el-table virtual: 10,000 rows render in <150ms with constant DOM rows (<40) + loading skeleton + aria-sort', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => customElements.get('el-table'));
+
+    const metrics = await page.evaluate(() => {
+      document.body.innerHTML = '';
+      const main = document.createElement('main');
+      main.style.padding = '24px';
+      main.innerHTML = `<h1>Virtual Table</h1><el-table id="vtable" virtual row-height="40"></el-table>`;
+      document.body.appendChild(main);
+
+      const table = document.getElementById('vtable');
+      const rows = Array.from({ length: 10000 }, (_, i) => ({
+        id: i + 1,
+        name: `User ${String(i + 1).padStart(5, '0')}`,
+        region: ['us-east', 'eu-west', 'ap-south', 'sa-east'][i % 4],
+      }));
+
+      const t0 = performance.now();
+      table.columns = [
+        { key: 'id', label: 'ID', sortable: true },
+        { key: 'name', label: 'Name', sortable: true },
+        { key: 'region', label: 'Region', sortable: true },
+      ];
+      table.data = rows;
+      const renderMs = performance.now() - t0;
+
+      const dataRowCount = table.shadowRoot.querySelectorAll('tbody tr:not(.virtual-spacer)').length;
+      const ariaRowCount = table.shadowRoot.querySelector('table').getAttribute('aria-rowcount');
+
+      // Scroll halfway down and confirm window advances while keeping DOM row count constant
+      const scroller = table.shadowRoot.querySelector('.table-scroll');
+      scroller.scrollTop = 20000;
+      scroller.dispatchEvent(new Event('scroll'));
+      const scrolledRows = table.shadowRoot.querySelectorAll('tbody tr:not(.virtual-spacer)');
+      const scrolledFirstIndex = Number(scrolledRows[0]?.getAttribute('aria-rowindex') || 0);
+
+      // Toggle sort and verify aria-sort
+      table.shadowRoot.querySelector('thead th.sortable').click();
+      const ariaSort = table.shadowRoot.querySelector('thead th.sortable').getAttribute('aria-sort');
+
+      // Verify loading skeleton state
+      table.setAttribute('loading', '');
+      const skeletonCount = table.shadowRoot.querySelectorAll('tbody tr.skeleton-row').length;
+      const ariaBusy = table.shadowRoot.querySelector('table').getAttribute('aria-busy');
+      table.removeAttribute('loading');
+
+      return {
+        renderMs,
+        dataRowCount,
+        scrolledRowCount: scrolledRows.length,
+        scrolledFirstIndex,
+        ariaRowCount,
+        ariaSort,
+        skeletonCount,
+        ariaBusy,
+      };
+    });
+
+    expect(metrics.renderMs).toBeLessThan(150);
+    expect(metrics.dataRowCount).toBeGreaterThan(0);
+    expect(metrics.dataRowCount).toBeLessThan(40);
+    expect(metrics.scrolledRowCount).toBeLessThan(40);
+    expect(metrics.scrolledFirstIndex).toBeGreaterThan(400);
+    expect(metrics.ariaRowCount).toBe('10001');
+    expect(metrics.ariaSort).toBe('ascending');
+    expect(metrics.skeletonCount).toBe(5);
+    expect(metrics.ariaBusy).toBe('true');
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const serious = axe.violations.filter((v) => ['critical', 'serious'].includes(v.impact));
+    expect(serious).toEqual([]);
+  });
+
   test('nested el-dialog: stacking, Escape closes top-most only, and focus restores cleanly', async ({ page }) => {
     await page.goto('/index.html');
     await page.waitForFunction(() => customElements.get('el-dialog') && customElements.get('el-button'));

@@ -294,6 +294,9 @@ export class ElTable extends Elementum {
   data: Signal<Record<string, any>[]>;
   columns: Signal<TableColumn[]>;
   selectable: Signal<boolean>;
+  virtual: Signal<boolean>;
+  rowHeight: Signal<number>;
+  loading: Signal<boolean>;
   selected: Signal<number[]>;
   sortKey: Signal<string>;
   sortDirection: Signal<'asc' | 'desc' | ''>;

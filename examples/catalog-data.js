@@ -883,6 +883,24 @@ export const components = {
         "type": "number",
         "default": 0,
         "description": "Configures columns attribute."
+      },
+      {
+        "name": "virtual",
+        "type": "boolean",
+        "default": false,
+        "description": "Enables row windowing virtualization for large datasets with sticky headers."
+      },
+      {
+        "name": "row-height",
+        "type": "number",
+        "default": 44,
+        "description": "Estimated row height in pixels when virtual mode is enabled."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": false,
+        "description": "Displays skeleton loading rows and sets aria-busy=\"true\"."
       }
     ],
     "slots": [],

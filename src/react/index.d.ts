@@ -743,6 +743,9 @@ export type ElTableProps = ElementumComponentProps<ElementFor<'el-table'>, {
   selectable?: boolean;
   filter?: string;
   'highlight-only'?: boolean;
+  virtual?: boolean;
+  'row-height'?: number;
+  loading?: boolean;
 }, {
   onSort?: (event: CustomEvent<any> & Event) => void;
   onSelectionChange?: (event: CustomEvent<any> & Event) => void;

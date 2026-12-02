@@ -595,3 +595,73 @@ test('IME composition guard prevents premature Enter selection/submission across
   pi.remove();
 });
 
+test('<el-table> supports opt-in virtualization (10k rows), loading skeleton, aria-sort, and live announcements', () => {
+  const table = document.createElement('el-table');
+  table.setAttribute('virtual', '');
+  table.setAttribute('row-height', '40');
+  document.body.appendChild(table);
+
+  table.columns = [
+    { key: 'id', label: 'ID', sortable: true },
+    { key: 'name', label: 'Name', sortable: true },
+    { key: 'note', label: 'Note', sortable: false },
+  ];
+  table.data = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    name: `Row ${i + 1}`,
+    note: i % 2 === 0 ? 'Even' : 'Odd',
+  }));
+
+  const tbl = table.shadowRoot.querySelector('table');
+  assert.equal(tbl.getAttribute('aria-rowcount'), '10001');
+  assert.equal(tbl.getAttribute('aria-busy'), 'false');
+
+  const dataRows = table.shadowRoot.querySelectorAll('tbody tr:not(.virtual-spacer)');
+  assert.ok(dataRows.length > 0 && dataRows.length < 40, `expected windowed DOM rows (<40), got ${dataRows.length}`);
+  assert.equal(dataRows[0].getAttribute('aria-rowindex'), '2');
+
+  // Scrolling updates the rendered window
+  const scroller = table.shadowRoot.querySelector('.table-scroll');
+  scroller.scrollTop = 4000;
+  scroller.dispatchEvent(new Event('scroll'));
+  const scrolledRows = table.shadowRoot.querySelectorAll('tbody tr:not(.virtual-spacer)');
+  assert.ok(Number(scrolledRows[0].getAttribute('aria-rowindex')) > 50);
+
+  // Scroll back to 0 resets window to top
+  scroller.scrollTop = 0;
+  scroller.dispatchEvent(new Event('scroll'));
+  const topRows = table.shadowRoot.querySelectorAll('tbody tr:not(.virtual-spacer)');
+  assert.equal(topRows[0].getAttribute('aria-rowindex'), '2');
+
+  // aria-sort cycling + live announcement
+  const headers = table.shadowRoot.querySelectorAll('thead th');
+  assert.equal(headers[0].getAttribute('aria-sort'), 'none');
+  assert.equal(headers[2].getAttribute('aria-sort'), null);
+  const live = table.shadowRoot.querySelector('[aria-live="polite"]');
+
+  table.sortBy('id');
+  assert.equal(headers[0].getAttribute('aria-sort'), 'ascending');
+  assert.match(live.textContent, /Sorted by ID ascending/);
+
+  table.sortBy('id');
+  assert.equal(headers[0].getAttribute('aria-sort'), 'descending');
+  assert.match(live.textContent, /Sorted by ID descending/);
+
+  table.sortBy('id');
+  assert.equal(headers[0].getAttribute('aria-sort'), 'none');
+  assert.match(live.textContent, /Sort cleared/);
+
+  // Filter announces count
+  table.setAttribute('filter', 'Row 9999');
+  assert.match(live.textContent, /1 matching row/);
+
+  // Loading state renders 5 skeleton rows and sets aria-busy="true"
+  table.setAttribute('loading', '');
+  assert.equal(tbl.getAttribute('aria-busy'), 'true');
+  assert.equal(table.shadowRoot.querySelectorAll('tbody tr.skeleton-row').length, 5);
+
+  table.removeAttribute('loading');
+  assert.equal(tbl.getAttribute('aria-busy'), 'false');
+
+  table.remove();
+});

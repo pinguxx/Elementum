@@ -8,19 +8,35 @@ import { html, css } from '../template.js';
 import { signal, computed } from '../signal.js';
 
 export class ElTable extends Elementum {
-  static observedAttributes = ['selectable', 'data', 'columns', 'hover', 'striped', 'filter', 'highlight-only'];
+  static observedAttributes = [
+    'selectable',
+    'data',
+    'columns',
+    'hover',
+    'striped',
+    'filter',
+    'highlight-only',
+    'virtual',
+    'row-height',
+    'loading',
+  ];
 
   selectable = signal(false);
   hover = signal(false);
   striped = signal(false);
   filter = signal('');
   highlightOnly = signal(false);
+  virtual = signal(false);
+  rowHeight = signal(44);
+  loading = signal(false);
   selected = signal([]); // Array of selected row indices/keys
   sortKey = signal('');
   sortDirection = signal(''); // 'asc' | 'desc' | ''
 
   #dataSignal = signal([]);
   #columnsSignal = signal([]);
+  #announcement = signal('');
+  #scrollTop = signal(0);
 
   constructor() {
     super();
@@ -231,6 +247,59 @@ export class ElTable extends Elementum {
       padding: 24px 16px;
       color: var(--el-text-muted, #64748b);
     }
+
+    :host([virtual]) .table-scroll {
+      max-height: var(--el-table-height, 400px);
+      overflow-y: auto;
+      position: relative;
+    }
+
+    :host([virtual]) .table-scroll:focus-visible {
+      outline: 2px solid var(--el-primary, #3b82f6);
+      outline-offset: -2px;
+    }
+
+    :host([virtual]) thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .virtual-spacer td {
+      padding: 0;
+      border: 0;
+      background: transparent !important;
+    }
+
+    .skeleton-bar {
+      display: block;
+      height: 14px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--el-surface-muted, #f1f5f9) 25%, var(--el-surface-border, #e2e8f0) 50%, var(--el-surface-muted, #f1f5f9) 75%);
+      background-size: 200% 100%;
+      animation: el-table-shimmer 1.4s ease-in-out infinite;
+    }
+
+    @keyframes el-table-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-bar { animation: none; }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   `;
 
   connected() {
@@ -239,6 +308,10 @@ export class ElTable extends Elementum {
     this.striped.value = this.hasAttribute('striped');
     this.filter.value = this.getAttribute('filter') || '';
     this.highlightOnly.value = this.hasAttribute('highlight-only') && this.getAttribute('highlight-only') !== 'false';
+    this.virtual.value = this.hasAttribute('virtual') && this.getAttribute('virtual') !== 'false';
+    this.loading.value = this.hasAttribute('loading') && this.getAttribute('loading') !== 'false';
+    const rh = Number(this.getAttribute('row-height'));
+    if (rh > 0) this.rowHeight.value = rh;
     if (this.hasAttribute('columns')) {
       this.#applyColumns(this.getAttribute('columns'));
     }
@@ -283,9 +356,23 @@ export class ElTable extends Elementum {
       return true;
     } else if (name === 'filter') {
       this.filter.value = newValue ?? '';
+      if (newValue) {
+        const count = this.sortedData.value.length;
+        this.#announcement.value = `${count} matching ${count === 1 ? 'row' : 'rows'}`;
+      }
       return true;
     } else if (name === 'highlight-only') {
       this.highlightOnly.value = newValue !== null && newValue !== 'false';
+      return true;
+    } else if (name === 'virtual') {
+      this.virtual.value = newValue !== null && newValue !== 'false';
+      return true;
+    } else if (name === 'row-height') {
+      const rh = Number(newValue);
+      if (rh > 0) this.rowHeight.value = rh;
+      return true;
+    } else if (name === 'loading') {
+      this.loading.value = newValue !== null && newValue !== 'false';
       return true;
     } else if (name === 'data') {
       this.#applyData(newValue);
@@ -295,6 +382,17 @@ export class ElTable extends Elementum {
       return true;
     }
   }
+
+  #onScroll = (e) => {
+    if (!this.virtual.value) return;
+    const next = e.target?.scrollTop ?? 0;
+    if (
+      next !== this.#scrollTop.value &&
+      (next === 0 || Math.abs(next - this.#scrollTop.value) >= Math.max(8, this.rowHeight.value / 2))
+    ) {
+      this.#scrollTop.value = next;
+    }
+  };
 
   #appendCellText(td, text, queryLower) {
     if (!queryLower) {
@@ -334,6 +432,12 @@ export class ElTable extends Elementum {
       this.sortDirection.value = 'asc';
     }
 
+    const col = (this.#columnsSignal.value || []).find((c) => c.key === key);
+    const label = col?.label || key;
+    this.#announcement.value = this.sortDirection.value
+      ? `Sorted by ${label} ${this.sortDirection.value === 'asc' ? 'ascending' : 'descending'}`
+      : 'Sort cleared';
+
     this.emit('sort', {
       key: this.sortKey.value,
       direction: this.sortDirection.value,
@@ -366,127 +470,198 @@ export class ElTable extends Elementum {
     return this.selected.value.includes(index);
   }
 
+  #createSpacer(height, colSpan) {
+    const tr = document.createElement('tr');
+    tr.className = 'virtual-spacer';
+    tr.setAttribute('aria-hidden', 'true');
+    const td = document.createElement('td');
+    td.colSpan = colSpan;
+    td.style.height = `${height}px`;
+    tr.appendChild(td);
+    return tr;
+  }
+
   render() {
     return html`
-      <table part="table">
-        <thead>
-          <tr>
-            ${() =>
-              this.selectable.value
-                ? html`
-                    <th class="checkbox-cell">
-                      <input
-                        type="checkbox"
-                        aria-label="Select all rows"
-                        .checked=${() =>
-                          this.sortedData.value.length > 0 &&
-                          this.selected.value.length === this.sortedData.value.length}
-                        @change=${() => this.toggleSelectAll()}
-                      />
+      <div
+        class="table-scroll"
+        part="scroll"
+        tabindex=${() => (this.virtual.value ? '0' : null)}
+        @scroll=${this.#onScroll}
+      >
+        <table
+          part="table"
+          aria-busy=${() => (this.loading.value ? 'true' : 'false')}
+          aria-rowcount=${() => String(this.sortedData.value.length + 1)}
+        >
+          <thead>
+            <tr aria-rowindex="1">
+              ${() =>
+                this.selectable.value
+                  ? html`
+                      <th class="checkbox-cell">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all rows"
+                          .checked=${() =>
+                            this.sortedData.value.length > 0 &&
+                            this.selected.value.length === this.sortedData.value.length}
+                          @change=${() => this.toggleSelectAll()}
+                        />
+                      </th>
+                    `
+                  : ''}
+              ${() => {
+                const cols = Array.isArray(this.columns.value) ? this.columns.value : [];
+                return cols.map(
+                  (col) => html`
+                    <th
+                      class=${col.sortable ? 'sortable' : ''}
+                      style=${col.width ? `width: ${col.width};` : ''}
+                      aria-sort=${() =>
+                        col.sortable
+                          ? this.sortKey.value === col.key
+                            ? this.sortDirection.value === 'asc'
+                              ? 'ascending'
+                              : 'descending'
+                            : 'none'
+                          : null}
+                      @click=${col.sortable ? () => this.sortBy(col.key) : null}
+                    >
+                      ${col.label || col.key}
+                      ${() =>
+                        col.sortable
+                          ? html`
+                              <span
+                                class=${() =>
+                                  `sort-icon ${this.sortKey.value === col.key ? 'active' : ''}`}
+                                aria-hidden="true"
+                              >
+                                ${() =>
+                                  this.sortKey.value === col.key
+                                    ? this.sortDirection.value === 'asc'
+                                      ? '▲'
+                                      : '▼'
+                                    : '⇅'}
+                              </span>
+                            `
+                          : ''}
                     </th>
                   `
-                : ''}
+                );
+              }}
+            </tr>
+          </thead>
+          <tbody>
             ${() => {
+              const rows = Array.isArray(this.sortedData.value) ? this.sortedData.value : [];
               const cols = Array.isArray(this.columns.value) ? this.columns.value : [];
-              return cols.map(
-                (col) => html`
-                  <th
-                    class=${col.sortable ? 'sortable' : ''}
-                    style=${col.width ? `width: ${col.width};` : ''}
-                    @click=${col.sortable ? () => this.sortBy(col.key) : null}
-                  >
-                    ${col.label || col.key}
-                    ${() =>
-                      col.sortable
-                        ? html`
-                            <span
-                              class=${() =>
-                                `sort-icon ${this.sortKey.value === col.key ? 'active' : ''}`}
-                            >
-                              ${() =>
-                                this.sortKey.value === col.key
-                                  ? this.sortDirection.value === 'asc'
-                                    ? '▲'
-                                    : '▼'
-                                  : '⇅'}
-                            </span>
-                          `
-                        : ''}
-                  </th>
-                `
-              );
-            }}
-          </tr>
-        </thead>
-        <tbody>
-          ${() => {
-            const rows = Array.isArray(this.sortedData.value) ? this.sortedData.value : [];
-            const cols = Array.isArray(this.columns.value) ? this.columns.value : [];
-            const isSelectable = this.selectable.value;
-            const selectedSet = new Set(this.selected.value);
-            const queryLower = String(this.filter.value || '').trim().toLowerCase();
-            if (typeof document !== 'undefined') {
-              const frag = document.createDocumentFragment();
-              if (rows.length === 0 && queryLower) {
-                const tr = document.createElement('tr');
-                tr.className = 'empty-row';
-                const td = document.createElement('td');
-                td.colSpan = Math.max(1, cols.length + (isSelectable ? 1 : 0));
-                td.setAttribute('part', 'empty');
-                td.textContent = 'No matching rows';
-                tr.appendChild(td);
-                frag.appendChild(tr);
+              const isSelectable = this.selectable.value;
+              const isLoading = this.loading.value;
+              const isVirtual = this.virtual.value;
+              const colSpan = Math.max(1, cols.length + (isSelectable ? 1 : 0));
+              const selectedSet = new Set(this.selected.value);
+              const queryLower = String(this.filter.value || '').trim().toLowerCase();
+
+              if (typeof document !== 'undefined') {
+                const frag = document.createDocumentFragment();
+                if (isLoading) {
+                  for (let r = 0; r < 5; r++) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'skeleton-row';
+                    tr.setAttribute('aria-hidden', 'true');
+                    for (let c = 0; c < colSpan; c++) {
+                      const td = document.createElement('td');
+                      const bar = document.createElement('span');
+                      bar.className = 'skeleton-bar';
+                      td.appendChild(bar);
+                      tr.appendChild(td);
+                    }
+                    frag.appendChild(tr);
+                  }
+                  return frag;
+                }
+                if (rows.length === 0 && queryLower) {
+                  const tr = document.createElement('tr');
+                  tr.className = 'empty-row';
+                  const td = document.createElement('td');
+                  td.colSpan = colSpan;
+                  td.setAttribute('part', 'empty');
+                  td.textContent = 'No matching rows';
+                  tr.appendChild(td);
+                  frag.appendChild(tr);
+                  return frag;
+                }
+
+                let start = 0;
+                let end = rows.length;
+                let topPad = 0;
+                let bottomPad = 0;
+                if (isVirtual && rows.length > 0) {
+                  const rowH = this.rowHeight.value || 44;
+                  const scrollEl = this.root?.querySelector('.table-scroll');
+                  const containerH = scrollEl?.clientHeight || 400;
+                  const overscan = 5;
+                  start = Math.max(0, Math.floor(this.#scrollTop.value / rowH) - overscan);
+                  end = Math.min(rows.length, start + Math.ceil(containerH / rowH) + overscan * 2);
+                  topPad = start * rowH;
+                  bottomPad = (rows.length - end) * rowH;
+                }
+
+                if (topPad > 0) frag.appendChild(this.#createSpacer(topPad, colSpan));
+                for (let idx = start; idx < end; idx++) {
+                  const row = rows[idx];
+                  const tr = document.createElement('tr');
+                  tr.setAttribute('aria-rowindex', String(idx + 2));
+                  const isSelected = selectedSet.has(idx);
+                  if (isSelected) tr.className = 'selected';
+                  if (isSelectable) {
+                    const tdCb = document.createElement('td');
+                    tdCb.className = 'checkbox-cell';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.setAttribute('aria-label', `Select row ${idx + 1}`);
+                    cb.checked = isSelected;
+                    cb.addEventListener('change', () => this.toggleRow(idx));
+                    tdCb.appendChild(cb);
+                    tr.appendChild(tdCb);
+                  }
+                  for (let c = 0; c < cols.length; c++) {
+                    const td = document.createElement('td');
+                    const val = row[cols[c].key];
+                    this.#appendCellText(td, val == null ? '' : String(val), queryLower);
+                    tr.appendChild(td);
+                  }
+                  frag.appendChild(tr);
+                }
+                if (bottomPad > 0) frag.appendChild(this.#createSpacer(bottomPad, colSpan));
                 return frag;
               }
-              for (let idx = 0; idx < rows.length; idx++) {
-                const row = rows[idx];
-                const tr = document.createElement('tr');
+              return rows.map((row, idx) => {
                 const isSelected = selectedSet.has(idx);
-                if (isSelected) tr.className = 'selected';
-                if (isSelectable) {
-                  const tdCb = document.createElement('td');
-                  tdCb.className = 'checkbox-cell';
-                  const cb = document.createElement('input');
-                  cb.type = 'checkbox';
-                  cb.setAttribute('aria-label', `Select row ${idx + 1}`);
-                  cb.checked = isSelected;
-                  cb.addEventListener('change', () => this.toggleRow(idx));
-                  tdCb.appendChild(cb);
-                  tr.appendChild(tdCb);
-                }
-                for (let c = 0; c < cols.length; c++) {
-                  const td = document.createElement('td');
-                  const val = row[cols[c].key];
-                  this.#appendCellText(td, val == null ? '' : String(val), queryLower);
-                  tr.appendChild(td);
-                }
-                frag.appendChild(tr);
-              }
-              return frag;
-            }
-            return rows.map((row, idx) => {
-              const isSelected = selectedSet.has(idx);
-              return html`
-                <tr class=${isSelected ? 'selected' : ''}>
-                  ${isSelectable
-                    ? html`
-                        <td class="checkbox-cell">
-                          <input
-                            type="checkbox"
-                            aria-label=${`Select row ${idx + 1}`}
-                            .checked=${isSelected}
-                            @change=${() => this.toggleRow(idx)}
-                          />
-                        </td>
-                      `
-                    : ''}
-                  ${cols.map((col) => html`<td>${row[col.key] ?? ''}</td>`)}
-                </tr>
-              `;
-            });
-          }}
-        </tbody>
-      </table>
+                return html`
+                  <tr class=${isSelected ? 'selected' : ''} aria-rowindex=${String(idx + 2)}>
+                    ${isSelectable
+                      ? html`
+                          <td class="checkbox-cell">
+                            <input
+                              type="checkbox"
+                              aria-label=${`Select row ${idx + 1}`}
+                              .checked=${isSelected}
+                              @change=${() => this.toggleRow(idx)}
+                            />
+                          </td>
+                        `
+                      : ''}
+                    ${cols.map((col) => html`<td>${row[col.key] ?? ''}</td>`)}
+                  </tr>
+                `;
+              });
+            }}
+          </tbody>
+        </table>
+      </div>
+      <div class="sr-only" aria-live="polite" aria-atomic="true">${() => this.#announcement.value}</div>
     `;
   }
 }

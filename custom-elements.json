@@ -3297,6 +3297,30 @@
               },
               "default": "false",
               "description": "Highlight matches for filter without removing non-matching rows (for server-side filtered data)."
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enable opt-in row windowing virtualization for large datasets (10k+ rows) with sticky headers."
+            },
+            {
+              "name": "row-height",
+              "type": {
+                "text": "number"
+              },
+              "default": "44",
+              "description": "Estimated row height in pixels when virtual mode is enabled."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Render accessible skeleton loading rows and set aria-busy=\"true\"."
             }
           ],
           "events": [

@@ -1756,6 +1756,9 @@
         const striped = p.striped ? ' striped' : '';
         const filter = p.filter ? ` filter="${p.filter}"` : '';
         const highlightOnly = p['highlight-only'] ? ' highlight-only' : '';
+        const virtual = p.virtual ? ' virtual' : '';
+        const rowHeight = p['row-height'] && Number(p['row-height']) !== 44 ? ` row-height="${p['row-height']}"` : '';
+        const loading = p.loading ? ' loading' : '';
         const tableData = p.data ? (typeof p.data === 'string' ? p.data : JSON.stringify(p.data)) : JSON.stringify([
           { region: 'us-east-1', status: 'Active', latency: '24ms', throughput: '14.2k req/s' },
           { region: 'eu-west-1', status: 'Active', latency: '18ms', throughput: '11.8k req/s' },
@@ -1769,7 +1772,7 @@
           { key: 'throughput', label: 'Throughput', sortable: true }
         ]);
         return `<div style="width: 100%; overflow-x: auto;">
-  <el-table${selectable}${hover}${striped}${filter}${highlightOnly} data='${tableData}' columns='${columns}'></el-table>
+  <el-table${selectable}${hover}${striped}${filter}${highlightOnly}${virtual}${rowHeight}${loading} data='${tableData}' columns='${columns}'></el-table>
 </div>`;
       }
 
