@@ -4,6 +4,23 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-02
+
+### Added
+- **Opt-In `<el-table>` Row Virtualization & Loading Skeleton (`src/components/el-table.js`)**: Added `virtual` and `row-height` attributes rendering only visible rows + 5-row overscan with sticky headers, keyboard-focusable scroll container (`tabindex="0"`), `aria-rowcount`/`aria-rowindex`, `aria-sort` on sortable headers, built-in `loading` skeleton rows (`aria-busy="true"`), and a shadow-scoped `aria-live="polite"` region announcing sort and filter updates. Verified 10,000 rows rendering in `< 150ms` with `< 40` DOM rows and zero WCAG 2.2 AA violations.
+- **`<el-calendar>` & `<el-datepicker>` `min`/`max` Date Clamping & Keyboard Polish (`src/components/el-calendar.js`, `src/components/el-datepicker.js`)**: Added `min`/`max` ISO date attributes, disabled out-of-range days (skipped during arrow-key grid navigation), direct typed ISO/US date entry (`#parseTypedDate`), `ElementInternals` `rangeUnderflow`/`rangeOverflow` validation, and `ArrowDown` input-to-calendar focus (`focusActiveDay()`).
+- **`<el-dropdown>` Roving Focus & `<el-select>` Multi-Char Typeahead (`src/components/el-dropdown.js`, `src/components/el-select.js`)**: Wired `createRovingFocus` (`ArrowUp`/`ArrowDown`/`Home`/`End` + typeahead) and `Escape` trigger focus restoration into `<el-dropdown>`, and added 500ms-buffered multi-character type-to-select, `aria-activedescendant`, and polite live announcements to `<el-select>`.
+- **Shared Reference-Counted Scroll Lock (`src/behaviors/index.js`, `src/components/el-dialog.js`, `src/components/el-drawer.js`)**: Added idempotent `acquireScrollLock(owner)`, `releaseScrollLock(owner)`, and `getScrollLockCount()` so closing an inner drawer/dialog never unlocks body scroll while an outer modal remains open.
+- **`<el-autocomplete>` Error + Retry Banner & Race Guard (`src/components/el-autocomplete.js`)**: Added `error` signal, `retry()`, accessible `role="alert"` error banner with inline Retry button, and monotonic request-sequence + `AbortController` protection against out-of-order responses.
+- **`<el-command>` Nested Sub-Page Stack (`src/components/el-command.js`)**: Added `pages` signal, `currentPage`, `pushPage(id)`, `popPage()`, `pagechange` event, `data-page` filtering, `.page-crumb` back button, and `Backspace`/`Escape` sub-page popping.
+- **`<el-tree-view>` First-Letter Typeahead & Async Lazy-Load (`src/components/el-tree-view.js`)**: Added first-letter typeahead across visible nodes and `lazy`/`loading` attributes emitting `lazyload` (`{ item, done }`) with `aria-busy="true"`.
+- **Formal Gate & Signal Flush Hardening (`src/signal.js`, `tools/verify-formal-invariants.js`, `.github/CODEOWNERS`)**: Collected multiple throwing subscribers in `batch()` into `AggregateError`, enforced `MIN_TOTAL_STATES = 6162` in formal verification, and protected CI gates under `.github/CODEOWNERS`.
+- **Expanded Manual AT Sign-Off Checklist (`docs/accessibility-audit.md`)**: Updated pre-`1.0.0` VoiceOver/NVDA, CJK IME, and iOS Safari verification matrix for all 12 complex widgets.
+
+### Fixed
+- **CJK IME Composition Guard (`el-autocomplete.js`, `el-command.js`, `el-datepicker.js`, `el-prompt-input.js`)**: Guarded `keydown` handlers with `e.isComposing || e.keyCode === 229` so committing Chinese/Japanese/Korean IME candidates with `Enter` never triggers premature selection or form submission.
+- **Nested Overlay `Escape` & Child `close` Bubbling in `<el-dialog>` (`el-dialog.js`, `el-dropdown.js`, `el-popover.js`)**: Guarded `#onDialogClose` and `#onDialogCancel` by `e.target === this.#getNativeDialog()` and coordinated capture-phase `Escape` with `markEscapeConsumed()` / `consumePendingEscape()` so closing a nested `<el-dropdown>` or `<el-popover>` never closes the parent `<el-dialog>`.
+
 ## [0.10.2] - 2026-12-01
 
 ### Added
