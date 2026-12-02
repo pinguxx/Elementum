@@ -63,9 +63,12 @@ export class ElAutocomplete extends Elementum {
   selectedItem = signal(null);
   selectedItems = signal([]);
   announcement = signal('');
+  error = signal('');
 
   #debounceTimer = null;
   #abortController = null;
+  #requestSeq = 0;
+  #lastQuery = '';
   #listboxId = `el-ac-listbox-${Math.random().toString(36).slice(2, 9)}`;
 
   static styles = css`
@@ -241,6 +244,29 @@ export class ElAutocomplete extends Elementum {
       font-size: 0.875rem;
       color: var(--el-text-muted, #64748b);
       text-align: center;
+    }
+
+    .error-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 0.8125rem;
+      color: var(--el-color-danger-text, #b91c1c);
+      background: var(--el-tint-danger-bg, rgba(239, 68, 68, 0.08));
+      border-radius: var(--el-radius-sm, 6px);
+    }
+
+    .btn-retry {
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--el-radius-sm, 4px);
+      cursor: pointer;
     }
 
     .sr-only {
@@ -424,11 +450,21 @@ export class ElAutocomplete extends Elementum {
     this.data.value = Array.isArray(items) ? items : [];
   }
 
+  retry() {
+    return this.search(this.#lastQuery || this.displayLabel.value);
+  }
+
   async search(query) {
     const q = String(query || '').trim();
     const min = Number(this.minChars.value) || 1;
+    this.error.value = '';
+    this.#lastQuery = q;
 
     if (q.length < min) {
+      this.#requestSeq++;
+      if (this.#debounceTimer) clearTimeout(this.#debounceTimer);
+      if (this.#abortController) this.#abortController.abort();
+      this.isLoading.value = false;
       this.suggestions.value = [];
       this.isOpen.value = false;
       this.activeIndex.value = -1;
@@ -446,6 +482,7 @@ export class ElAutocomplete extends Elementum {
     const endpoint = this.url.value;
 
     if (endpoint) {
+      const seq = ++this.#requestSeq;
       this.isLoading.value = true;
       this.isOpen.value = true;
       this.activeIndex.value = -1;
@@ -456,7 +493,8 @@ export class ElAutocomplete extends Elementum {
       const delay = Number(this.debounce.value) || 0;
 
       this.#debounceTimer = setTimeout(async () => {
-        this.#abortController = new AbortController();
+        const controller = new AbortController();
+        this.#abortController = controller;
         try {
           let reqUrl = endpoint;
           if (reqUrl.includes('{query}')) {
@@ -466,21 +504,28 @@ export class ElAutocomplete extends Elementum {
             reqUrl = `${reqUrl}${sep}${this.queryParam.value || 'q'}=${encodeURIComponent(q)}`;
           }
 
-          const res = await fetch(reqUrl, { credentials: 'omit', signal: this.#abortController.signal });
+          const res = await fetch(reqUrl, { credentials: 'omit', signal: controller.signal });
+          if (seq !== this.#requestSeq || controller.signal.aborted) return;
           if (!res.ok) throw new Error(`HTTP error ${res.status}`);
           const raw = await res.json();
+          if (seq !== this.#requestSeq || controller.signal.aborted) return;
           const items = Array.isArray(raw) ? raw : (raw.results || raw.data || raw.items || []);
 
           const filtered = items.filter(matchesQuery);
           this.suggestions.value = filtered.length > 0 ? filtered : items;
           this.isOpen.value = true;
         } catch (err) {
-          if (err.name !== 'AbortError') {
+          if (err?.name !== 'AbortError' && seq === this.#requestSeq) {
             const local = this.data.value.filter(matchesQuery);
             this.suggestions.value = local;
+            this.error.value = err?.message || 'Failed to load suggestions';
+            this.announcement.value = `Search failed: ${this.error.value}`;
+            this.isOpen.value = true;
           }
         } finally {
-          this.isLoading.value = false;
+          if (seq === this.#requestSeq) {
+            this.isLoading.value = false;
+          }
         }
       }, delay);
     } else {
@@ -751,6 +796,14 @@ export class ElAutocomplete extends Elementum {
             const list = this.suggestions.value;
             if (this.isLoading.value && list.length === 0) {
               return html`<li class="loading-message">Searching suggestions...</li>`;
+            }
+            if (this.error.value && list.length === 0) {
+              return html`
+                <li class="error-banner" part="error" role="alert">
+                  <span>${this.error.value}</span>
+                  <button type="button" class="btn-retry" part="retry" @click=${() => this.retry()}>Retry</button>
+                </li>
+              `;
             }
             if (list.length === 0) {
               return html`<li class="empty-message">No matching results found</li>`;

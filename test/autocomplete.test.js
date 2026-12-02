@@ -306,3 +306,65 @@ test('<el-autocomplete> highlights matched query text with <mark part="highlight
 
   ac.remove();
 });
+
+test('<el-autocomplete> renders error banner with Retry button and drops stale out-of-order responses', async () => {
+  const origFetch = globalThis.fetch;
+  try {
+    // 1. Error banner + Retry recovery
+    let attempt = 0;
+    globalThis.fetch = async () => {
+      attempt++;
+      if (attempt === 1) return { ok: false, status: 503, json: async () => [] };
+      return { ok: true, status: 200, json: async () => [{ label: 'Recovered Item', value: 'rec' }] };
+    };
+
+    const ac = document.createElement('el-autocomplete');
+    ac.setAttribute('url', 'https://api.example.test/search');
+    ac.setAttribute('debounce', '0');
+    document.body.appendChild(ac);
+
+    ac.search('rec');
+    await new Promise((r) => setTimeout(r, 30));
+
+    assert.match(ac.error.value, /503/);
+    const retryBtn = ac.root.querySelector('.btn-retry');
+    assert.ok(retryBtn, 'Expected Retry button in error banner');
+    retryBtn.click();
+    await new Promise((r) => setTimeout(r, 30));
+
+    assert.equal(ac.error.value, '');
+    assert.equal(ac.suggestions.value.length, 1);
+    assert.equal(ac.suggestions.value[0].label, 'Recovered Item');
+
+    // 2. Stale-request race: slow query #1 resolves AFTER fast query #2
+    let resolveSlow;
+    let firstAborted = false;
+    globalThis.fetch = (url, opts) => {
+      if (String(url).includes('slow')) {
+        opts?.signal?.addEventListener('abort', () => { firstAborted = true; });
+        return new Promise((res) => {
+          resolveSlow = () => res({ ok: true, status: 200, json: async () => [{ label: 'Slow Stale', value: 'stale' }] });
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => [{ label: 'Fast Fresh', value: 'fresh' }] });
+    };
+
+    ac.search('slow');
+    await new Promise((r) => setTimeout(r, 15));
+    ac.search('fast');
+    await new Promise((r) => setTimeout(r, 25));
+
+    assert.equal(firstAborted, true);
+    assert.equal(ac.suggestions.value[0].label, 'Fast Fresh');
+
+    // Even if the slow promise still resolves later, stale results must not overwrite fresh results
+    resolveSlow?.();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(ac.suggestions.value[0].label, 'Fast Fresh');
+
+    ac.remove();
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+

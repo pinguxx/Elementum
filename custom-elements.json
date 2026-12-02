@@ -3852,12 +3852,32 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "lazy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks node as asynchronously expandable; emits lazyload with { item, done } on first expand."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Displays inline loading indicator and sets aria-busy=\"true\" while async children load."
             }
           ],
           "events": [
             {
               "name": "expand",
               "description": "Emitted when branch expands."
+            },
+            {
+              "name": "lazyload",
+              "description": "Emitted when a lazy node expands for the first time: detail: { item, done }"
             },
             {
               "name": "collapse",

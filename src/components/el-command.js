@@ -188,9 +188,15 @@ export class ElCommand extends Elementum {
   disabled = signal(false);
   query = signal('');
   activeIndex = signal(0);
+  pages = signal([]);
   #emptyVisible = signal(false);
   #previouslyFocused = null;
   #openTimer = null;
+
+  get currentPage() {
+    const stack = this.pages.value;
+    return stack.length > 0 ? stack[stack.length - 1] : '';
+  }
 
   get open() {
     return this.isOpen;
@@ -398,6 +404,30 @@ export class ElCommand extends Elementum {
     else this.show();
   }
 
+  pushPage(id) {
+    if (!id) return;
+    this.pages.value = [...this.pages.value, String(id)];
+    this.query.value = '';
+    this.activeIndex.value = 0;
+    const input = this.root?.querySelector('.search-input');
+    if (input) input.value = '';
+    this.#filterItems('');
+    this.emit('pagechange', { page: this.currentPage, pages: [...this.pages.value] });
+  }
+
+  popPage() {
+    if (this.pages.value.length === 0) return '';
+    const popped = this.pages.value[this.pages.value.length - 1];
+    this.pages.value = this.pages.value.slice(0, -1);
+    this.query.value = '';
+    this.activeIndex.value = 0;
+    const input = this.root?.querySelector('.search-input');
+    if (input) input.value = '';
+    this.#filterItems('');
+    this.emit('pagechange', { page: this.currentPage, pages: [...this.pages.value] });
+    return popped;
+  }
+
   #onSearchInput = (e) => {
     const q = e.target.value;
     this.query.value = q;
@@ -407,14 +437,17 @@ export class ElCommand extends Elementum {
 
   #filterItems(query) {
     const q = query.trim().toLowerCase();
+    const curPage = this.currentPage;
     const items = Array.from(this.querySelectorAll('el-command-item'));
     const groups = Array.from(this.querySelectorAll('el-command-group'));
 
     let visibleCount = 0;
     items.forEach((item) => {
+      const itemPage = item.getAttribute('data-page') || item.closest('el-command-group')?.getAttribute('data-page') || '';
+      const pageOk = itemPage === curPage;
       const text = item.textContent.trim().toLowerCase();
       const val = (item.getAttribute('value') || '').toLowerCase();
-      const match = text.includes(q) || val.includes(q);
+      const match = pageOk && (text.includes(q) || val.includes(q));
       item.style.display = match ? 'flex' : 'none';
       if (item.highlightQuery) {
         item.highlightQuery.value = match ? query.trim() : '';
@@ -493,9 +526,20 @@ export class ElCommand extends Elementum {
         }
         break;
 
+      case 'Backspace':
+        if (!this.query.value && this.pages.value.length > 0) {
+          e.preventDefault();
+          this.popPage();
+        }
+        break;
+
       case 'Escape':
         e.preventDefault();
-        this.close();
+        if (this.pages.value.length > 0) {
+          this.popPage();
+        } else {
+          this.close();
+        }
         break;
 
       case 'Tab':
@@ -527,6 +571,20 @@ export class ElCommand extends Elementum {
         >
           <div class="search-bar" part="search-bar">
             <span class="search-icon" aria-hidden="true">🔍</span>
+            ${() =>
+              this.pages.value.length > 0
+                ? html`
+                    <button
+                      type="button"
+                      class="page-crumb"
+                      part="page-crumb"
+                      aria-label=${`Back from ${this.currentPage}`}
+                      @click=${() => this.popPage()}
+                    >
+                      ← ${this.currentPage}
+                    </button>
+                  `
+                : null}
             <input
               type="text"
               class="search-input"

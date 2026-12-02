@@ -845,5 +845,75 @@ test('Shared ref-counted scroll lock keeps body locked across nested <el-dialog>
   document.body.style.overflow = '';
 });
 
+test('<el-command> supports nested sub-page stack (pushPage, popPage, Backspace on empty query)', () => {
+  const cmd = document.createElement('el-command');
+  cmd.setAttribute('inline', '');
+  cmd.innerHTML = `
+    <el-command-item value="theme">Theme Settings</el-command-item>
+    <el-command-item value="dark" data-page="theme">Dark Mode</el-command-item>
+    <el-command-item value="light" data-page="theme">Light Mode</el-command-item>
+  `;
+  document.body.appendChild(cmd);
+
+  const pageEvents = [];
+  cmd.addEventListener('pagechange', (e) => pageEvents.push(e.detail.page));
+
+  cmd.pushPage('theme');
+  assert.equal(cmd.currentPage, 'theme');
+  assert.equal(cmd.querySelector('[value="theme"]').style.display, 'none');
+  assert.equal(cmd.querySelector('[value="dark"]').style.display, 'flex');
+  assert.ok(cmd.shadowRoot.querySelector('.page-crumb'));
+
+  // Backspace on empty query pops back to root page
+  cmd.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+  assert.equal(cmd.currentPage, '');
+  assert.equal(cmd.querySelector('[value="theme"]').style.display, 'flex');
+  assert.equal(cmd.querySelector('[value="dark"]').style.display, 'none');
+  assert.deepEqual(pageEvents, ['theme', '']);
+
+  cmd.remove();
+});
+
+test('<el-tree-view> supports first-letter typeahead and async lazy-load expansion', () => {
+  const tree = document.createElement('el-tree-view');
+  tree.innerHTML = `
+    <el-tree-item id="t-alpha" label="Alpha"></el-tree-item>
+    <el-tree-item id="t-beta" label="Beta" lazy></el-tree-item>
+    <el-tree-item id="t-gamma" label="Gamma"></el-tree-item>
+  `;
+  document.body.appendChild(tree);
+
+  const alpha = tree.querySelector('#t-alpha');
+  const beta = tree.querySelector('#t-beta');
+  const gamma = tree.querySelector('#t-gamma');
+
+  // First-letter typeahead from Alpha with 'g' focuses Gamma
+  const alphaRow = alpha.shadowRoot.querySelector('.item-row');
+  alphaRow.focus();
+  alphaRow.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
+  assert.equal(gamma.shadowRoot.activeElement, gamma.shadowRoot.querySelector('.item-row'));
+
+  // Lazy-load expansion sets loading + aria-busy and emits lazyload with done()
+  let lazyDetail = null;
+  beta.addEventListener('lazyload', (e) => { lazyDetail = e.detail; });
+  beta.toggle();
+  assert.equal(beta.loading.value, true);
+  assert.equal(beta.getAttribute('aria-busy'), 'true');
+  assert.ok(lazyDetail && typeof lazyDetail.done === 'function');
+
+  const child = document.createElement('el-tree-item');
+  child.setAttribute('label', 'Loaded Child');
+  beta.appendChild(child);
+  lazyDetail.done();
+
+  assert.equal(beta.loading.value, false);
+  assert.equal(beta.lazy.value, false);
+  assert.equal(beta.getAttribute('aria-busy'), null);
+  assert.equal(beta.hasChildren.value, true);
+
+  tree.remove();
+});
+
+
 
 

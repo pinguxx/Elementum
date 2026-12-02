@@ -87,7 +87,7 @@
   "@wcomp/elementum/components/el-tool-call": 3840,
   "@wcomp/elementum/components/el-toolbar": 2368,
   "@wcomp/elementum/components/el-tooltip": 1984,
-  "@wcomp/elementum/components/el-tree-view": 2816,
+  "@wcomp/elementum/components/el-tree-view": 3200,
   "@wcomp/elementum/components/el-usage-ring": 2688,
   "@wcomp/elementum/components/el-visually-hidden": 832
 }

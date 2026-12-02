@@ -10,12 +10,14 @@ import { html, css } from '../template.js';
 import { signal } from '../signal.js';
 
 export class ElTreeItem extends Elementum {
-  static observedAttributes = ['label', 'expanded', 'selected', 'disabled'];
+  static observedAttributes = ['label', 'expanded', 'selected', 'disabled', 'lazy', 'loading'];
 
   label = signal('');
   expanded = signal(false);
   selected = signal(false);
   disabled = signal(false);
+  lazy = signal(false);
+  loading = signal(false);
   hasChildren = signal(false);
 
   static styles = css`
@@ -132,11 +134,41 @@ export class ElTreeItem extends Elementum {
     this.expanded.value = this.hasAttribute('expanded');
     this.selected.value = this.hasAttribute('selected');
     this.disabled.value = this.hasAttribute('disabled');
+    this.lazy.value = this.hasAttribute('lazy');
+    this.loading.value = this.hasAttribute('loading');
   }
 
   #checkChildren() {
     const childItems = this.querySelectorAll('el-tree-item');
     this.hasChildren.value = childItems.length > 0;
+    if (this.loading.value && childItems.length > 0) {
+      this.#finishLazyLoad();
+    }
+  }
+
+  #isExpandable() {
+    return this.hasChildren.value || this.lazy.value;
+  }
+
+  #finishLazyLoad() {
+    this.loading.value = false;
+    this.lazy.value = false;
+    this.removeAttribute('loading');
+    this.removeAttribute('lazy');
+    this.removeAttribute('aria-busy');
+    this.hasChildren.value = this.querySelectorAll('el-tree-item').length > 0;
+  }
+
+  #expandNode() {
+    this.expanded.value = true;
+    this.setAttribute('expanded', '');
+    if (this.lazy.value && !this.hasChildren.value && !this.loading.value) {
+      this.loading.value = true;
+      this.setAttribute('loading', '');
+      this.setAttribute('aria-busy', 'true');
+      this.emit('lazyload', { item: this, done: () => this.#finishLazyLoad() });
+    }
+    this.emit('expand', { item: this });
   }
 
   #getVisibleTreeItems() {
@@ -158,16 +190,30 @@ export class ElTreeItem extends Elementum {
   }
 
   #onKeyDown = (e) => {
-    if (this.disabled.value) return;
+    if (this.disabled.value || e.isComposing || e.keyCode === 229) return;
     const key = e.key;
+    const visible = this.#getVisibleTreeItems();
+    const idx = visible.indexOf(this);
+
+    if (key.length === 1 && key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const ch = key.toLowerCase();
+      for (let step = 1; step <= visible.length; step++) {
+        const cand = visible[(idx + step) % visible.length];
+        if (!cand.disabled.value && cand.label.value.toLowerCase().startsWith(ch)) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.#focusRow(cand);
+          return;
+        }
+      }
+      return;
+    }
+
     if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End', 'Enter', ' '].includes(key)) {
       return;
     }
     e.preventDefault();
     e.stopPropagation();
-
-    const visible = this.#getVisibleTreeItems();
-    const idx = visible.indexOf(this);
 
     if (key === 'ArrowDown') {
       if (idx >= 0 && idx < visible.length - 1) this.#focusRow(visible[idx + 1]);
@@ -178,16 +224,14 @@ export class ElTreeItem extends Elementum {
     } else if (key === 'End') {
       this.#focusRow(visible[visible.length - 1]);
     } else if (key === 'ArrowRight') {
-      if (this.hasChildren.value && !this.expanded.value) {
-        this.expanded.value = true;
-        this.setAttribute('expanded', '');
-        this.emit('expand', { item: this });
+      if (this.#isExpandable() && !this.expanded.value) {
+        this.#expandNode();
       } else if (this.hasChildren.value && this.expanded.value) {
         const firstChild = this.querySelector(':scope > el-tree-item');
         if (firstChild) this.#focusRow(firstChild);
       }
     } else if (key === 'ArrowLeft') {
-      if (this.hasChildren.value && this.expanded.value) {
+      if (this.#isExpandable() && this.expanded.value) {
         this.expanded.value = false;
         this.removeAttribute('expanded');
         this.emit('collapse', { item: this });
@@ -204,15 +248,13 @@ export class ElTreeItem extends Elementum {
     e?.stopPropagation();
     if (this.disabled.value) return;
 
-    if (this.hasChildren.value) {
+    if (this.#isExpandable()) {
       if (this.expanded.value) {
         this.expanded.value = false;
         this.removeAttribute('expanded');
         this.emit('collapse', { item: this });
       } else {
-        this.expanded.value = true;
-        this.setAttribute('expanded', '');
-        this.emit('expand', { item: this });
+        this.#expandNode();
       }
     }
 
@@ -241,14 +283,18 @@ export class ElTreeItem extends Elementum {
         class="item-row"
         part="item"
         role="treeitem"
-        aria-expanded=${() => (this.hasChildren.value ? String(this.expanded.value) : false)}
+        aria-expanded=${() => (this.#isExpandable() ? String(this.expanded.value) : false)}
+        aria-busy=${() => (this.loading.value ? 'true' : null)}
         aria-selected=${() => String(this.selected.value)}
         tabindex="0"
         onclick=${this.toggle}
         onkeydown=${this.#onKeyDown}
       >
-        <span class=${() => `chevron ${!this.hasChildren.value ? 'hidden' : ''} ${this.expanded.value ? 'open' : ''}`}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        <span class=${() => `chevron ${!this.#isExpandable() ? 'hidden' : ''} ${this.expanded.value ? 'open' : ''}`}>
+          ${() =>
+            this.loading.value
+              ? '…'
+              : html`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>`}
         </span>
         <span class="icon" part="icon">
           <slot name="icon">

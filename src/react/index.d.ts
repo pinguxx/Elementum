@@ -852,8 +852,11 @@ export type ElTreeItemProps = ElementumComponentProps<ElementFor<'el-tree-item'>
   expanded?: boolean;
   selected?: boolean;
   disabled?: boolean;
+  lazy?: boolean;
+  loading?: boolean;
 }, {
   onExpand?: (event: CustomEvent<any> & Event) => void;
+  onLazyload?: (event: CustomEvent<any> & Event) => void;
   onCollapse?: (event: CustomEvent<any> & Event) => void;
   onSelect?: (event: CustomEvent<any> & Event) => void;
 }>;

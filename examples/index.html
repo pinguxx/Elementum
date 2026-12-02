@@ -2016,8 +2016,10 @@ ${optionsHtml}
         const exp = p.expanded ? ' expanded' : '';
         const sel = p.selected ? ' selected' : '';
         const dis = p.disabled ? ' disabled' : '';
+        const lazy = p.lazy ? ' lazy' : '';
+        const loading = p.loading ? ' loading' : '';
         return `<el-tree-view style="max-width: 320px; width: 100%;">
-  <el-tree-item label="${escapeHtml(label)}"${exp}${sel}${dis}>
+  <el-tree-item label="${escapeHtml(label)}"${exp}${sel}${dis}${lazy}${loading}>
     <el-tree-item label="el-button.js"></el-tree-item>
     <el-tree-item label="el-input.js"></el-tree-item>
   </el-tree-item>

@@ -4350,6 +4350,18 @@ export const components = {
         "type": "boolean",
         "default": false,
         "description": "Disables node interaction."
+      },
+      {
+        "name": "lazy",
+        "type": "boolean",
+        "default": false,
+        "description": "Marks node as asynchronously expandable via lazyload event."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": false,
+        "description": "Displays loading state and aria-busy=\"true\"."
       }
     ],
     "slots": [
