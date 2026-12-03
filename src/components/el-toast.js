@@ -199,6 +199,10 @@ export class ElToaster extends Elementum {
       inset: auto;
     }
 
+    :host([popover]:not(:popover-open)) {
+      display: block;
+    }
+
     :host([position="bottom-right"]),
     :host(:not([position])) {
       bottom: 24px;
