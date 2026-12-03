@@ -131,6 +131,36 @@ export class ElSlider extends Elementum {
       transform: scale(1.15);
     }
 
+    .thumb-tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      padding: 2px 7px;
+      border-radius: var(--el-radius-sm, 4px);
+      background: var(--el-text-primary, #0f172a);
+      color: var(--el-surface-base, #ffffff);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    .thumb.dragging .thumb-tooltip,
+    .thumb:hover .thumb-tooltip,
+    :host(:focus-visible) .thumb-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .thumb-tooltip { transition: none; }
+    }
+
     .slider-meta {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -377,7 +407,12 @@ export class ElSlider extends Elementum {
               ? `bottom: ${pct}%;`
               : `left: ${pct}%;`;
           }}
-        ></div>
+        >
+          ${() =>
+            !this.hideValue.value
+              ? html`<span class="thumb-tooltip" part="tooltip" aria-hidden="true">${() => `${this.value.value}${this.unit.value}`}</span>`
+              : null}
+        </div>
       </div>
       ${() =>
         !this.hideValue.value || !this.hideBounds.value

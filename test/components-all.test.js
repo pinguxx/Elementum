@@ -924,13 +924,16 @@ test('<el-slider> renders min, current value, and max by default with unit and h
 
   assert.equal(slider.shadowRoot.querySelector('.bound-min').textContent, '0%');
   assert.equal(slider.shadowRoot.querySelector('.value-readout').textContent, '25%');
+  assert.equal(slider.shadowRoot.querySelector('.thumb-tooltip').textContent, '25%');
   assert.equal(slider.shadowRoot.querySelector('.bound-max').textContent, '100%');
 
   slider.setAttribute('value', '75');
   assert.equal(slider.shadowRoot.querySelector('.value-readout').textContent, '75%');
+  assert.equal(slider.shadowRoot.querySelector('.thumb-tooltip').textContent, '75%');
 
   slider.setAttribute('hide-value', '');
   assert.equal(slider.shadowRoot.querySelector('.value-readout').textContent, '');
+  assert.equal(slider.shadowRoot.querySelector('.thumb-tooltip'), null);
   assert.equal(slider.shadowRoot.querySelector('.bound-min').textContent, '0%');
 
   slider.setAttribute('hide-bounds', '');
