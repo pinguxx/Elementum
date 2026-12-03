@@ -381,18 +381,20 @@
 /* ========================================================
    FOUC & Layout-Shift Prevention for Custom Elements
    ======================================================== */
-el-command:not(:defined),
-el-dialog:not(:defined),
-el-alert-dialog:not(:defined),
-el-drawer:not(:defined),
-el-toaster:not(:defined),
-el-dropdown:not(:defined),
-el-popover:not(:defined),
-el-context-menu:not(:defined) {
+:root:not([data-dsd]) :is(
+  el-command,
+  el-dialog,
+  el-alert-dialog,
+  el-drawer,
+  el-toaster,
+  el-dropdown,
+  el-popover,
+  el-context-menu
+):not(:defined) {
   display: none !important;
 }
 
-el-navbar:not(:defined) {
+:root:not([data-dsd]) el-navbar:not(:defined) {
   display: block;
   height: 60px;
 }

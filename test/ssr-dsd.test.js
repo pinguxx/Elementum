@@ -178,6 +178,6 @@ test('DSD SSR: data-dsd and :root:not([data-dsd]) are present across rendered pa
   ]) {
     assert.ok(doc.includes('<html lang="en" data-dsd>'), `${label} missing <html lang="en" data-dsd>`);
     assert.ok(doc.includes(':root:not([data-dsd]) :not(:defined)'), `${label} missing :root:not([data-dsd]) :not(:defined)`);
-    assert.ok(doc.includes(':root:not([data-dsd]) :defined'), `${label} missing :root:not([data-dsd]) :defined`);
+    assert.ok(doc.includes(':root:not([data-dsd]) el-navbar:not(:defined)'), `${label} missing :root:not([data-dsd]) el-navbar:not(:defined)`);
   }
 });

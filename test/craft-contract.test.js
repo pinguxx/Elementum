@@ -153,9 +153,11 @@ test('Craft Contract 8: <el-tooltip> skips open delay when switching immediately
 
 test('Craft Contract 9: Layered tokens, scoped :defined, single-line separator, contrast/focus tokens, and hover gating (#4-#8)', () => {
   const tokensCss = fs.readFileSync(path.join(rootDir, 'src/tokens.css'), 'utf8');
-  // #4: :defined must be scoped inside :where(...) and never match bare :root:not([data-dsd]) :defined {
+  // #4: never match bare :root:not([data-dsd]) :defined { (which matches native HTML elements),
+  // and gate all :not(:defined) FOUC rules behind :root:not([data-dsd]) so DSD incurs zero CLS
   assert.doesNotMatch(tokensCss, /:root:not\(\[data-dsd\]\)\s+:defined\s*\{/);
-  assert.match(tokensCss, /:where\(:root:not\(\[data-dsd\]\)\s+:defined:is\(/);
+  assert.match(tokensCss, /:root:not\(\[data-dsd\]\)\s+:not\(:defined\)\s*\{/);
+  assert.doesNotMatch(tokensCss, /^\s*el-[a-z-]+:not\(:defined\)/m);
   // #7: default light/dark token blocks live inside @layer elementum.tokens
   assert.match(tokensCss, /@layer\s+elementum\.tokens\s*\{/);
   // #6: contrast & focus tokens exist in tokens.css and are used by el-button & el-switch
