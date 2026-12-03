@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import '../test-helpers/setup.js';
 
-import { snapshot, act, registerWebMCP, discoverFormTools } from '../src/agent/index.js';
+import { snapshot, act, registerWebMCP, discoverFormTools, createAgentSession } from '../src/agent/index.js';
 import { checkAriaPattern, checkDirection, checkServerRender, testComponent } from '../src/testing/index.js';
 import '../src/components/el-toggle.js';
 import '../src/components/el-form.js';
@@ -576,3 +576,166 @@ test('WebMCP Imperative: readOnlyHint, AbortSignal, async client.requestUserInte
     stage.remove();
   }
 });
+
+test('Agent Runtime v0.12: batch act({ steps }), data-agent-confirm, el-agent-action source, and undo rollback', () => {
+  const stage = document.createElement('div');
+  stage.innerHTML = `
+    <el-input id="proj-name" label="Project Name" value="Apollo"></el-input>
+    <el-switch id="audit-sw" aria-label="Audit Log"></el-switch>
+    <el-dialog id="cfg-dlg" title="Settings"></el-dialog>
+    <el-button id="del-btn" data-agent-confirm="Delete workspace permanently?">Delete Workspace</el-button>
+  `;
+  document.body.appendChild(stage);
+
+  try {
+    const snap = snapshot(stage);
+    const delEntry = snap.nodes.find((n) => n.name === 'Delete Workspace');
+    assert.equal(delEntry?.confirm, true);
+    assert.equal(delEntry?.confirmMessage, 'Delete workspace permanently?');
+
+    const agentEvents = [];
+    stage.addEventListener('el-agent-action', (e) => agentEvents.push(e.detail));
+
+    // Batch multi-step execution + undo rollback
+    const batch = act(stage, {
+      steps: [
+        { role: 'textbox', name: 'Project Name', action: 'fill', value: 'Atlas' },
+        { role: 'switch', name: 'Audit Log', action: 'toggle' },
+        { selector: '#cfg-dlg', action: 'open' },
+      ],
+    });
+    assert.equal(batch.ok, true);
+    assert.equal(batch.batch, true);
+    assert.equal(batch.completed, 3);
+    assert.equal(batch.total, 3);
+    assert.equal(stage.querySelector('#proj-name').getAttribute('value'), 'Atlas');
+    assert.equal(stage.querySelector('#audit-sw').checked.value, true);
+    assert.equal(agentEvents.length, 3);
+    assert.equal(agentEvents[0].source, 'agent');
+
+    // Undo reverts all 3 mutations in reverse order
+    assert.equal(typeof batch.undo, 'function');
+    batch.undo();
+    assert.equal(stage.querySelector('#proj-name').getAttribute('value'), 'Apollo');
+    assert.equal(stage.querySelector('#audit-sw').checked.value, false);
+
+    // data-agent-confirm blocks unconfirmed actions by default
+    const blocked = act(stage, { role: 'button', name: 'Delete Workspace', action: 'click' });
+    assert.equal(blocked.ok, false);
+    assert.equal(blocked.blocked, true);
+    assert.equal(blocked.confirmRequired, true);
+    assert.equal(blocked.confirmMessage, 'Delete workspace permanently?');
+
+    // Batch stops on blocked confirm step
+    const partial = act(stage, {
+      steps: [
+        { role: 'textbox', name: 'Project Name', action: 'fill', value: 'Hermes' },
+        { role: 'button', name: 'Delete Workspace', action: 'click' },
+      ],
+    });
+    assert.equal(partial.ok, false);
+    assert.equal(partial.completed, 1);
+    assert.equal(partial.blocked, true);
+    assert.equal(partial.confirmRequired, true);
+    partial.undo();
+    assert.equal(stage.querySelector('#proj-name').getAttribute('value'), 'Apollo');
+
+    // Explicit confirmed: true or allow() callback permits confirm-gated action
+    let clicked = 0;
+    stage.querySelector('#del-btn').addEventListener('click', () => { clicked++; });
+    const okConfirmed = act(stage, { role: 'button', name: 'Delete Workspace', action: 'click' }, { confirmed: true });
+    assert.equal(okConfirmed.ok, true);
+    assert.equal(clicked, 1);
+
+    const okAllowed = act(
+      stage,
+      { role: 'button', name: 'Delete Workspace', action: 'click' },
+      { allow: (ctx) => ctx.confirm === true && ctx.confirmMessage.includes('permanently') }
+    );
+    assert.equal(okAllowed.ok, true);
+    assert.equal(clicked, 2);
+  } finally {
+    stage.remove();
+  }
+});
+
+test('Agent Runtime v0.12: createAgentSession HITL confirmDialog, undo toaster, history, and document.modelContext WebMCP', async () => {
+  const stage = document.createElement('div');
+  stage.innerHTML = `
+    <el-input id="ws-name" label="Workspace" value="Alpha"></el-input>
+    <el-switch id="alerts-sw" aria-label="Alerts"></el-switch>
+    <el-button id="purge-btn" data-agent-confirm="Purge all logs?">Purge Logs</el-button>
+  `;
+  document.body.appendChild(stage);
+
+  // Mock <el-alert-dialog> and <el-toaster>
+  const mockDialog = document.createElement('div');
+  let dialogDesc = '';
+  mockDialog.show = () => {
+    dialogDesc = mockDialog.getAttribute('description') || '';
+    queueMicrotask(() => mockDialog.dispatchEvent(new CustomEvent('confirm')));
+  };
+  const toasts = [];
+  const mockToaster = { show: (t) => toasts.push(t) };
+
+  const prevDocMC = document.modelContext;
+  const docTools = new Map();
+  document.modelContext = {
+    registerTool: (t) => docTools.set(t.name, t),
+    unregisterTool: (n) => docTools.delete(n),
+  };
+
+  try {
+    const session = createAgentSession(stage, {
+      confirmDialog: mockDialog,
+      toaster: mockToaster,
+    });
+
+    const batchRes = await session.act({
+      steps: [
+        { role: 'textbox', name: 'Workspace', action: 'fill', value: 'Beta' },
+        { role: 'switch', name: 'Alerts', action: 'toggle' },
+      ],
+    });
+    assert.equal(batchRes.ok, true);
+    assert.equal(stage.querySelector('#ws-name').getAttribute('value'), 'Beta');
+    assert.equal(session.history().length, 1);
+    assert.equal(toasts.length, 1);
+    assert.equal(toasts[0].action.label, 'Undo');
+
+    // Triggering toast Undo action reverts the batch
+    toasts[0].action.onClick();
+    assert.equal(stage.querySelector('#ws-name').getAttribute('value'), 'Alpha');
+    assert.equal(stage.querySelector('#alerts-sw').checked.value, false);
+    assert.equal(session.undo().ok, false);
+
+    // HITL confirmDialog approves data-agent-confirm action
+    let purged = false;
+    stage.querySelector('#purge-btn').addEventListener('click', () => { purged = true; });
+    const purgeRes = await session.act({ role: 'button', name: 'Purge Logs', action: 'click' });
+    assert.equal(purgeRes.ok, true);
+    assert.equal(purged, true);
+    assert.equal(dialogDesc, 'Purge all logs?');
+
+    // registerWebMCP falls back to document.modelContext and exposes annotations + batch steps
+    const reg = session.registerWebMCP({ includeForms: false });
+    assert.equal(reg.registered, true);
+    assert.equal(docTools.get('elementum_snapshot').annotations?.untrustedContentHint, true);
+    assert.equal(docTools.get('elementum_act').annotations?.consequentialHint, true);
+
+    const webBatch = await docTools.get('elementum_act').execute({
+      steps: [{ role: 'textbox', name: 'Workspace', action: 'fill', value: 'Gamma' }],
+    });
+    assert.equal(webBatch.ok, true);
+    assert.equal(stage.querySelector('#ws-name').getAttribute('value'), 'Gamma');
+
+    session.clearHistory();
+    assert.equal(session.history().length, 0);
+    reg.unregister();
+    assert.equal(docTools.size, 0);
+  } finally {
+    document.modelContext = prevDocMC;
+    stage.remove();
+  }
+});
+

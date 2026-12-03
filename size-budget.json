@@ -4,7 +4,7 @@
   "@wcomp/elementum/elementum": 4800,
   "@wcomp/elementum/ssr": 2752,
   "@wcomp/elementum/behaviors": 15232,
-  "@wcomp/elementum/agent": 6500,
+  "@wcomp/elementum/agent": 8960,
   "@wcomp/elementum/testing": 4480,
   "@wcomp/elementum/ag-ui": 4800,
   "@wcomp/elementum/components/el-accordion": 2432,

@@ -560,4 +560,60 @@ test.describe('Core Forms, Navigation, Data Display, AI Suite & LedgerFlow (Play
     const serious = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
     expect(serious).toEqual([]);
   });
+
+  test('Live Agent Demo (examples/agent-demo.html): batch act, HITL confirmDialog, undo, and WCAG 2.2 AA', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/examples/agent-demo.html');
+    await page.waitForFunction(() =>
+      customElements.get('el-input') &&
+      customElements.get('el-alert-dialog') &&
+      customElements.get('el-toaster')
+    );
+
+    // 1. Run 7-step batch in 2 tool calls
+    await page.locator('#run-settings-batch').click();
+    await page.waitForFunction(() => document.getElementById('m-calls')?.textContent === '2');
+
+    const afterBatch = await page.evaluate(() => ({
+      calls: document.getElementById('m-calls').textContent,
+      steps: document.getElementById('m-steps').textContent,
+      name: document.getElementById('proj-name').getAttribute('value'),
+      audit: document.getElementById('sw-audit').checked.value,
+      status: document.getElementById('status-badge').textContent.trim(),
+    }));
+    expect(afterBatch).toEqual({
+      calls: '2',
+      steps: '7',
+      name: 'Atlas',
+      audit: true,
+      status: 'Saved',
+    });
+
+    // 2. Undo reverts batch mutations
+    await page.locator('#run-undo').click();
+    const afterUndo = await page.evaluate(() => ({
+      name: document.getElementById('proj-name').getAttribute('value'),
+      audit: document.getElementById('sw-audit').checked.value,
+    }));
+    expect(afterUndo).toEqual({ name: 'Apollo', audit: false });
+
+    // 3. HITL data-agent-confirm opens <el-alert-dialog> and approves deletion
+    await page.locator('#run-delete-hitl').click();
+    await page.waitForFunction(() => document.getElementById('agent-confirm-dialog')?.getAttribute('data-state') === 'open');
+    await page.locator('#agent-approve-btn').click();
+    await page.waitForFunction(() =>
+      document.getElementById('wf-monitor-status')?.textContent?.includes('Deleted by approved agent action')
+    );
+
+    expect(errors).toEqual([]);
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    const serious = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+    expect(serious).toEqual([]);
+  });
 });
+

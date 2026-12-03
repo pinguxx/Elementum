@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elementum — Watch an AI Agent Operate Live UI (WebMCP + HITL + Undo)</title>
+  <link rel="stylesheet" href="../src/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--el-font-sans, system-ui, -apple-system, sans-serif);
+      background: var(--el-surface-base);
+      color: var(--el-text-primary);
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--el-surface-border);
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--el-text-secondary);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .workflow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--el-surface-border);
+      border-radius: var(--el-radius-md, 8px);
+      background: var(--el-surface-base);
+    }
+    .workflow-meta { font-size: 0.82rem; color: var(--el-text-muted); }
+    .trace {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--el-radius-md, 8px);
+      border: 1px solid var(--el-surface-border);
+      background: var(--el-surface-muted);
+      color: var(--el-text-primary);
+      font-family: var(--el-font-mono, ui-monospace, monospace);
+      font-size: 0.78rem;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      padding: 10px 12px;
+      border: 1px solid var(--el-surface-border);
+      border-radius: var(--el-radius-md, 8px);
+      background: var(--el-surface-base);
+    }
+    .metric-val { font-size: 1.25rem; font-weight: 700; }
+    .metric-lbl { font-size: 0.75rem; color: var(--el-text-muted); }
+  </style>
+</head>
+<body>
+  <el-navbar brand="Elementum Agent Runtime" badge="v0.12">
+    <div slot="actions" class="row">
+      <a href="../index.html" style="color: var(--el-text-secondary); text-decoration: none; font-size: 0.875rem;">Docs</a>
+      <el-theme-switch aria-label="Toggle color theme"></el-theme-switch>
+    </div>
+  </el-navbar>
+
+  <main class="page">
+    <header class="hero">
+      <div>
+        <h1>Watch an AI Agent Operate Live Elementum UI</h1>
+        <p>Batch <code>act({ steps })</code> in 2 tool calls, declarative <code>data-agent-confirm</code> HITL approvals, and 1-click Undo — zero runtime dependencies.</p>
+      </div>
+      <div class="row">
+        <el-badge variant="success">WebMCP Ready</el-badge>
+        <el-badge variant="info">0 Runtime Deps</el-badge>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section id="app-surface" aria-label="Workspace Console" class="stack">
+        <el-card bordered>
+          <div class="stack">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Project Settings</strong>
+              <el-badge id="status-badge" variant="neutral">Unsaved</el-badge>
+            </div>
+            <div class="field-grid">
+              <el-input id="proj-name" label="Project Name" value="Apollo"></el-input>
+              <el-input id="proj-slug" label="Project Slug" value="apollo-prod"></el-input>
+              <el-input id="proj-region" label="Primary Region" value="us-east-1"></el-input>
+            </div>
+            <div class="row">
+              <el-switch id="sw-audit" aria-label="Audit Logging">Audit Logging</el-switch>
+              <el-switch id="sw-alerts" aria-label="Slack Alerts">Slack Alerts</el-switch>
+              <el-checkbox id="cb-mfa" aria-label="Require MFA">Require MFA</el-checkbox>
+            </div>
+            <div class="row">
+              <el-button id="btn-save" variant="primary">Save Settings</el-button>
+              <el-button id="btn-reset" variant="secondary">Reset</el-button>
+            </div>
+          </div>
+        </el-card>
+
+        <el-card bordered>
+          <div class="stack">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Active Workflows</strong>
+              <span class="workflow-meta">Destructive actions require <code>data-agent-confirm</code></span>
+            </div>
+            <div class="workflow-row" id="wf-router">
+              <div>
+                <div><strong>Email Support Router</strong></div>
+                <div class="workflow-meta">Webhook · 12,847 runs · Active</div>
+              </div>
+              <el-badge variant="success">Active</el-badge>
+            </div>
+            <div class="workflow-row" id="wf-monitor">
+              <div>
+                <div><strong>Twitter Brand Monitor</strong></div>
+                <div class="workflow-meta" id="wf-monitor-status">Schedule · 10,560 runs · Active</div>
+              </div>
+              <el-button
+                id="btn-delete-wf"
+                variant="danger"
+                size="sm"
+                data-agent-confirm="Delete Twitter Brand Monitor workflow? This action cannot be undone."
+              >Delete Workflow</el-button>
+            </div>
+          </div>
+        </el-card>
+      </section>
+
+      <aside class="stack" aria-label="Agent Operator">
+        <el-card bordered>
+          <div class="stack">
+            <strong>Run an Agent Prompt</strong>
+            <div class="stack">
+              <el-button id="run-settings-batch" variant="primary">
+                1. Configure Atlas EU Prod (6 steps in 1 batch call)
+              </el-button>
+              <el-button id="run-delete-hitl" variant="secondary">
+                2. Delete Twitter Brand Monitor (triggers HITL approval)
+              </el-button>
+              <el-button id="run-undo" variant="ghost">
+                3. Undo Last Agent Batch
+              </el-button>
+            </div>
+
+            <div class="metrics">
+              <div class="metric">
+                <div class="metric-val" id="m-calls">0</div>
+                <div class="metric-lbl">Tool Calls</div>
+              </div>
+              <div class="metric">
+                <div class="metric-val" id="m-steps">0</div>
+                <div class="metric-lbl">UI Steps Run</div>
+              </div>
+              <div class="metric">
+                <div class="metric-val" id="m-history">0</div>
+                <div class="metric-lbl">Undo Stack</div>
+              </div>
+            </div>
+
+            <strong>Live Tool Call Trace</strong>
+            <pre id="trace-log" class="trace">Click a prompt above to watch createAgentSession() inspect Shadow DOM via snapshot(), execute batch act({ steps }), gate destructive controls with &lt;el-alert-dialog&gt;, and offer 1-click Undo.</pre>
+          </div>
+        </el-card>
+      </aside>
+    </div>
+  </main>
+
+  <el-alert-dialog id="agent-confirm-dialog" heading="Approve Agent Action?">
+    <p id="agent-confirm-text" style="margin: 0 0 16px; color: var(--el-text-secondary);">The agent requested a confirm-gated action.</p>
+    <div class="row" style="justify-content: flex-end;">
+      <el-button id="agent-decline-btn" variant="secondary">Decline</el-button>
+      <el-button id="agent-approve-btn" variant="danger">Approve</el-button>
+    </div>
+  </el-alert-dialog>
+
+  <el-toaster id="agent-toaster" position="bottom-right"></el-toaster>
+
+  <script type="module">
+    import '../src/components/el-navbar.js';
+    import '../src/components/el-theme-switch.js';
+    import '../src/components/el-card.js';
+    import '../src/components/el-badge.js';
+    import '../src/components/el-input.js';
+    import '../src/components/el-switch.js';
+    import '../src/components/el-checkbox.js';
+    import '../src/components/el-button.js';
+    import '../src/components/el-alert-dialog.js';
+    import '../src/components/el-toast.js';
+    import { createAgentSession } from '../src/agent/index.js';
+
+    const surface = document.getElementById('app-surface');
+    const confirmDialog = document.getElementById('agent-confirm-dialog');
+    const confirmText = document.getElementById('agent-confirm-text');
+    const toaster = document.getElementById('agent-toaster');
+    const traceLog = document.getElementById('trace-log');
+    const statusBadge = document.getElementById('status-badge');
+    const wfMonitorStatus = document.getElementById('wf-monitor-status');
+
+    document.getElementById('agent-approve-btn').addEventListener('click', () => {
+      confirmDialog.dispatchEvent(new CustomEvent('confirm'));
+      confirmDialog.close();
+    });
+    document.getElementById('agent-decline-btn').addEventListener('click', () => {
+      confirmDialog.dispatchEvent(new CustomEvent('cancel'));
+      confirmDialog.close();
+    });
+    confirmDialog.addEventListener('open', () => {
+      const msg = confirmDialog.getAttribute('description');
+      if (msg) confirmText.textContent = msg;
+    });
+
+    let totalCalls = 0;
+    let totalSteps = 0;
+
+    const session = createAgentSession(surface, {
+      confirmDialog,
+      toaster,
+    });
+
+    // Also register with browser WebMCP if available
+    session.registerWebMCP({ includeForms: false });
+
+    const updateMetrics = () => {
+      document.getElementById('m-calls').textContent = String(totalCalls);
+      document.getElementById('m-steps').textContent = String(totalSteps);
+      document.getElementById('m-history').textContent = String(session.history().length);
+    };
+
+    const logTrace = (title, payload) => {
+      traceLog.textContent = `${title}\n${JSON.stringify(payload, null, 2)}`;
+      updateMetrics();
+    };
+
+    document.getElementById('btn-save').addEventListener('click', () => {
+      statusBadge.textContent = 'Saved';
+      statusBadge.setAttribute('variant', 'success');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      session.undo();
+      statusBadge.textContent = 'Unsaved';
+      statusBadge.setAttribute('variant', 'neutral');
+      updateMetrics();
+    });
+
+    document.getElementById('btn-delete-wf').addEventListener('click', () => {
+      wfMonitorStatus.textContent = 'Deleted by approved agent action';
+      toaster.show({ title: 'Twitter Brand Monitor deleted', variant: 'warning' });
+    });
+
+    document.getElementById('run-settings-batch').addEventListener('click', async () => {
+      totalCalls++;
+      const snap = session.snapshot();
+      const refByName = new Map(snap.nodes.map((n) => [n.name, n.ref]));
+
+      const batchCmd = {
+        steps: [
+          { ref: refByName.get('Project Name'), action: 'fill', value: 'Atlas' },
+          { ref: refByName.get('Project Slug'), action: 'fill', value: 'atlas-prod' },
+          { ref: refByName.get('Primary Region'), action: 'fill', value: 'eu-west-1' },
+          { ref: refByName.get('Audit Logging'), action: 'toggle' },
+          { ref: refByName.get('Slack Alerts'), action: 'toggle' },
+          { ref: refByName.get('Require MFA'), action: 'toggle' },
+          { ref: refByName.get('Save Settings'), action: 'click' },
+        ],
+      };
+
+      totalCalls++;
+      const res = await session.act(batchCmd);
+      totalSteps += res.completed;
+      logTrace('// 2 tool calls total: snapshot() + batch act({ steps })', {
+        snapshotNodes: snap.count,
+        batchCommand: batchCmd,
+        result: { ok: res.ok, completed: res.completed, total: res.total, undoAvailable: typeof res.undo === 'function' },
+      });
+    });
+
+    document.getElementById('run-delete-hitl').addEventListener('click', async () => {
+      totalCalls++;
+      const res = await session.act({ role: 'button', name: 'Delete Workflow', action: 'click' });
+      if (res.ok) totalSteps += 1;
+      logTrace('// HITL data-agent-confirm gate result', res);
+    });
+
+    document.getElementById('run-undo').addEventListener('click', () => {
+      const res = session.undo();
+      logTrace('// 1-click session.undo()', res);
+    });
+  </script>
+</body>
+</html>

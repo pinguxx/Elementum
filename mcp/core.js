@@ -56,6 +56,12 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
     (m.declarations || []).map((d) => ({ ...d, modulePath: m.path }))
   );
   const declByTag = new Map(allDeclarations.map((d) => [d.tagName, d]));
+  const definedTokens = new Set();
+  if (typeof tokens === 'string') {
+    for (const m of tokens.matchAll(/(--el-[a-z0-9-]+)\s*:/gi)) {
+      definedTokens.add(m[1].toLowerCase());
+    }
+  }
 
   function parseLiteralUnion(typeText) {
     if (typeof typeText !== 'string' || !typeText.includes('|')) return [];
@@ -829,6 +835,29 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
           warnings.push({
             criterion: 'UI Craft (Progressive Disclosure)',
             message: `<el-tabs> has ${tabs.length} tabs; chunk navigation into 3–7 groups or use progressive disclosure (<el-dropdown> / <el-collapsible>) to avoid choice overload.`,
+          });
+        }
+      }
+
+      // Token Contract: Flag undefined var(--el-...) tokens (catches silent dark-mode / surface bugs)
+      if (definedTokens.size > 0) {
+        const locallyDefined = new Set();
+        for (const m of markup.matchAll(/(--el-[a-z0-9-]+)\s*:/gi)) {
+          locallyDefined.add(m[1].toLowerCase());
+        }
+        const unknownTokens = new Set();
+        for (const m of markup.matchAll(/var\(\s*(--el-[a-z0-9-]+)\b/gi)) {
+          const tok = m[1].toLowerCase();
+          if (!definedTokens.has(tok) && !locallyDefined.has(tok)) {
+            unknownTokens.add(tok);
+          }
+        }
+        for (const tok of unknownTokens) {
+          const prefix = tok.split('-').slice(0, 4).join('-');
+          const suggestions = [...definedTokens].filter((t) => t.startsWith(prefix)).slice(0, 3);
+          warnings.push({
+            criterion: 'Design Tokens (Undefined Token)',
+            message: `Undefined Elementum token \`${tok}\` in \`var(${tok})\`${suggestions.length ? `. Did you mean ${suggestions.map((s) => `\`${s}\``).join(', ')}?` : '. Check `src/tokens.css` for valid `--el-*` tokens.'}`,
           });
         }
       }

@@ -238,6 +238,11 @@ export function snapshot(root = typeof document !== 'undefined' ? document.body 
           state: readState(node),
           actions: inferActions(node, role),
         };
+        if (node.hasAttribute?.('data-agent-confirm')) {
+          entry.confirm = true;
+          const msg = (node.getAttribute('data-agent-confirm') || '').trim();
+          if (msg) entry.confirmMessage = msg;
+        }
         if (nodeWarnings.length > 0) entry.warnings = nodeWarnings;
         const val = readValue(node);
         if (val !== undefined && val !== '') entry.value = val;
@@ -314,16 +319,123 @@ function findElement(root, command) {
   return { el: null };
 }
 
+function setElementValue(el, nextVal) {
+  const innerInput = el.shadowRoot?.querySelector?.('input, textarea') || (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el : null);
+  if (innerInput) {
+    innerInput.value = nextVal;
+    innerInput.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    innerInput.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  } else if (el.value && typeof el.value === 'object' && 'value' in el.value) {
+    el.value.value = nextVal;
+    el.setAttribute('value', nextVal);
+  } else {
+    el.setAttribute('value', nextVal);
+  }
+}
+
+function captureUndo(el, action) {
+  if (action === 'type' || action === 'fill') {
+    const prev = readValue(el) ?? '';
+    return () => setElementValue(el, prev);
+  }
+  if (action === 'toggle') {
+    return () => {
+      if (typeof el.toggle === 'function') el.toggle();
+      else if (el.checked && typeof el.checked === 'object' && 'value' in el.checked) {
+        el.checked.value = !el.checked.value;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (typeof el.click === 'function') el.click();
+    };
+  }
+  if (action === 'open' || action === 'close') {
+    const wasOpen = readState(el).open === true;
+    return () => {
+      if (wasOpen) {
+        if (typeof el.showModal === 'function') el.showModal();
+        else if (typeof el.open === 'function') el.open();
+        else if (typeof el.show === 'function') el.show();
+        else el.setAttribute('open', '');
+      } else {
+        if (typeof el.close === 'function') el.close();
+        else if (typeof el.hide === 'function') el.hide();
+        else el.removeAttribute('open');
+      }
+    };
+  }
+  return null;
+}
+
+function notifyAgentAction(el, detail) {
+  if (typeof CustomEvent === 'undefined' || typeof el.dispatchEvent !== 'function') return;
+  el.dispatchEvent(new CustomEvent('el-agent-action', { detail: { source: 'agent', ...detail }, bubbles: true, composed: true }));
+}
+
+function buildBatchResult(total, completed, results, undoFns, blockedStep) {
+  const out = { ok: completed === total, batch: true, completed, total, results };
+  if (blockedStep) {
+    out.blocked = true;
+    if (blockedStep.confirmRequired) {
+      out.confirmRequired = true;
+      out.confirmMessage = blockedStep.confirmMessage;
+    }
+  }
+  if (undoFns.length > 0) {
+    out.undo = () => {
+      for (let i = undoFns.length - 1; i >= 0; i--) undoFns[i]();
+    };
+  }
+  return out;
+}
+
+async function runBatchAsync(steps, stepRunner, continueOnError) {
+  const results = [];
+  const undoFns = [];
+  let completed = 0;
+  let blockedStep = null;
+  for (const step of steps) {
+    const res = await stepRunner(step);
+    results.push(res);
+    if (res.ok) {
+      completed++;
+      if (typeof res.undo === 'function') undoFns.push(res.undo);
+    } else {
+      if (res.blocked) blockedStep = res;
+      if (!continueOnError) break;
+    }
+  }
+  return buildBatchResult(steps.length, completed, results, undoFns, blockedStep);
+}
+
 /**
- * Executes a semantic agent action (`click`, `type`, `toggle`, `open`, `close`, `focus`, `press`)
- * against an element identified by `ref` (from `snapshot()`), `selector`, or `role`/`name`.
- * Rejects stale refs, disabled controls, ambiguous duplicate-name matches, and guard-blocked actions.
+ * Executes a semantic agent action (`click`, `type`, `fill`, `toggle`, `open`, `close`, `focus`, `press`)
+ * or a multi-step batch (`{ steps: [...] }`) against elements identified by `ref`, `selector`, or `role`/`name`.
+ * Rejects stale refs, disabled controls, ambiguous duplicate-name matches, unconfirmed `data-agent-confirm`
+ * controls, and guard-blocked actions.
  *
  * @param {Element | Document | ShadowRoot} root
- * @param {{ ref?: string, selector?: string, role?: string, name?: string, index?: number, strict?: boolean, action: string, value?: any, key?: string }} command
- * @param {{ guard?: (ctx: { element: Element, action: string, command: object }) => boolean }} [options]
+ * @param {{ ref?: string, selector?: string, role?: string, name?: string, index?: number, strict?: boolean, action?: string, value?: any, key?: string, steps?: Array<object>, continueOnError?: boolean }} command
+ * @param {{ guard?: Function, allow?: Function, confirmed?: boolean }} [options]
  */
 export function act(root, command, options = {}) {
+  if (Array.isArray(command?.steps)) {
+    const results = [];
+    const undoFns = [];
+    let completed = 0;
+    let blockedStep = null;
+    for (const step of command.steps) {
+      const res = act(root, step, options);
+      results.push(res);
+      if (res.ok) {
+        completed++;
+        if (typeof res.undo === 'function') undoFns.push(res.undo);
+      } else {
+        if (res.blocked) blockedStep = res;
+        if (!command.continueOnError) break;
+      }
+    }
+    return buildBatchResult(command.steps.length, completed, results, undoFns, blockedStep);
+  }
+
   const lookup = findElement(root, command);
   if (lookup.stale) {
     return { ok: false, stale: true, error: `Stale ref: ${lookup.ref} is no longer connected to the DOM`, command };
@@ -350,17 +462,43 @@ export function act(root, command, options = {}) {
     return { ok: false, disabled: true, error: `Cannot perform "${action}" on disabled <${tag}>`, action, tag };
   }
 
-  if (typeof options.guard === 'function') {
-    const allowed = options.guard({ element: el, action, command });
+  const needsConfirm = Boolean(el.hasAttribute?.('data-agent-confirm'));
+  const confirmMessage = needsConfirm
+    ? ((el.getAttribute('data-agent-confirm') || '').trim() || `Confirm ${action} on ${getAccessibleName(el) || tag}`)
+    : null;
+  const guardFn = typeof options.guard === 'function' ? options.guard : typeof options.allow === 'function' ? options.allow : null;
+
+  if (guardFn) {
+    const allowed = guardFn({ element: el, action, command, confirm: needsConfirm, confirmMessage });
     if (!allowed) {
-      return { ok: false, blocked: true, error: 'Blocked by action guard', action, tag };
+      return {
+        ok: false,
+        blocked: true,
+        ...(needsConfirm ? { confirmRequired: true, confirmMessage } : {}),
+        error: 'Blocked by action guard',
+        action,
+        tag,
+      };
     }
+  } else if (needsConfirm && options.confirmed !== true) {
+    return {
+      ok: false,
+      blocked: true,
+      confirmRequired: true,
+      confirmMessage,
+      error: `Confirmation required: ${confirmMessage}`,
+      action,
+      tag,
+    };
   }
+
+  const undo = captureUndo(el, action);
 
   if (action === 'click') {
     const innerBtn = el.shadowRoot?.querySelector?.('button, a, [role="button"]');
     if (innerBtn && typeof innerBtn.click === 'function') innerBtn.click();
     else if (typeof el.click === 'function') el.click();
+    notifyAgentAction(el, { action, tag });
     return { ok: true, action, tag, state: readState(el) };
   }
 
@@ -373,23 +511,16 @@ export function act(root, command, options = {}) {
     } else if (typeof el.click === 'function') {
       el.click();
     }
-    return { ok: true, action, tag, state: readState(el) };
+    notifyAgentAction(el, { action, tag });
+    return { ok: true, action, tag, state: readState(el), undo };
   }
 
   if (action === 'type' || action === 'fill') {
     const nextVal = String(command.value ?? '');
-    const innerInput = el.shadowRoot?.querySelector?.('input, textarea') || (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el : null);
-    if (innerInput) {
-      innerInput.value = nextVal;
-      innerInput.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-      innerInput.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-    } else if (el.value && typeof el.value === 'object' && 'value' in el.value) {
-      el.value.value = nextVal;
-      el.setAttribute('value', nextVal);
-    } else {
-      el.setAttribute('value', nextVal);
-    }
-    return { ok: true, action, tag, value: readValue(el), state: readState(el) };
+    setElementValue(el, nextVal);
+    const val = readValue(el);
+    notifyAgentAction(el, { action, tag, value: val });
+    return { ok: true, action, tag, value: val, state: readState(el), undo };
   }
 
   if (action === 'open') {
@@ -397,14 +528,16 @@ export function act(root, command, options = {}) {
     else if (typeof el.open === 'function') el.open();
     else if (typeof el.show === 'function') el.show();
     else el.setAttribute('open', '');
-    return { ok: true, action, tag, state: readState(el) };
+    notifyAgentAction(el, { action, tag });
+    return { ok: true, action, tag, state: readState(el), undo };
   }
 
   if (action === 'close') {
     if (typeof el.close === 'function') el.close();
     else if (typeof el.hide === 'function') el.hide();
     else el.removeAttribute('open');
-    return { ok: true, action, tag, state: readState(el) };
+    notifyAgentAction(el, { action, tag });
+    return { ok: true, action, tag, state: readState(el), undo };
   }
 
   if (action === 'focus') {
@@ -417,6 +550,7 @@ export function act(root, command, options = {}) {
     const key = command.key || 'Enter';
     el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true }));
     el.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, composed: true }));
+    notifyAgentAction(el, { action, tag, key });
     return { ok: true, action, key, tag, state: readState(el) };
   }
 
@@ -519,16 +653,49 @@ export function discoverFormTools(root = typeof document !== 'undefined' ? docum
   return tools;
 }
 
+function runGuardedStep(root, step, guardFn, client) {
+  if (!guardFn) return act(root, step);
+  const lookup = findElement(root, step);
+  if (!lookup.el) return act(root, step);
+  const needsConfirm = Boolean(lookup.el.hasAttribute?.('data-agent-confirm'));
+  const confirmMessage = needsConfirm
+    ? ((lookup.el.getAttribute('data-agent-confirm') || '').trim() || `Confirm ${step.action || 'click'} on ${getAccessibleName(lookup.el) || lookup.el.tagName.toLowerCase()}`)
+    : null;
+  const decision = guardFn({
+    element: lookup.el,
+    action: String(step.action || 'click').toLowerCase(),
+    command: step,
+    confirm: needsConfirm,
+    confirmMessage,
+    client,
+  });
+  const finish = (ok) =>
+    ok
+      ? act(root, step, { confirmed: true })
+      : {
+          ok: false,
+          blocked: true,
+          ...(needsConfirm ? { confirmRequired: true, confirmMessage } : {}),
+          error: 'Blocked by action guard',
+          action: step.action,
+          tag: lookup.el.tagName.toLowerCase(),
+        };
+  return decision && typeof decision.then === 'function' ? decision.then(finish) : finish(decision);
+}
+
 /**
- * Registers `elementum_snapshot`, `elementum_act`, and (optionally) declarative
- * `<el-form toolname="...">` / `<form toolname="...">` tools with the browser's
- * W3C WebMCP `navigator.modelContext` API, returning a cleanup handle.
+ * Registers `elementum_snapshot`, `elementum_act` (single or batch `steps`), and (optionally)
+ * declarative `<el-form toolname="...">` / `<form toolname="...">` tools with the browser's
+ * W3C WebMCP `navigator.modelContext` or `document.modelContext` API, returning a cleanup handle.
  *
  * @param {Element | Document | ShadowRoot} [root]
- * @param {{ prefix?: string, includeForms?: boolean, guard?: (ctx: { element: Element, action: string, command: object, client?: any }) => boolean | Promise<boolean>, modelContext?: any }} [options]
+ * @param {{ prefix?: string, includeForms?: boolean, guard?: (ctx: { element: Element, action: string, command: object, confirm: boolean, confirmMessage: string | null, client?: any }) => boolean | Promise<boolean>, allow?: (ctx: { element: Element, action: string, command: object, confirm: boolean, confirmMessage: string | null, client?: any }) => boolean | Promise<boolean>, modelContext?: any }} [options]
  */
 export function registerWebMCP(root = typeof document !== 'undefined' ? document.body : null, options = {}) {
-  const mc = options.modelContext || (typeof navigator !== 'undefined' ? navigator.modelContext : null);
+  const mc =
+    options.modelContext ||
+    (typeof navigator !== 'undefined' ? navigator.modelContext : null) ||
+    (typeof document !== 'undefined' ? document.modelContext : null);
   if (!mc || typeof mc.registerTool !== 'function') {
     return { registered: false, tools: [], unregister: () => {} };
   }
@@ -539,21 +706,22 @@ export function registerWebMCP(root = typeof document !== 'undefined' ? document
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const regOpts = ctrl ? { signal: ctrl.signal } : undefined;
   const registeredNames = [snapshotName, actName];
+  const guardFn = typeof options.guard === 'function' ? options.guard : typeof options.allow === 'function' ? options.allow : null;
 
   mc.registerTool({
     name: snapshotName,
     description: 'Inspect interactive Elementum Web Components across open Shadow DOM.',
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
     inputSchema: { type: 'object', properties: { maxNodes: { type: 'number' } } },
     execute: (args = {}) => snapshot(root, args),
   }, regOpts);
 
   mc.registerTool({
     name: actName,
-    description: 'Execute a semantic UI action (click, type, toggle, open, close, focus, press) on an Elementum component.',
+    description: 'Execute a semantic UI action or multi-step batch ({ steps: [...] }) on Elementum components.',
+    annotations: { consequentialHint: true, untrustedContentHint: true },
     inputSchema: {
       type: 'object',
-      required: ['action'],
       properties: {
         ref: { type: 'string' },
         role: { type: 'string' },
@@ -563,30 +731,16 @@ export function registerWebMCP(root = typeof document !== 'undefined' ? document
         action: { type: 'string' },
         value: {},
         key: { type: 'string' },
+        steps: { type: 'array', items: { type: 'object' } },
+        continueOnError: { type: 'boolean' },
       },
     },
     execute: (args = {}, client = null) => {
-      if (typeof options.guard === 'function') {
-        const lookup = findElement(root, args);
-        if (lookup.el) {
-          const decision = options.guard({
-            element: lookup.el,
-            action: String(args.action || 'click').toLowerCase(),
-            command: args,
-            client,
-          });
-          if (decision && typeof decision.then === 'function') {
-            return decision.then((ok) =>
-              ok ? act(root, args) : { ok: false, blocked: true, error: 'Blocked by action guard', action: args.action, tag: lookup.el.tagName.toLowerCase() }
-            );
-          }
-          if (!decision) {
-            return { ok: false, blocked: true, error: 'Blocked by action guard', action: args.action, tag: lookup.el.tagName.toLowerCase() };
-          }
-        }
-        return act(root, args);
+      if (Array.isArray(args?.steps)) {
+        if (!guardFn) return act(root, args);
+        return runBatchAsync(args.steps, (step) => runGuardedStep(root, step, guardFn, client), args.continueOnError);
       }
-      return act(root, args);
+      return runGuardedStep(root, args, guardFn, client);
     },
   }, regOpts);
 
@@ -617,4 +771,105 @@ export function registerWebMCP(root = typeof document !== 'undefined' ? document
       }
     },
   };
+}
+
+function promptWithAlertDialog(dialogEl, message) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      dialogEl.removeEventListener('confirm', onConfirm);
+      dialogEl.removeEventListener('cancel', onCancel);
+      dialogEl.removeEventListener('close', onCancel);
+      resolve(ok);
+    };
+    const onConfirm = () => done(true);
+    const onCancel = () => done(false);
+    dialogEl.addEventListener('confirm', onConfirm);
+    dialogEl.addEventListener('cancel', onCancel);
+    dialogEl.addEventListener('close', onCancel);
+    if (message) dialogEl.setAttribute('description', message);
+    if (typeof dialogEl.show === 'function') dialogEl.show();
+    else if (typeof dialogEl.open === 'function') dialogEl.open();
+    else dialogEl.setAttribute('open', '');
+  });
+}
+
+/**
+ * Creates a stateful agent session with action history, one-click undo, and optional
+ * built-in HITL confirmation via `<el-alert-dialog>` and undo toasts via `<el-toaster>`.
+ *
+ * @param {Element | Document | ShadowRoot} [root]
+ * @param {{ guard?: Function, allow?: Function, onConfirm?: (ctx: object) => boolean | Promise<boolean>, confirmDialog?: Element, toaster?: any, maxHistory?: number }} [options]
+ */
+export function createAgentSession(root = typeof document !== 'undefined' ? document.body : null, options = {}) {
+  const maxHistory = Number(options.maxHistory) > 0 ? Number(options.maxHistory) : 50;
+  const entries = [];
+  const baseGuard = typeof options.guard === 'function' ? options.guard : typeof options.allow === 'function' ? options.allow : null;
+
+  const sessionGuard = async (ctx) => {
+    if (baseGuard) {
+      const ok = await baseGuard(ctx);
+      if (!ok) return false;
+    }
+    if (ctx.confirm) {
+      if (typeof options.onConfirm === 'function') return Boolean(await options.onConfirm(ctx));
+      if (options.confirmDialog) return promptWithAlertDialog(options.confirmDialog, ctx.confirmMessage);
+      return false;
+    }
+    return true;
+  };
+
+  const record = (label, res) => {
+    if (!res.ok) return;
+    entries.push({
+      timestamp: Date.now(),
+      label,
+      canUndo: typeof res.undo === 'function',
+      undo: res.undo || null,
+    });
+    if (entries.length > maxHistory) entries.shift();
+    if (options.toaster && typeof options.toaster.show === 'function' && typeof res.undo === 'function') {
+      options.toaster.show({
+        title: label,
+        variant: 'info',
+        action: { label: 'Undo', onClick: () => session.undo() },
+      });
+    }
+  };
+
+  const session = {
+    snapshot: (opts) => snapshot(root, opts),
+    async act(command) {
+      if (Array.isArray(command?.steps)) {
+        const batchRes = await runBatchAsync(command.steps, (step) => runGuardedStep(root, step, sessionGuard, null), command.continueOnError);
+        if (batchRes.completed > 0 && typeof batchRes.undo === 'function') {
+          record(`Agent completed ${batchRes.completed} step${batchRes.completed === 1 ? '' : 's'}`, { ok: true, undo: batchRes.undo });
+        }
+        return batchRes;
+      }
+
+      const res = await runGuardedStep(root, command, sessionGuard, null);
+      if (res.ok) {
+        record(`Agent ${res.action} on <${res.tag}>`, res);
+      }
+      return res;
+    },
+    undo() {
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const entry = entries.splice(i, 1)[0];
+        if (typeof entry.undo === 'function') {
+          entry.undo();
+          return { ok: true, undone: entry.label };
+        }
+      }
+      return { ok: false, error: 'Nothing to undo' };
+    },
+    history: () => entries.map(({ timestamp, label, canUndo }) => ({ timestamp, label, canUndo })),
+    clearHistory: () => { entries.length = 0; },
+    registerWebMCP: (webMcpOpts = {}) => registerWebMCP(root, { guard: sessionGuard, ...webMcpOpts }),
+  };
+
+  return session;
 }

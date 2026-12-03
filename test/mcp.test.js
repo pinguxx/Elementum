@@ -720,3 +720,32 @@ test('MCP lint_accessibility and CLI runCheck validate markup against exported D
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('MCP lint_accessibility flags undefined var(--el-...) tokens with suggestions and ignores valid/local tokens', async () => {
+  const fs = await import('node:fs');
+  const { createMcpHandler } = await import('../mcp/core.js');
+  const tokensCss = fs.readFileSync(new URL('../src/tokens.css', import.meta.url), 'utf8');
+  const { handleToolCall } = createMcpHandler({
+    manifest: { modules: [] },
+    metadata: {},
+    tokens: tokensCss,
+    pkg: { version: '0.11.0' },
+  });
+
+  const badMarkup = `
+    <style>
+      :root { --el-custom-accent: #123456; }
+      body { background: var(--el-surface-canvas); color: var(--el-text-primary); border-color: var(--el-custom-accent); }
+    </style>
+  `;
+  const res = handleToolCall('lint_accessibility', { markup: badMarkup });
+  const tokenWarnings = res.warnings.filter((w) => w.criterion === 'Design Tokens (Undefined Token)');
+  assert.equal(tokenWarnings.length, 1);
+  assert.match(tokenWarnings[0].message, /--el-surface-canvas/);
+  assert.match(tokenWarnings[0].message, /--el-surface-base/);
+
+  const goodMarkup = `<style>body { background: var(--el-surface-base); color: var(--el-text-primary); }</style>`;
+  const okRes = handleToolCall('lint_accessibility', { markup: goodMarkup });
+  assert.equal(okRes.warnings.filter((w) => w.criterion === 'Design Tokens (Undefined Token)').length, 0);
+});
+

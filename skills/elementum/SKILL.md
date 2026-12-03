@@ -54,13 +54,29 @@ import {
 ```
 
 ### 3. Shadow-DOM Agent Runtime (`@wcomp/elementum/agent`)
+Execute multi-step plans in **2 tool calls** (`snapshot` + batch `act({ steps })`), gate destructive buttons with `data-agent-confirm`, wire HITL approval to `<el-alert-dialog>`, and offer 1-click Undo via `<el-toaster>`:
 ```js
-import { snapshot, act } from '@wcomp/elementum/agent';
+import { createAgentSession } from '@wcomp/elementum/agent';
 
-const tree = snapshot(document.body);
-act(document.body, { role: 'textbox', name: 'Email', action: 'type', value: 'ada@example.com' });
-act(document.body, { role: 'button', name: 'Send Invite', action: 'click' });
+const session = createAgentSession(document.body, {
+  confirmDialog: document.querySelector('el-alert-dialog'),
+  toaster: document.querySelector('el-toaster'),
+});
+
+// Register with browser WebMCP (navigator.modelContext or document.modelContext)
+session.registerWebMCP();
+
+const snap = session.snapshot();
+await session.act({
+  steps: [
+    { role: 'textbox', name: 'Email', action: 'fill', value: 'ada@example.com' },
+    { role: 'switch', name: 'Audit Log', action: 'toggle' },
+    { role: 'button', name: 'Send Invite', action: 'click' },
+  ],
+});
+session.undo(); // Reverts all mutations in reverse order
 ```
+Add `data-agent-confirm="Delete workspace?"` to any destructive control so `act()` blocks unapproved agent clicks automatically.
 
 ### 4. WAI-ARIA, RTL & SSR Verification (`@wcomp/elementum/testing`)
 ```js

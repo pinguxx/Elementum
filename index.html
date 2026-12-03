@@ -527,8 +527,8 @@
         <el-button variant="primary" onclick="window.location.href='./examples/index.html'">
           Explore 115 Components
         </el-button>
-        <el-button variant="secondary" onclick="window.location.href='./examples/webmcp.html'">
-          Try WebMCP Playground
+        <el-button variant="secondary" onclick="window.location.href='./examples/agent-demo.html'">
+          Watch an Agent Run It
         </el-button>
         <el-button variant="secondary" onclick="window.location.href='./docs.html'">
           Read Docs
@@ -537,15 +537,16 @@
 
       <el-code-block id="hero-install-code" copyable language="bash" compact code="npm install @wcomp/elementum && npx @wcomp/elementum init" style="margin: 0 auto;"></el-code-block>
       <br>
-      <el-code-block id="hero-unpkg-code" copyable compact language="html" code='<link rel="stylesheet" href="https://unpkg.com/@wcomp/elementum/tokens.css" />
-<script type="module" src="https://unpkg.com/@wcomp/elementum"></script>' style="margin: 0 auto;"></el-code-block>
+      <el-code-block id="hero-agent-prompt" copyable compact language="text" code="Set up @wcomp/elementum in this project: 1) npm install @wcomp/elementum && npx @wcomp/elementum init, 2) npx skills add pinguxx/Elementum --skill elementum, 3) read node_modules/@wcomp/elementum/llms.txt before generating UI." style="margin: 0 auto;"></el-code-block>
 
       <p style="margin: 18px auto 0; font-size: 0.85rem; color: var(--el-text-secondary, #475569); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px;">
         <span>100/100 Edge MCP (<code>mcptry.com</code>)</span>
         <span aria-hidden="true">&middot;</span>
         <a href="https://github.com/pinguxx/Elementum/blob/main/AUDITS.md" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:24px;color:var(--el-color-primary,#2563eb);font-weight:600;text-decoration:none;">100% WCAG 2.2 AA Audited ↗</a>
         <span aria-hidden="true">&middot;</span>
-        <a href="https://github.com/pinguxx/Elementum/blob/main/benchmarks/agent-eval/RESULTS.md" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:24px;color:var(--el-color-primary,#2563eb);font-weight:600;text-decoration:none;">4-Arm AI Benchmark Results ↗</a>
+        <a href="https://github.com/pinguxx/Elementum/blob/main/benchmarks/agent-runtime/RESULTS.md" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:24px;color:var(--el-color-primary,#2563eb);font-weight:600;text-decoration:none;">86% Fewer Agent Tokens ↗</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="https://github.com/pinguxx/Elementum/blob/main/benchmarks/agent-eval/RESULTS.md" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:24px;color:var(--el-color-primary,#2563eb);font-weight:600;text-decoration:none;">4-Arm AI Benchmark ↗</a>
       </p>
     </header>
 
