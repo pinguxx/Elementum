@@ -390,119 +390,24 @@
    ======================================================== */
 el-command:not(:defined),
 el-dialog:not(:defined),
+el-alert-dialog:not(:defined),
 el-drawer:not(:defined),
 el-toaster:not(:defined),
-el-dropdown:not(:defined) {
+el-dropdown:not(:defined),
+el-popover:not(:defined),
+el-context-menu:not(:defined) {
   display: none !important;
 }
 
-:root:not([data-dsd]) :not(:defined):is(
-  el-button,
-  el-badge,
-  el-input,
-  el-calendar,
-  el-datepicker,
-  el-tabs,
-  el-tab,
-  el-select,
-  el-switch,
-  el-tooltip,
-  el-accordion,
-  el-accordion-item,
-  el-table,
-  el-progress,
-  el-spinner,
-  el-avatar,
-  el-avatar-group,
-  el-segmented-control,
-  el-pagination,
-  el-chip,
-  el-autocomplete,
-  el-number-flow,
-  el-otp-input,
-  el-prompt-input,
-  el-reasoning-card,
-  el-border-beam,
-  el-streaming-text,
-  el-chart,
-  el-theme-switch
-) {
+el-navbar:not(:defined) {
+  display: block;
+  height: 60px;
+}
+
+/* Native HTML elements are always :defined; :not(:defined) matches only un-upgraded custom elements */
+:root:not([data-dsd]) :not(:defined) {
   opacity: 0;
-}
-
-:where(:root:not([data-dsd]) :defined:is(
-  el-button,
-  el-badge,
-  el-input,
-  el-calendar,
-  el-datepicker,
-  el-tabs,
-  el-tab,
-  el-select,
-  el-switch,
-  el-tooltip,
-  el-accordion,
-  el-accordion-item,
-  el-table,
-  el-progress,
-  el-spinner,
-  el-avatar,
-  el-avatar-group,
-  el-segmented-control,
-  el-pagination,
-  el-chip,
-  el-autocomplete,
-  el-number-flow,
-  el-otp-input,
-  el-prompt-input,
-  el-reasoning-card,
-  el-border-beam,
-  el-streaming-text,
-  el-chart,
-  el-theme-switch
-)) {
-  animation: el-defined-in 120ms var(--el-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
-}
-
-@keyframes el-defined-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(:root:not([data-dsd]) :defined:is(
-    el-button,
-    el-badge,
-    el-input,
-    el-calendar,
-    el-datepicker,
-    el-tabs,
-    el-tab,
-    el-select,
-    el-switch,
-    el-tooltip,
-    el-accordion,
-    el-accordion-item,
-    el-table,
-    el-progress,
-    el-spinner,
-    el-avatar,
-    el-avatar-group,
-    el-segmented-control,
-    el-pagination,
-    el-chip,
-    el-autocomplete,
-    el-number-flow,
-    el-otp-input,
-    el-prompt-input,
-    el-reasoning-card,
-    el-border-beam,
-    el-streaming-text,
-    el-chart,
-    el-theme-switch
-  )) {
-    animation: none;
-  }
+  visibility: hidden;
 }
 
 /* ========================================================
@@ -1238,7 +1143,7 @@ el-sidebar[collapsed] el-sidebar-content div {
         <slot name="title"></slot>
         <slot></slot>
       </div>
-    </template><span slot="title">Rendered on the Server at 2026-11-28T16:02:26.099Z</span>
+    </template><span slot="title">Rendered on the Server at 2026-12-03T02:16:01.359Z</span>
      Every component below was serialized in pure Node.js via <code>renderComponentToDSD()</code> into standard
      <code>&lt;template shadowrootmode="open"&gt;</code>. Even with JavaScript disabled (<code>?hydrate=0</code>),
      Shadow DOM styles and slots paint immediately with zero FOUC or layout shift.</el-callout>
