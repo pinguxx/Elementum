@@ -442,6 +442,32 @@ export async function runCheck(argv = [], cwd = process.cwd()) {
   }
 
   const rawTargets = argv.filter((a) => !a.startsWith('--'));
+function extractImperativeElMarkup(content) {
+  const tags = [];
+  const snippets = [];
+  const createRe = /(?:(?:const|let|var)\s+([a-zA-Z_$][\w$]*)\s*=\s*)?document\.createElement\(\s*['"](el-[a-z][a-z0-9-]*)['"]\s*\)/g;
+  for (const m of content.matchAll(createRe)) {
+    const varName = m[1];
+    const tag = m[2].toLowerCase();
+    tags.push(tag);
+    const attrs = [];
+    if (varName) {
+      const escaped = varName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const windowSlice = content.slice(m.index + m[0].length, m.index + m[0].length + 1500);
+      const setRe = new RegExp(`\\b${escaped}\\.setAttribute\\(\\s*['"]([a-zA-Z0-9-]+)['"]\\s*,\\s*['"]([^'"]*)['"]\\s*\\)`, 'g');
+      for (const sm of windowSlice.matchAll(setRe)) {
+        attrs.push(`${sm[1]}="${sm[2].replace(/"/g, '&quot;')}"`);
+      }
+      const toggleRe = new RegExp(`\\b${escaped}\\.toggleAttribute\\(\\s*['"]([a-zA-Z0-9-]+)['"]\\s*(?:,\\s*true\\s*)?\\)`, 'g');
+      for (const tm of windowSlice.matchAll(toggleRe)) {
+        attrs.push(tm[1]);
+      }
+    }
+    snippets.push(`<${tag}${attrs.length ? ' ' + attrs.join(' ') : ''}></${tag}>`);
+  }
+  return { tags, markup: snippets.join('\n') };
+}
+
   const targets = rawTargets.length > 0 ? rawTargets.map((t) => path.resolve(cwd, t)) : [cwd];
 
   const files = [];
@@ -458,34 +484,47 @@ export async function runCheck(argv = [], cwd = process.cwd()) {
     const content = fs.readFileSync(file, 'utf8');
     const relFile = path.relative(cwd, file) || path.basename(file);
     const hasElTag = content.includes('<el-');
+    const imperative = extractImperativeElMarkup(content);
+    const hasImperativeEl = imperative.tags.length > 0;
     const hasElementumImport = /@wcomp\/elementum/.test(content);
 
     for (const m of content.matchAll(/<(el-[a-z][a-z0-9-]*)\b/gi)) {
       distinctTags.add(m[1].toLowerCase());
+    }
+    for (const tag of imperative.tags) {
+      distinctTags.add(tag);
     }
 
     if (/import\s+(?:[^'"]*from\s+)?['"]@wcomp\/elementum['"]/.test(content)) {
       barrelImportFiles.push(relFile);
     }
 
-    if (!hasElTag && !hasElementumImport && !/\bdialog\w*\.open\s*=\s*true\b/i.test(content)) continue;
+    if (!hasElTag && !hasImperativeEl && !hasElementumImport && !/\bdialog\w*\.open\s*=\s*true\b/i.test(content)) continue;
 
     let usageIssues = [];
     let a11yIssues = [];
 
-    if (hasElTag) {
-      const usage = handleToolCall('validate_component_usage', { markup: content });
-      const a11y = handleToolCall('lint_accessibility', designMd ? { markup: content, designMd } : { markup: content });
+    if (hasElTag || hasImperativeEl) {
+      const combinedMarkup = hasElTag && hasImperativeEl
+        ? `${content}\n${imperative.markup}`
+        : hasElTag
+          ? content
+          : imperative.markup;
+      const usage = handleToolCall('validate_component_usage', { markup: combinedMarkup });
       totalTagsChecked += usage.checkedCount || 0;
       usageIssues = Array.isArray(usage.issues) ? usage.issues : [];
-      const violations = Array.isArray(a11y.violations)
-        ? a11y.violations.map((v) => ({ severity: 'error', ...v }))
-        : [];
-      const warnings = Array.isArray(a11y.warnings)
-        ? a11y.warnings.map((w) => ({ severity: 'warning', ...w }))
-        : [];
-      a11yIssues = [...violations, ...warnings];
-    } else {
+      if (hasElTag) {
+        const a11y = handleToolCall('lint_accessibility', designMd ? { markup: content, designMd } : { markup: content });
+        const violations = Array.isArray(a11y.violations)
+          ? a11y.violations.map((v) => ({ severity: 'error', ...v }))
+          : [];
+        const warnings = Array.isArray(a11y.warnings)
+          ? a11y.warnings.map((w) => ({ severity: 'warning', ...w }))
+          : [];
+        a11yIssues = [...violations, ...warnings];
+      }
+    }
+    if (!hasElTag) {
       // Pure JS/TS files without inline <el-*> markup still get API convention checks (#17)
       if (/(?:el-switch|el-checkbox|switchEl|checkboxEl)[\s\S]{0,240}\b(?:e|ev|evt|event)\.detail\??\.value\b/i.test(content)) {
         a11yIssues.push({

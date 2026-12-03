@@ -1746,7 +1746,8 @@
 
       // 19. el-kbd
       if (tag === 'el-kbd') {
-        return `<el-kbd keys="${escapeHtml(p.keys || 'Cmd+K')}" size="${p.size || 'md'}"></el-kbd>`;
+        const hideOnTouch = p['hide-on-touch'] ? ' hide-on-touch' : '';
+        return `<el-kbd keys="${escapeHtml(p.keys || 'Cmd+K')}" size="${p.size || 'md'}"${hideOnTouch}></el-kbd>`;
       }
 
       // 20. el-table

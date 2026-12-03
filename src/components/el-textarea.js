@@ -97,8 +97,11 @@ export class ElTextarea extends Elementum {
   }
 
   #syncAttrs() {
-    if (this.hasAttribute('value') && this.getAttribute('value') !== this.value.value) {
-      this.value.value = this.getAttribute('value') || '';
+    if (this.hasAttribute('value')) {
+      const next = this.getAttribute('value') || '';
+      if (next !== this.value.value) this.value.value = next;
+      const ta = this.shadowRoot?.querySelector('textarea');
+      if (ta && ta.value !== next) ta.value = next;
     }
     this.placeholder.value = this.getAttribute('placeholder') || '';
     this.disabled.value = this.hasAttribute('disabled');

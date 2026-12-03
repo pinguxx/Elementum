@@ -9,8 +9,8 @@
 
 | Field | Verified Value |
 | :--- | :--- |
-| **Package & Version** | `@wcomp/elementum@0.12.0` |
-| **Git Commit SHA (HEAD)** | `0fe52c6` |
+| **Package & Version** | `@wcomp/elementum@0.12.1` |
+| **Git Commit SHA (HEAD)** | `58cdbe9` |
 | **Audit Date (UTC)** | `2026-12-03` |
 | **Runtime Dependencies** | **0 (Verified)** (optional React `peerDependencies`: `>=18.0.0`) |
 | **Registered Components** | **115** Custom Elements (`115` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |

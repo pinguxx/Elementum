@@ -1832,6 +1832,14 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'"
+            },
+            {
+              "name": "hide-on-touch",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide keyboard shortcut badge on coarse-pointer (touch) devices."
             }
           ]
         }

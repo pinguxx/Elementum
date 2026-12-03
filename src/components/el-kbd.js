@@ -10,7 +10,7 @@ import { html, css } from '../template.js';
 import { signal } from '../signal.js';
 
 export class ElKbd extends Elementum {
-  static observedAttributes = ['keys', 'size'];
+  static observedAttributes = ['keys', 'size', 'hide-on-touch'];
 
   keys = signal('');
   size = signal('md'); // 'sm' | 'md' | 'lg'
@@ -24,6 +24,12 @@ export class ElKbd extends Elementum {
       font-family: var(--el-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
       box-sizing: border-box;
       line-height: 1;
+    }
+
+    @media (pointer: coarse) {
+      :host([hide-on-touch]) {
+        display: none;
+      }
     }
 
     .keycap {
@@ -80,9 +86,17 @@ export class ElKbd extends Elementum {
     if (!this.hasAttribute('size')) this.setAttribute('size', 'md');
   }
 
+  #isApplePlatform() {
+    if (typeof navigator === 'undefined') return false;
+    const p = `${navigator.userAgentData?.platform || ''} ${navigator.platform || ''} ${navigator.userAgent || ''}`;
+    return /mac|iphone|ipad|ipod/i.test(p);
+  }
+
   #formatKey(key) {
     const k = key.trim().toLowerCase();
     switch (k) {
+      case 'mod':
+        return this.#isApplePlatform() ? '⌘' : 'Ctrl';
       case 'cmd':
       case 'command':
         return '⌘';

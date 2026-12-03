@@ -448,6 +448,7 @@ export declare const ElInsightCard: ElementumReactComponent<ElInsightCardProps>;
 export type ElKbdProps = ElementumComponentProps<ElementFor<'el-kbd'>, {
   keys?: string;
   size?: 'sm' | 'md' | 'lg';
+  'hide-on-touch'?: boolean;
 }, {}>;
 export declare const ElKbd: ElementumReactComponent<ElKbdProps>;
 

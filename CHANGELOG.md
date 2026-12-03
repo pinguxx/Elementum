@@ -4,6 +4,17 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] - 2026-12-03
+
+### Fixed
+- **`<el-toaster>` Native Top-Layer Promotion (`src/components/el-toast.js`, #32)**: Added `popover="manual"` and automatic `showPopover()` / `hidePopover()` top-layer promotion so toasts always float above open `<el-dialog>` and `<el-drawer>` modals (with graceful fallback when Popover API is unavailable).
+- **`<el-dialog>` Detached-Target Backdrop-Close Guard (`src/components/el-dialog.js`, #33)**: Guarded `#onBackdropClick` with `!e.target?.isConnected || e.target !== dlg` so multi-step wizards that synchronously replace inner dialog DOM on click never close unexpectedly.
+- **Form Control `.value` & `.checked` Property Setters (`src/components/el-input.js`, `el-textarea.js`, `el-select.js`, `el-switch.js`, `el-checkbox.js`, #34)**: Exposed reflected `.value` and `.checked` JS property setters synced with internal signals, attributes, inner native controls, and FACE `setFormValue()` without breaking existing `.value.value` / `.checked.value` signal access.
+- **`elementum check` Imperative `createElement('el-*')` Scanning (`bin/elementum.js`, #35)**: Added static scanning for `document.createElement('el-*')` and chained `setAttribute` / `toggleAttribute` calls in `.js` / `.ts` files.
+
+### Added
+- **`<el-kbd>` `hide-on-touch` & OS-Adaptive `mod` Key (`src/components/el-kbd.js`, #38)**: Added `hide-on-touch` boolean attribute (`@media (pointer: coarse) { display: none }`) and `mod` keyword rendering `⌘` on Apple platforms and `Ctrl` elsewhere.
+
 ## [0.12.0] - 2026-12-03
 
 ### Added

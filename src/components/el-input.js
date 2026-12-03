@@ -25,6 +25,8 @@ export class ElInput extends Elementum {
     this.required.value = this.hasAttribute('required');
     effect(() => {
       const val = String(this.value.value ?? '');
+      const inner = this.root?.querySelector('input');
+      if (inner && inner.value !== val) inner.value = val;
       this.setFormValue(val);
       this.validate();
     }, { signal: this.signal });

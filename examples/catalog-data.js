@@ -267,6 +267,12 @@ export const components = {
         ],
         "default": "md",
         "description": "Display scale."
+      },
+      {
+        "name": "hide-on-touch",
+        "type": "boolean",
+        "default": false,
+        "description": "Hide shortcut hint on touch devices (@media (pointer: coarse))."
       }
     ],
     "slots": [

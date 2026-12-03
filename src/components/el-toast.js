@@ -190,6 +190,15 @@ export class ElToaster extends Elementum {
       max-width: 100%;
     }
 
+    :host([popover]) {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+      inset: auto;
+    }
+
     :host([position="bottom-right"]),
     :host(:not([position])) {
       bottom: 24px;
@@ -451,6 +460,9 @@ export class ElToaster extends Elementum {
 
   connected() {
     ElToaster.#instances.add(this);
+    if (!this.hasAttribute('popover')) {
+      this.setAttribute('popover', 'manual');
+    }
     this.shadowRoot.innerHTML = `
       <style>${ElToaster.styles.cssText}</style>
       <div class="toaster-viewport" role="region" aria-label="Notifications">
@@ -467,6 +479,22 @@ export class ElToaster extends Elementum {
       this.#syncToasts(items);
     }, { signal: this.signal });
     ElToaster.#notifyInstances();
+  }
+
+  #syncTopLayer(promote = false) {
+    if (typeof this.showPopover !== 'function' || typeof this.hidePopover !== 'function' || !this.isConnected) return;
+    try {
+      const hasToasts = this.#cards.size > 0;
+      const isOpen = typeof this.matches === 'function' ? this.matches(':popover-open') : false;
+      if (hasToasts) {
+        if (promote && isOpen) this.hidePopover();
+        if (!isOpen || promote) this.showPopover();
+      } else if (isOpen) {
+        this.hidePopover();
+      }
+    } catch {
+      // Graceful fallback when Popover API is unavailable or element is transitioning
+    }
   }
 
   disconnected() {
@@ -733,16 +761,19 @@ export class ElToaster extends Elementum {
           }
           this.#cards.delete(id);
           this.#updateLayout();
+          this.#syncTopLayer(false);
         }, 220);
       }
     }
 
     // 2. Add or update items
+    let added = false;
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       let record = this.#cards.get(item.id);
 
       if (!record) {
+        added = true;
         const cardEl = this.#createCardElement(item);
         listEl.appendChild(cardEl);
         record = { el: cardEl, item, exiting: false, height: 60 };
@@ -760,6 +791,7 @@ export class ElToaster extends Elementum {
     }
 
     this.#updateLayout();
+    this.#syncTopLayer(added);
   }
 
   #updateLayout() {

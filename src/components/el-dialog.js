@@ -229,7 +229,7 @@ export class ElDialog extends Elementum {
 
   #onBackdropClick = (e) => {
     const dlg = this.#getNativeDialog();
-    if (!dlg) return;
+    if (!dlg || !e.target?.isConnected || e.target !== dlg) return;
     const rect = dlg.getBoundingClientRect();
     const isInDialog = (
       rect.top <= e.clientY &&

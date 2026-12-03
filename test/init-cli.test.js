@@ -298,3 +298,27 @@ test('bin/elementum.js routes piped zero-arg invocations and `mcp` to read-only 
     fs.rmSync(emptyDir, { recursive: true, force: true });
   }
 });
+
+test('runCheck (#35): scans imperative document.createElement("el-*") and chained setAttribute calls in JS files', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'el-imperative-check-'));
+  try {
+    fs.writeFileSync(
+      path.join(tmpDir, 'app.js'),
+      `
+        const btn = document.createElement('el-button');
+        btn.setAttribute('variant', 'totally-invalid-variant');
+        const ghost = document.createElement('el-not-a-real-component');
+      `,
+      'utf8'
+    );
+    const report = await runCheck([], tmpDir);
+    assert.ok(report.errorCount >= 2, `Expected >= 2 errors, got ${report.errorCount}`);
+    assert.ok(report.totalTagsChecked >= 2);
+    const msgs = report.fileReports.flatMap((r) => r.usageIssues.map((i) => i.message || JSON.stringify(i)));
+    assert.ok(msgs.some((m) => /totally-invalid-variant/i.test(m)), `Expected invalid variant issue, got: ${msgs.join('; ')}`);
+    assert.ok(msgs.some((m) => /el-not-a-real-component/i.test(m)), `Expected unknown tag issue, got: ${msgs.join('; ')}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
