@@ -700,7 +700,16 @@ export type ElSkeletonProps = ElementumComponentProps<ElementFor<'el-skeleton'>,
 export declare const ElSkeleton: ElementumReactComponent<ElSkeletonProps>;
 
 export type ElSliderProps = ElementumComponentProps<ElementFor<'el-slider'>, {
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  orientation?: 'horizontal' | 'vertical';
+  disabled?: boolean;
   name?: string;
+  unit?: string;
+  'hide-value'?: boolean;
+  'hide-bounds'?: boolean;
 }, {}>;
 export declare const ElSlider: ElementumReactComponent<ElSliderProps>;
 

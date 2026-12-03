@@ -437,6 +437,24 @@ export const components = {
         "type": "text",
         "default": "",
         "description": "Form field name."
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "default": "",
+        "description": "Optional unit suffix appended to min, value, and max readouts."
+      },
+      {
+        "name": "hide-value",
+        "type": "boolean",
+        "default": false,
+        "description": "Hides the current value readout."
+      },
+      {
+        "name": "hide-bounds",
+        "type": "boolean",
+        "default": false,
+        "description": "Hides the min and max bound labels."
       }
     ],
     "slots": [],

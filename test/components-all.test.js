@@ -914,6 +914,32 @@ test('<el-tree-view> supports first-letter typeahead and async lazy-load expansi
   tree.remove();
 });
 
+test('<el-slider> renders min, current value, and max by default with unit and hide-value/hide-bounds support', () => {
+  const slider = document.createElement('el-slider');
+  slider.setAttribute('min', '0');
+  slider.setAttribute('max', '100');
+  slider.setAttribute('value', '25');
+  slider.setAttribute('unit', '%');
+  document.body.appendChild(slider);
+
+  assert.equal(slider.shadowRoot.querySelector('.bound-min').textContent, '0%');
+  assert.equal(slider.shadowRoot.querySelector('.value-readout').textContent, '25%');
+  assert.equal(slider.shadowRoot.querySelector('.bound-max').textContent, '100%');
+
+  slider.setAttribute('value', '75');
+  assert.equal(slider.shadowRoot.querySelector('.value-readout').textContent, '75%');
+
+  slider.setAttribute('hide-value', '');
+  assert.equal(slider.shadowRoot.querySelector('.value-readout').textContent, '');
+  assert.equal(slider.shadowRoot.querySelector('.bound-min').textContent, '0%');
+
+  slider.setAttribute('hide-bounds', '');
+  assert.equal(slider.shadowRoot.querySelector('.slider-meta'), null);
+
+  slider.remove();
+});
+
+
 
 
 

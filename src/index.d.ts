@@ -565,6 +565,9 @@ export class ElSlider extends Elementum {
   step: Signal<number>;
   orientation: Signal<'horizontal' | 'vertical'>;
   disabled: Signal<boolean>;
+  unit: Signal<string>;
+  hideValue: Signal<boolean>;
+  hideBounds: Signal<boolean>;
 }
 
 export class ElPopover extends Elementum {

@@ -3071,12 +3071,16 @@
             "module": "src/index.js"
           },
           "attributes": [
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            }
+            { "name": "value", "type": { "text": "number" }, "default": "50", "description": "Current numeric value." },
+            { "name": "min", "type": { "text": "number" }, "default": "0", "description": "Minimum allowed value." },
+            { "name": "max", "type": { "text": "number" }, "default": "100", "description": "Maximum allowed value." },
+            { "name": "step", "type": { "text": "number" }, "default": "1", "description": "Increment step size." },
+            { "name": "orientation", "type": { "text": "'horizontal' | 'vertical'" }, "default": "'horizontal'", "description": "Track orientation." },
+            { "name": "disabled", "type": { "text": "boolean" }, "default": "false", "description": "Disables slider interaction." },
+            { "name": "name", "type": { "text": "string" }, "description": "Form field name." },
+            { "name": "unit", "type": { "text": "string" }, "default": "\"\"", "description": "Optional unit suffix appended to min, value, and max readouts (e.g. '%' or 'ms')." },
+            { "name": "hide-value", "type": { "text": "boolean" }, "default": "false", "description": "Hide the live current-value readout below the track." },
+            { "name": "hide-bounds", "type": { "text": "boolean" }, "default": "false", "description": "Hide the min/max bound labels below the track." }
           ]
         }
       ]

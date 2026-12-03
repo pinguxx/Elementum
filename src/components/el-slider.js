@@ -10,7 +10,7 @@ import { signal } from '../signal.js';
 
 export class ElSlider extends Elementum {
   static formAssociated = true;
-  static observedAttributes = ['value', 'min', 'max', 'step', 'orientation', 'disabled', 'name'];
+  static observedAttributes = ['value', 'min', 'max', 'step', 'orientation', 'disabled', 'name', 'unit', 'hide-value', 'hide-bounds'];
 
   value = signal(50);
   min = signal(0);
@@ -18,6 +18,9 @@ export class ElSlider extends Elementum {
   step = signal(1);
   orientation = signal('horizontal');
   disabled = signal(false);
+  unit = signal('');
+  hideValue = signal(false);
+  hideBounds = signal(false);
 
   #isDragging = false;
 
@@ -127,6 +130,35 @@ export class ElSlider extends Elementum {
       cursor: grabbing;
       transform: scale(1.15);
     }
+
+    .slider-meta {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--el-text-muted, #64748b);
+      line-height: 1.2;
+    }
+
+    .bound-min {
+      justify-self: start;
+    }
+
+    .value-readout {
+      justify-self: center;
+      font-weight: 600;
+      color: var(--el-text-primary, #0f172a);
+    }
+
+    .bound-max {
+      justify-self: end;
+    }
+
+    :host([orientation="vertical"]) .slider-meta {
+      display: none;
+    }
   `;
 
   connected() {
@@ -157,6 +189,12 @@ export class ElSlider extends Elementum {
     } else if (name === 'disabled') {
       this.disabled.value = newValue !== null && newValue !== 'false';
       this.tabIndex = this.disabled.value ? -1 : 0;
+    } else if (name === 'unit') {
+      this.unit.value = newValue || '';
+    } else if (name === 'hide-value') {
+      this.hideValue.value = newValue !== null && newValue !== 'false';
+    } else if (name === 'hide-bounds') {
+      this.hideBounds.value = newValue !== null && newValue !== 'false';
     }
     this.#updateAria();
     this.setFormValue(String(this.value.value));
@@ -174,6 +212,9 @@ export class ElSlider extends Elementum {
       this.orientation.value = this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal';
     }
     this.disabled.value = this.hasAttribute('disabled');
+    this.unit.value = this.getAttribute('unit') || '';
+    this.hideValue.value = this.hasAttribute('hide-value') && this.getAttribute('hide-value') !== 'false';
+    this.hideBounds.value = this.hasAttribute('hide-bounds') && this.getAttribute('hide-bounds') !== 'false';
   }
 
   #updateAria() {
@@ -338,6 +379,16 @@ export class ElSlider extends Elementum {
           }}
         ></div>
       </div>
+      ${() =>
+        !this.hideValue.value || !this.hideBounds.value
+          ? html`
+              <div class="slider-meta" part="meta" aria-hidden="true">
+                <span class="bound-min" part="min">${() => (this.hideBounds.value ? '' : `${this.min.value}${this.unit.value}`)}</span>
+                <span class="value-readout" part="value">${() => (this.hideValue.value ? '' : `${this.value.value}${this.unit.value}`)}</span>
+                <span class="bound-max" part="max">${() => (this.hideBounds.value ? '' : `${this.max.value}${this.unit.value}`)}</span>
+              </div>
+            `
+          : null}
     `;
   }
 }

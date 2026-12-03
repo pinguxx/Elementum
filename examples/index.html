@@ -2113,9 +2113,12 @@ ${optionsHtml}
       if (tag === 'el-slider') {
         const orient = p.orientation === 'vertical' ? ' orientation="vertical"' : '';
         const nameAttr = p.name ? ` name="${escapeHtml(p.name)}"` : '';
+        const unitAttr = p.unit ? ` unit="${escapeHtml(p.unit)}"` : '';
+        const hideVal = p['hide-value'] ? ' hide-value' : '';
+        const hideBounds = p['hide-bounds'] ? ' hide-bounds' : '';
         const style = p.orientation === 'vertical' ? 'height: 180px; display: inline-flex; align-items: center; justify-content: center;' : 'max-width: 380px; width: 100%;';
         return `<div style="${style}">
-  <el-slider value="${p.value ?? 50}" min="${p.min ?? 0}" max="${p.max ?? 100}" step="${p.step ?? 1}"${orient}${nameAttr} ${p.disabled ? 'disabled' : ''}></el-slider>
+  <el-slider value="${p.value ?? 50}" min="${p.min ?? 0}" max="${p.max ?? 100}" step="${p.step ?? 1}"${orient}${nameAttr}${unitAttr}${hideVal}${hideBounds} ${p.disabled ? 'disabled' : ''}></el-slider>
 </div>`;
       }
 
