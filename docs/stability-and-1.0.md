@@ -62,7 +62,7 @@ Once `1.0.0` is tagged, **breaking changes require a major version bump (`2.0.0`
 - [x] **State-transition E2E coverage across stateful components (`v0.11.0`, #19)**: Expanded real pointer and keyboard interaction assertions across form controls, groups, pickers, disclosures, overlays, and navigation (`e2e/state-transitions.spec.js`).
 - [x] **Complex widget hardening (`v0.11.0`)**: Hardened `el-table` (opt-in 10k-row virtualization, loading skeleton, `aria-sort`, live announcements), `el-datepicker` / `el-calendar` (`min`/`max` clamping, typed entry, `ArrowDown` focus), `el-dropdown` / `el-select` (roving focus & multi-char typeahead), `el-dialog` / `el-drawer` / `el-popover` (ref-counted scroll lock & nested `Escape` stacking), `el-autocomplete` (error+retry & stale-request race guard), `el-command` (nested sub-pages), `el-tree-view` (typeahead & lazy-load), and CJK IME guards.
 
-### Feedback-driven runway (`0.11.x` through `0.13.x+` before `1.0.0`)
+### Feedback-driven runway (`0.12.x` through `0.13.x+` before `1.0.0`)
 
 - [ ] **Real-world external adoption**: Feedback from independent developers and teams running `@wcomp/elementum` in production apps across Windows, macOS, and Linux (CLI, bundlers, SSR, and framework wrappers).
 - [ ] **Independent multi-model AI benchmark runs**: External model submissions scored with `npm run bench:agents` and recorded in [`benchmarks/agent-eval/RESULTS.md`](../benchmarks/agent-eval/RESULTS.md).
@@ -71,7 +71,7 @@ Once `1.0.0` is tagged, **breaking changes require a major version bump (`2.0.0`
 
 ---
 
-## 5. 5-Minute `v0.11.0` Architecture & Release-Readiness Evaluation
+## 5. 5-Minute `v0.12.0` Architecture & Release-Readiness Evaluation
 
 Independent reviewers can reproduce every architectural, type-safety, performance, and accessibility claim locally without trusting pre-generated reports:
 
@@ -92,7 +92,7 @@ npx playwright test e2e/hard-8-stress.spec.js
 node benchmarks/agent-eval/score.js benchmarks/agent-eval/submissions/arm-1-elementum-mcp/index.html --arm="Arm 1: Elementum + MCP"
 ```
 
-### Known Trade-Offs (Honest Caveats at `v0.11.0`)
+### Known Trade-Offs (Honest Caveats at `v0.12.0`)
 - **Surface area vs. depth**: 115 components is a wide catalog; while all 115 pass unit + Playwright + `axe-core` gates, complex widgets (`el-table`, `el-datepicker`, `el-autocomplete`, `el-command`, `el-tree-view`) are our highest priority for real-world edge-case hardening before `1.0.0`.
 - **Shadow DOM & Tailwind**: Global utility classes do not pierce Shadow DOM; teams use `--el-*` tokens, `[&::part(...)]:` variants ([`docs/tailwind-guide.md`](./tailwind-guide.md)), or `unstyled` mode + `@wcomp/elementum/behaviors`.
 - **Protocol maturity**: `@wcomp/elementum/a2ui`, `@wcomp/elementum/ag-ui`, and `@wcomp/elementum/agent` remain `Beta` / `Experimental` while upstream agent UI protocols continue to evolve.

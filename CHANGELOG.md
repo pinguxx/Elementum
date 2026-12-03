@@ -4,6 +4,23 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-03
+
+### Added
+- **Batch Agent Runtime, `data-agent-confirm` HITL & Undo Sessions (`src/agent/index.js`)**:
+  - Added multi-step batch `act(root, { steps: [...] })` execution with reverse-order `undo()` rollback and `el-agent-action` (`detail.source === 'agent'`) notifications.
+  - Added declarative `data-agent-confirm` gating on any interactive element (surfaced in `snapshot()`, blocked automatically unless confirmed via `guard`/`allow` or `confirmed: true`).
+  - Added `createAgentSession(root, { confirmDialog, toaster })` with action history, 1-click `undo()`, built-in `<el-alert-dialog>` HITL approval wiring, and `<el-toaster>` undo notifications.
+  - Upgraded `registerWebMCP()` with `document.modelContext` fallback alongside `navigator.modelContext`, `untrustedContentHint` / `consequentialHint` tool annotations, and batch `steps` schema support.
+- **Interactive "Watch an Agent Run It" Demo (`examples/agent-demo.html`) & 1-Prompt Agent Setup (`index.html`)**: Added a live zero-build Workspace Console demonstrating 7 UI actions in 2 tool calls, `<el-alert-dialog>` Approve/Decline HITL confirmation, and 1-click Undo, plus a copyable 1-prompt agent setup bar on `index.html`.
+- **Reproducible Agent-Operation Runtime Benchmark (`benchmarks/agent-runtime/`, `npm run bench:runtime`)**: Measures **86% fewer tool calls** (`14 → 2`) and **86% fewer serialized tokens** (`~2,949 → ~422`) vs. per-step DOM clicking, with zero external API keys required.
+- **Undefined `--el-*` Design Token Linter (`mcp/core.js`, `npx @wcomp/elementum check`)**: Flags undefined `var(--el-...)` tokens (e.g. `--el-surface-canvas`) with closest-token suggestions while remaining 100% pure-JS / Vercel Edge compatible.
+- **`<el-slider>` Bounds, Value Readout & Floating Thumb Tooltip (`src/components/el-slider.js`)**: Shows `min`, current `value`, and `max` below the track by default with optional `unit`, `hide-value`, `hide-bounds`, and a floating thumb tooltip pill on hover/drag/focus.
+
+### Fixed
+- **Universal FOUC Prevention with Zero DSD CLS (`src/tokens.css`)**: Replaced the partial 29-component `:not(:defined)` whitelist with DSD-gated `:root:not([data-dsd]) :not(:defined)` + `:root:not([data-dsd]) el-navbar:not(:defined)` so all 115 custom elements hide before upgrade without causing Declarative Shadow DOM hydration layout shift (`CLS = 0`).
+- **Dark-Mode Danger Text Contrast (`examples/catalog-data.js`)**: Switched `<el-dropdown>` danger action text from fill token `--el-color-danger` to accessible text token `--el-color-danger-text`.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added

@@ -9,9 +9,9 @@
 
 | Field | Verified Value |
 | :--- | :--- |
-| **Package & Version** | `@wcomp/elementum@0.11.0` |
-| **Git Commit SHA (HEAD)** | `f59a5e7` |
-| **Audit Date (UTC)** | `2026-12-02` |
+| **Package & Version** | `@wcomp/elementum@0.12.0` |
+| **Git Commit SHA (HEAD)** | `0fe52c6` |
+| **Audit Date (UTC)** | `2026-12-03` |
 | **Runtime Dependencies** | **0 (Verified)** (optional React `peerDependencies`: `>=18.0.0`) |
 | **Registered Components** | **115** Custom Elements (`115` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |
 | **Canonical MCP Endpoint** | `https://elementum-sage.vercel.app/mcp` (**115** component specs) |
