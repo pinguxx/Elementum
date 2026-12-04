@@ -36,13 +36,16 @@ export class ElAlertDialog extends Elementum {
       padding: 16px;
       box-sizing: border-box;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 200ms ease;
+      transition: opacity 200ms ease, visibility 0ms linear 200ms;
     }
 
     .backdrop.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition: opacity 200ms ease, visibility 0ms;
     }
 
     .dialog-window {

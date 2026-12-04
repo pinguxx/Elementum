@@ -606,6 +606,10 @@ test.describe('Core Forms, Navigation, Data Display, AI Suite & LedgerFlow (Play
     await page.waitForFunction(() =>
       document.getElementById('wf-monitor-status')?.textContent?.includes('Deleted by approved agent action')
     );
+    await page.waitForFunction(() => {
+      const bd = document.getElementById('agent-confirm-dialog')?.shadowRoot?.querySelector('.backdrop');
+      return bd && getComputedStyle(bd).visibility === 'hidden';
+    });
 
     expect(errors).toEqual([]);
 
