@@ -34,6 +34,15 @@
           "name": "open",
           "description": "open attribute on <el-accordion-item>",
           "valueSet": "v"
+        },
+        {
+          "name": "heading",
+          "description": "Alias for title setting the disclosure trigger heading."
+        },
+        {
+          "name": "disabled",
+          "description": "Disables item.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -120,6 +129,10 @@
           "name": "dismissible",
           "description": "dismissible attribute on <el-alert>",
           "valueSet": "v"
+        },
+        {
+          "name": "message",
+          "description": "Alert body text."
         }
       ],
       "references": [
@@ -132,7 +145,21 @@
     {
       "name": "el-alert-dialog",
       "description": "Modal confirmation dialog for destructive or high-impact actions.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Whether modal dialog is open.",
+          "valueSet": "v"
+        },
+        {
+          "name": "heading",
+          "description": "Alias for title setting the alert dialog heading."
+        },
+        {
+          "name": "title",
+          "description": "Dialog header title."
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -225,6 +252,14 @@
               "name": "lg"
             }
           ]
+        },
+        {
+          "name": "options",
+          "description": "JSON array of options or objects."
+        },
+        {
+          "name": "data",
+          "description": "Configures data attribute."
         }
       ],
       "references": [
@@ -306,7 +341,12 @@
     {
       "name": "el-avatar-group",
       "description": "Clustered avatar stack with overlapping borders.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "max",
+          "description": "Maximum visible avatars before overflow indicator."
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -512,6 +552,10 @@
           "name": "current",
           "description": "current attribute on <el-breadcrumb-item>",
           "valueSet": "v"
+        },
+        {
+          "name": "separator",
+          "description": "Trailing separator symbol."
         }
       ],
       "references": [
@@ -567,6 +611,25 @@
           "name": "haptic",
           "description": "Triggers brief tactile vibration on coarse-pointer mobile devices when activated.",
           "valueSet": "v"
+        },
+        {
+          "name": "type",
+          "description": "Native HTML button behavior in forms.",
+          "values": [
+            {
+              "name": "button"
+            },
+            {
+              "name": "submit"
+            },
+            {
+              "name": "reset"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Button text rendered via slot or label attribute fallback."
         }
       ],
       "references": [
@@ -583,6 +646,26 @@
         {
           "name": "value",
           "description": "value attribute on <el-calendar>"
+        },
+        {
+          "name": "min",
+          "description": "Minimum selectable ISO date (YYYY-MM-DD)."
+        },
+        {
+          "name": "max",
+          "description": "Maximum selectable ISO date (YYYY-MM-DD)."
+        },
+        {
+          "name": "min-year",
+          "description": "Minimum selectable year."
+        },
+        {
+          "name": "max-year",
+          "description": "Maximum selectable year."
+        },
+        {
+          "name": "locale",
+          "description": "BCP 47 locale (e.g. en-US, es-ES, fr-FR, ja-JP) for localized month and weekday names via Intl.DateTimeFormat."
         }
       ],
       "references": [
@@ -651,6 +734,20 @@
           "name": "hoverable",
           "description": "hoverable attribute on <el-card>",
           "valueSet": "v"
+        },
+        {
+          "name": "title",
+          "description": "Card title."
+        },
+        {
+          "name": "bordered",
+          "description": "Displays subtle border outline.",
+          "valueSet": "v"
+        },
+        {
+          "name": "glass",
+          "description": "Frosted glass backdrop effect.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -663,7 +760,18 @@
     {
       "name": "el-card-content",
       "description": "<el-card-content> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "compact",
+          "description": "Reduces inner body padding for dense layouts.",
+          "valueSet": "v"
+        },
+        {
+          "name": "flush",
+          "description": "Removes padding completely for full-bleed tables, charts, or media.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -674,7 +782,28 @@
     {
       "name": "el-card-description",
       "description": "<el-card-description> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "align",
+          "description": "Text alignment of the supporting description.",
+          "values": [
+            {
+              "name": "left"
+            },
+            {
+              "name": "center"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        },
+        {
+          "name": "truncate",
+          "description": "Clamps long descriptions to a single line with ellipsis.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -685,7 +814,31 @@
     {
       "name": "el-card-footer",
       "description": "<el-card-footer> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "align",
+          "description": "Flex justification for footer buttons and metadata.",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "center"
+            },
+            {
+              "name": "end"
+            },
+            {
+              "name": "between"
+            }
+          ]
+        },
+        {
+          "name": "bordered",
+          "description": "Adds a top divider line separating the footer from content.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -696,7 +849,33 @@
     {
       "name": "el-card-header",
       "description": "<el-card-header> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "bordered",
+          "description": "Adds a bottom divider line separating the header from content.",
+          "valueSet": "v"
+        },
+        {
+          "name": "compact",
+          "description": "Reduces header padding for dense card layouts.",
+          "valueSet": "v"
+        },
+        {
+          "name": "align",
+          "description": "Horizontal alignment of header title and description.",
+          "values": [
+            {
+              "name": "left"
+            },
+            {
+              "name": "center"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -707,7 +886,38 @@
     {
       "name": "el-card-title",
       "description": "<el-card-title> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "size",
+          "description": "Typography scale for the card heading.",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "align",
+          "description": "Text alignment of the card title.",
+          "values": [
+            {
+              "name": "left"
+            },
+            {
+              "name": "center"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -731,6 +941,11 @@
         {
           "name": "loop",
           "description": "loop attribute on <el-carousel>",
+          "valueSet": "v"
+        },
+        {
+          "name": "autoplay",
+          "description": "Alias for auto-play enabling automatic slide rotation.",
           "valueSet": "v"
         }
       ],
@@ -796,6 +1011,22 @@
           "name": "show-dots",
           "description": "show-dots attribute on <el-chart>",
           "valueSet": "v"
+        },
+        {
+          "name": "data",
+          "description": "JSON dataset array with x and y coordinates."
+        },
+        {
+          "name": "curve",
+          "description": "Line/area interpolation curve style.",
+          "values": [
+            {
+              "name": "smooth"
+            },
+            {
+              "name": "linear"
+            }
+          ]
         }
       ],
       "references": [
@@ -812,6 +1043,34 @@
         {
           "name": "name",
           "description": "name attribute on <el-checkbox>"
+        },
+        {
+          "name": "checked",
+          "description": "Checked state of the checkbox.",
+          "valueSet": "v"
+        },
+        {
+          "name": "indeterminate",
+          "description": "Indeterminate tri-state indicator (horizontal dash).",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables user interaction.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Requires checkbox to be checked for form validity.",
+          "valueSet": "v"
+        },
+        {
+          "name": "value",
+          "description": "Form submission value when checked."
+        },
+        {
+          "name": "label",
+          "description": "Slotted or attribute text label."
         }
       ],
       "references": [
@@ -906,6 +1165,20 @@
         {
           "name": "value",
           "description": "value attribute on <el-chip>"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables pill interaction.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Chip label."
+        },
+        {
+          "name": "auto-remove",
+          "description": "Automatically removes chip element on dismiss.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -946,7 +1219,18 @@
     {
       "name": "el-collapsible",
       "description": "Accessible disclosure panel with smooth animated height expansion.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Whether collapsible is expanded.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables toggle interaction.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -966,6 +1250,16 @@
         {
           "name": "placeholder",
           "description": "placeholder attribute on <el-command>"
+        },
+        {
+          "name": "inline",
+          "description": "Renders command palette inline instead of modal backdrop.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Configures disabled attribute.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1019,7 +1313,13 @@
     {
       "name": "el-context-menu",
       "description": "Floating context menu opening at cursor coordinates on right-click.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "disabled",
+          "description": "Disables context menu.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1115,6 +1415,14 @@
         {
           "name": "name",
           "description": "name attribute on <el-datepicker>"
+        },
+        {
+          "name": "min",
+          "description": "Minimum allowed ISO date (YYYY-MM-DD). Sets rangeUnderflow validity when violated."
+        },
+        {
+          "name": "max",
+          "description": "Maximum allowed ISO date (YYYY-MM-DD). Sets rangeOverflow validity when violated."
         }
       ],
       "references": [
@@ -1136,6 +1444,10 @@
         {
           "name": "title",
           "description": "title attribute on <el-dialog>"
+        },
+        {
+          "name": "heading",
+          "description": "Alternative header title."
         }
       ],
       "references": [
@@ -1226,6 +1538,24 @@
               "name": "auto"
             }
           ]
+        },
+        {
+          "name": "heading",
+          "description": "Configures heading attribute."
+        },
+        {
+          "name": "scale-background",
+          "description": "iOS-inspired background scale damping.",
+          "valueSet": "v"
+        },
+        {
+          "name": "snap-points",
+          "description": "Fractional drag snap points."
+        },
+        {
+          "name": "handle",
+          "description": "Renders rounded top grab handle pill.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1293,6 +1623,10 @@
         {
           "name": "description",
           "description": "description attribute on <el-empty-state>"
+        },
+        {
+          "name": "icon",
+          "description": "Emoji or SVG illustration."
         }
       ],
       "references": [
@@ -1305,7 +1639,30 @@
     {
       "name": "el-field",
       "description": "Accessible form field wrapper providing label, description, and error messaging.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Field label above input."
+        },
+        {
+          "name": "description",
+          "description": "Helpful caption below input."
+        },
+        {
+          "name": "error",
+          "description": "Error message (switches field to error state)."
+        },
+        {
+          "name": "required",
+          "description": "Marks field with required asterisk.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables field and contained inputs.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1459,6 +1816,39 @@
           "description": "minlength attribute on <el-input>"
         },
         {
+          "name": "type",
+          "description": "Native HTML input type.",
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "password"
+            },
+            {
+              "name": "tel"
+            },
+            {
+              "name": "url"
+            },
+            {
+              "name": "number"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "date"
+            },
+            {
+              "name": "time"
+            }
+          ]
+        },
+        {
           "name": "size",
           "description": "size attribute on <el-input>",
           "values": [
@@ -1577,6 +1967,11 @@
               "name": "lg"
             }
           ]
+        },
+        {
+          "name": "hide-on-touch",
+          "description": "Hide keyboard shortcut badge on coarse-pointer (touch) devices.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1589,7 +1984,13 @@
     {
       "name": "el-menubar",
       "description": "Desktop application menubar with arrow key roving focus and hover switching.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "disabled",
+          "description": "Disables menubar interaction.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1600,7 +2001,47 @@
     {
       "name": "el-meter",
       "description": "Scalar gauge primitive for displaying storage, CPU, and threshold metrics.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "value",
+          "description": "Current gauge value."
+        },
+        {
+          "name": "min",
+          "description": "Lower bound value."
+        },
+        {
+          "name": "max",
+          "description": "Upper bound value."
+        },
+        {
+          "name": "low",
+          "description": "Low status threshold."
+        },
+        {
+          "name": "high",
+          "description": "High status threshold."
+        },
+        {
+          "name": "optimum",
+          "description": "Optimum target value determining color."
+        },
+        {
+          "name": "size",
+          "description": "Meter bar thickness.",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1701,6 +2142,54 @@
         {
           "name": "name",
           "description": "name attribute on <el-number-field>"
+        },
+        {
+          "name": "value",
+          "description": "Current numeric value."
+        },
+        {
+          "name": "min",
+          "description": "Minimum allowed value."
+        },
+        {
+          "name": "max",
+          "description": "Maximum allowed value."
+        },
+        {
+          "name": "step",
+          "description": "Increment/decrement step size."
+        },
+        {
+          "name": "precision",
+          "description": "Configures precision attribute."
+        },
+        {
+          "name": "prefix",
+          "description": "Configures prefix attribute."
+        },
+        {
+          "name": "suffix",
+          "description": "Configures suffix attribute."
+        },
+        {
+          "name": "scrub",
+          "description": "Enables pointer drag scrubbing on label/input.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "readonly",
+          "description": "Configures readonly attribute.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Configures required attribute.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1734,6 +2223,10 @@
           "name": "animated",
           "description": "animated attribute on <el-number-flow>",
           "valueSet": "v"
+        },
+        {
+          "name": "locale",
+          "description": "Optional BCP 47 locale (e.g. en-US, de-DE, fr-FR) for Intl.NumberFormat grouping and decimal separators."
         }
       ],
       "references": [
@@ -1835,6 +2328,38 @@
               "name": "hover long-press"
             }
           ]
+        },
+        {
+          "name": "open",
+          "description": "Popover visibility state.",
+          "valueSet": "v"
+        },
+        {
+          "name": "placement",
+          "description": "Anchor positioning placement.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        },
+        {
+          "name": "offset",
+          "description": "Distance in px between trigger and popover."
+        },
+        {
+          "name": "arrow",
+          "description": "Renders directional arrow pointing to trigger.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1847,7 +2372,43 @@
     {
       "name": "el-preview-card",
       "description": "Hover card popup showing rich preview content with hover intent delays.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Force card display open.",
+          "valueSet": "v"
+        },
+        {
+          "name": "delay",
+          "description": "Hover delay in ms."
+        },
+        {
+          "name": "open-delay",
+          "description": "Hover delay before opening in ms."
+        },
+        {
+          "name": "close-delay",
+          "description": "Hover leave delay before closing in ms."
+        },
+        {
+          "name": "placement",
+          "description": "Configures placement attribute.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -1953,6 +2514,11 @@
         {
           "name": "name",
           "description": "name attribute on <el-prompt-input>"
+        },
+        {
+          "name": "autofocus",
+          "description": "Focuses prompt input on mount.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -1969,6 +2535,24 @@
         {
           "name": "name",
           "description": "name attribute on <el-radio>"
+        },
+        {
+          "name": "value",
+          "description": "Option value."
+        },
+        {
+          "name": "disabled",
+          "description": "Disables option.",
+          "valueSet": "v"
+        },
+        {
+          "name": "checked",
+          "description": "Selected radio state.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Radio label."
         }
       ],
       "references": [
@@ -2266,7 +2850,38 @@
     {
       "name": "el-scroll-area",
       "description": "Custom cross-browser scrollbar container avoiding OS layout shifts.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "type",
+          "description": "Scrollbar visibility mode.",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "always"
+            },
+            {
+              "name": "scroll"
+            },
+            {
+              "name": "hover"
+            }
+          ]
+        },
+        {
+          "name": "max-height",
+          "description": "Maximum viewport height."
+        },
+        {
+          "name": "max-width",
+          "description": "Maximum viewport width."
+        },
+        {
+          "name": "height",
+          "description": "Explicit viewport height."
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2310,6 +2925,10 @@
           "name": "haptic",
           "description": "Triggers brief tactile vibration on coarse-pointer mobile devices when switching segments.",
           "valueSet": "v"
+        },
+        {
+          "name": "options",
+          "description": "JSON or comma-separated options list."
         }
       ],
       "references": [
@@ -2344,6 +2963,10 @@
           "name": "required",
           "description": "required attribute on <el-select>",
           "valueSet": "v"
+        },
+        {
+          "name": "options",
+          "description": "JSON or comma-separated options list."
         }
       ],
       "references": [
@@ -2356,7 +2979,25 @@
     {
       "name": "el-separator",
       "description": "Visual or semantic horizontal/vertical content divider.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "orientation",
+          "description": "Separator direction.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "decorative",
+          "description": "Whether element is purely visual or semantic hr.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2439,6 +3080,21 @@
               "name": "right"
             }
           ]
+        },
+        {
+          "name": "variant",
+          "description": "Sidebar visual layout variant.",
+          "values": [
+            {
+              "name": "default"
+            },
+            {
+              "name": "floating"
+            },
+            {
+              "name": "inset"
+            }
+          ]
         }
       ],
       "references": [
@@ -2451,7 +3107,13 @@
     {
       "name": "el-sidebar-content",
       "description": "<el-sidebar-content> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "collapsed",
+          "description": "Configures collapsed attribute.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2462,7 +3124,13 @@
     {
       "name": "el-sidebar-footer",
       "description": "<el-sidebar-footer> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "collapsed",
+          "description": "Configures collapsed attribute.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2473,7 +3141,13 @@
     {
       "name": "el-sidebar-header",
       "description": "<el-sidebar-header> Elementum Web Component",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "collapsed",
+          "description": "Configures collapsed attribute.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2547,8 +3221,55 @@
       "description": "Accessible continuous or stepped range slider with keyboard navigation.",
       "attributes": [
         {
+          "name": "value",
+          "description": "Current numeric value."
+        },
+        {
+          "name": "min",
+          "description": "Minimum allowed value."
+        },
+        {
+          "name": "max",
+          "description": "Maximum allowed value."
+        },
+        {
+          "name": "step",
+          "description": "Increment step size."
+        },
+        {
+          "name": "orientation",
+          "description": "Track orientation.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Disables slider interaction.",
+          "valueSet": "v"
+        },
+        {
           "name": "name",
-          "description": "name attribute on <el-slider>"
+          "description": "Form field name."
+        },
+        {
+          "name": "unit",
+          "description": "Optional unit suffix appended to min, value, and max readouts (e.g. '%' or 'ms')."
+        },
+        {
+          "name": "hide-value",
+          "description": "Hide the live current-value readout below the track.",
+          "valueSet": "v"
+        },
+        {
+          "name": "hide-bounds",
+          "description": "Hide the min/max bound labels below the track.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -2706,6 +3427,14 @@
           "name": "haptic",
           "description": "Triggers brief tactile vibration on coarse-pointer mobile devices when toggled.",
           "valueSet": "v"
+        },
+        {
+          "name": "value",
+          "description": "Form value when checked."
+        },
+        {
+          "name": "label",
+          "description": "Slotted or attribute text label."
         }
       ],
       "references": [
@@ -2726,6 +3455,15 @@
         {
           "name": "value",
           "description": "value attribute on <el-tab>"
+        },
+        {
+          "name": "name",
+          "description": "Tab identifier matching el-tabs value."
+        },
+        {
+          "name": "disabled",
+          "description": "Disables tab item.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -2751,6 +3489,38 @@
         {
           "name": "highlight-only",
           "description": "Highlight matches for filter without removing non-matching rows (for server-side filtered data).",
+          "valueSet": "v"
+        },
+        {
+          "name": "virtual",
+          "description": "Enable opt-in row windowing virtualization for large datasets (10k+ rows) with sticky headers.",
+          "valueSet": "v"
+        },
+        {
+          "name": "row-height",
+          "description": "Estimated row height in pixels when virtual mode is enabled."
+        },
+        {
+          "name": "loading",
+          "description": "Render accessible skeleton loading rows and set aria-busy=\"true\".",
+          "valueSet": "v"
+        },
+        {
+          "name": "data",
+          "description": "Configures data attribute."
+        },
+        {
+          "name": "columns",
+          "description": "Configures columns attribute."
+        },
+        {
+          "name": "hover",
+          "description": "Highlights row on hover.",
+          "valueSet": "v"
+        },
+        {
+          "name": "striped",
+          "description": "Alternates row background colors.",
           "valueSet": "v"
         }
       ],
@@ -2847,6 +3617,10 @@
         {
           "name": "maxlength",
           "description": "maxlength attribute on <el-textarea>"
+        },
+        {
+          "name": "value",
+          "description": "Textarea content."
         }
       ],
       "references": [
@@ -2859,7 +3633,23 @@
     {
       "name": "el-theme-switch",
       "description": "Color theme toggle between Light and Dark mode with localStorage persistence.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "theme",
+          "description": "Active color scheme theme.",
+          "values": [
+            {
+              "name": "light"
+            },
+            {
+              "name": "dark"
+            },
+            {
+              "name": "system"
+            }
+          ]
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2882,6 +3672,11 @@
               "name": "horizontal"
             }
           ]
+        },
+        {
+          "name": "reverse",
+          "description": "Reverses chronological order of items.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -2919,6 +3714,14 @@
         {
           "name": "date",
           "description": "date attribute on <el-timeline-item>"
+        },
+        {
+          "name": "title",
+          "description": "Item headline."
+        },
+        {
+          "name": "label",
+          "description": "Fallback body description text."
         }
       ],
       "references": [
@@ -2942,7 +3745,37 @@
     {
       "name": "el-toaster",
       "description": "Viewport overlay container rendering programmatic toast notifications.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "position",
+          "description": "Screen docking quadrant.",
+          "values": [
+            {
+              "name": "bottom-right"
+            },
+            {
+              "name": "top-right"
+            },
+            {
+              "name": "bottom-left"
+            },
+            {
+              "name": "top-left"
+            },
+            {
+              "name": "top-center"
+            },
+            {
+              "name": "bottom-center"
+            }
+          ]
+        },
+        {
+          "name": "expand",
+          "description": "Always expand toast stack instead of collapsing cards.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -2953,7 +3786,71 @@
     {
       "name": "el-toggle",
       "description": "Two-state toggle button with pressed state and group support.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "pressed",
+          "description": "Whether the toggle button is pressed.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables user interaction.",
+          "valueSet": "v"
+        },
+        {
+          "name": "value",
+          "description": "Configures value attribute."
+        },
+        {
+          "name": "size",
+          "description": "Component sizing.",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "variant",
+          "description": "Configures variant attribute.",
+          "values": [
+            {
+              "name": "default"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "danger"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "info"
+            },
+            {
+              "name": "outline"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Text label."
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -3030,7 +3927,25 @@
     {
       "name": "el-toolbar",
       "description": "Accessible action bar container with roving tabindex keyboard navigation.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "orientation",
+          "description": "Toolbar layout orientation.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Disables all toolbar controls.",
+          "valueSet": "v"
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",
@@ -3067,6 +3982,11 @@
         {
           "name": "delay",
           "description": "delay attribute on <el-tooltip>"
+        },
+        {
+          "name": "disabled",
+          "description": "Disables tooltip.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -3098,6 +4018,16 @@
           "name": "disabled",
           "description": "disabled attribute on <el-tree-item>",
           "valueSet": "v"
+        },
+        {
+          "name": "lazy",
+          "description": "Marks node as asynchronously expandable; emits lazyload with { item, done } on first expand.",
+          "valueSet": "v"
+        },
+        {
+          "name": "loading",
+          "description": "Displays inline loading indicator and sets aria-busy=\"true\" while async children load.",
+          "valueSet": "v"
         }
       ],
       "references": [
@@ -3110,7 +4040,12 @@
     {
       "name": "el-tree-view",
       "description": "Hierarchical tree list container with keyboard navigation.",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "max-width",
+          "description": "Maximum width constraint."
+        }
+      ],
       "references": [
         {
           "name": "Elementum Component Catalog",

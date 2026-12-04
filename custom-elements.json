@@ -58,6 +58,22 @@
               "type": {
                 "text": "boolean"
               }
+            },
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Section'",
+              "description": "Alias for title setting the disclosure trigger heading."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables item."
             }
           ]
         }
@@ -75,7 +91,33 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether modal dialog is open."
+            },
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Confirm Action'",
+              "description": "Alias for title setting the alert dialog heading."
+            },
+            {
+              "name": "title",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete Database Cluster?'",
+              "description": "Dialog header title."
+            }
+          ]
         }
       ]
     },
@@ -113,6 +155,14 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "message",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Scheduled maintenance will occur tonight at 02:00 UTC.'",
+              "description": "Alert body text."
             }
           ],
           "events": [
@@ -250,6 +300,20 @@
                 "text": "'sm' | 'md' | 'lg'"
               },
               "default": "'md'"
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "string"
+              },
+              "description": "JSON array of options or objects."
+            },
+            {
+              "name": "data",
+              "type": {
+                "text": "string"
+              },
+              "description": "Configures data attribute."
             }
           ],
           "events": [
@@ -335,7 +399,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Maximum visible avatars before overflow indicator."
+            }
+          ]
         }
       ]
     },
@@ -488,6 +562,14 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "separator",
+              "type": {
+                "text": "string"
+              },
+              "default": "'/'",
+              "description": "Trailing separator symbol."
             }
           ]
         }
@@ -534,6 +616,22 @@
                 "text": "boolean"
               },
               "description": "Triggers brief tactile vibration on coarse-pointer mobile devices when activated."
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "'button' | 'submit' | 'reset'"
+              },
+              "default": "'button'",
+              "description": "Native HTML button behavior in forms."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Interactive Button'",
+              "description": "Button text rendered via slot or label attribute fallback."
             }
           ],
           "slots": [
@@ -592,6 +690,30 @@
                 "text": "string"
               },
               "description": "Maximum selectable ISO date (YYYY-MM-DD)."
+            },
+            {
+              "name": "min-year",
+              "type": {
+                "text": "number"
+              },
+              "default": "1900",
+              "description": "Minimum selectable year."
+            },
+            {
+              "name": "max-year",
+              "type": {
+                "text": "number"
+              },
+              "default": "2100",
+              "description": "Maximum selectable year."
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "'en-US'",
+              "description": "BCP 47 locale (e.g. en-US, es-ES, fr-FR, ja-JP) for localized month and weekday names via Intl.DateTimeFormat."
             }
           ],
           "events": [
@@ -655,6 +777,30 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "title",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Server Instance'",
+              "description": "Card title."
+            },
+            {
+              "name": "bordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Displays subtle border outline."
+            },
+            {
+              "name": "glass",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Frosted glass backdrop effect."
             }
           ]
         },
@@ -665,7 +811,33 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "bordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Adds a bottom divider line separating the header from content."
+            },
+            {
+              "name": "compact",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Reduces header padding for dense card layouts."
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "'left' | 'center' | 'right'"
+              },
+              "default": "'left'",
+              "description": "Horizontal alignment of header title and description."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -674,7 +846,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'",
+              "description": "Typography scale for the card heading."
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "'left' | 'center' | 'right'"
+              },
+              "default": "'left'",
+              "description": "Text alignment of the card title."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -683,7 +873,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "align",
+              "type": {
+                "text": "'left' | 'center' | 'right'"
+              },
+              "default": "'left'",
+              "description": "Text alignment of the supporting description."
+            },
+            {
+              "name": "truncate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Clamps long descriptions to a single line with ellipsis."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -692,7 +900,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "compact",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Reduces inner body padding for dense layouts."
+            },
+            {
+              "name": "flush",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes padding completely for full-bleed tables, charts, or media."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -701,7 +927,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "align",
+              "type": {
+                "text": "'start' | 'center' | 'end' | 'between'"
+              },
+              "default": "'end'",
+              "description": "Flex justification for footer buttons and metadata."
+            },
+            {
+              "name": "bordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Adds a top divider line separating the footer from content."
+            }
+          ]
         }
       ]
     },
@@ -739,6 +983,14 @@
                 "text": "boolean"
               },
               "default": "true"
+            },
+            {
+              "name": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Alias for auto-play enabling automatic slide rotation."
             }
           ],
           "events": [
@@ -755,7 +1007,8 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": []
         }
       ]
     },
@@ -821,6 +1074,22 @@
                 "text": "boolean"
               },
               "default": "true"
+            },
+            {
+              "name": "data",
+              "type": {
+                "text": "string"
+              },
+              "default": "'[{\"x\":\"00:00\",\"y\":1200},{\"x\":\"04:00\",\"y\":900},{\"x\":\"08:00\",\"y\":3400},{\"x\":\"12:00\",\"y\":5200},{\"x\":\"16:00\",\"y\":4800},{\"x\":\"20:00\",\"y\":2900}]'",
+              "description": "JSON dataset array with x and y coordinates."
+            },
+            {
+              "name": "curve",
+              "type": {
+                "text": "'smooth' | 'linear'"
+              },
+              "default": "'smooth'",
+              "description": "Line/area interpolation curve style."
             }
           ]
         }
@@ -887,6 +1156,54 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Checked state of the checkbox."
+            },
+            {
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Indeterminate tri-state indicator (horizontal dash)."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables user interaction."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Requires checkbox to be checked for form validity."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Form submission value when checked."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Accept Terms & Conditions'",
+              "description": "Slotted or attribute text label."
             }
           ]
         }
@@ -946,6 +1263,30 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables pill interaction."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'TypeScript'",
+              "description": "Chip label."
+            },
+            {
+              "name": "auto-remove",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Automatically removes chip element on dismiss."
             }
           ],
           "events": [
@@ -1015,7 +1356,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether collapsible is expanded."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables toggle interaction."
+            }
+          ]
         }
       ]
     },
@@ -1046,6 +1405,22 @@
                 "text": "string"
               },
               "default": "'Type a command or search...'"
+            },
+            {
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Renders command palette inline instead of modal backdrop."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Configures disabled attribute."
             }
           ],
           "events": [
@@ -1117,7 +1492,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables context menu."
+            }
+          ]
         }
       ]
     },
@@ -1280,6 +1665,13 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "Alternative header title."
             }
           ],
           "slots": [
@@ -1405,6 +1797,37 @@
               },
               "default": "'overlay'",
               "description": "Display mode; \"auto\" also switches inline on dual-segment foldables."
+            },
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "Configures heading attribute."
+            },
+            {
+              "name": "scale-background",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "iOS-inspired background scale damping."
+            },
+            {
+              "name": "snap-points",
+              "type": {
+                "text": "string"
+              },
+              "default": "'0.45, 0.8'",
+              "description": "Fractional drag snap points."
+            },
+            {
+              "name": "handle",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Renders rounded top grab handle pill."
             }
           ],
           "events": [
@@ -1531,6 +1954,14 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "default": "'📦'",
+              "description": "Emoji or SVG illustration."
             }
           ]
         }
@@ -1548,7 +1979,48 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Work Email'",
+              "description": "Field label above input."
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string"
+              },
+              "default": "'We will send verification codes here.'",
+              "description": "Helpful caption below input."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "Error message (switches field to error state)."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Marks field with required asterisk."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables field and contained inputs."
+            }
+          ]
         }
       ]
     },
@@ -1865,7 +2337,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables menubar interaction."
+            }
+          ]
         }
       ]
     },
@@ -1881,7 +2363,65 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "72",
+              "description": "Current gauge value."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Lower bound value."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Upper bound value."
+            },
+            {
+              "name": "low",
+              "type": {
+                "text": "number"
+              },
+              "default": "33",
+              "description": "Low status threshold."
+            },
+            {
+              "name": "high",
+              "type": {
+                "text": "number"
+              },
+              "default": "66",
+              "description": "High status threshold."
+            },
+            {
+              "name": "optimum",
+              "type": {
+                "text": "number"
+              },
+              "default": "80",
+              "description": "Optimum target value determining color."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'",
+              "description": "Meter bar thickness."
+            }
+          ]
         }
       ]
     },
@@ -1969,7 +2509,8 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": []
         },
         {
           "kind": "class",
@@ -1979,7 +2520,8 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": []
         },
         {
           "kind": "class",
@@ -1989,7 +2531,8 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": []
         }
       ]
     },
@@ -2012,6 +2555,92 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "10",
+              "description": "Current numeric value."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Minimum allowed value."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Maximum allowed value."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Increment/decrement step size."
+            },
+            {
+              "name": "precision",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Configures precision attribute."
+            },
+            {
+              "name": "prefix",
+              "type": {
+                "text": "string"
+              },
+              "description": "Configures prefix attribute."
+            },
+            {
+              "name": "suffix",
+              "type": {
+                "text": "string"
+              },
+              "description": "Configures suffix attribute."
+            },
+            {
+              "name": "scrub",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enables pointer drag scrubbing on label/input."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables field."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Configures readonly attribute."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Configures required attribute."
             }
           ]
         }
@@ -2065,6 +2694,13 @@
                 "text": "boolean"
               },
               "default": "true"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Optional BCP 47 locale (e.g. en-US, de-DE, fr-FR) for Intl.NumberFormat grouping and decimal separators."
             }
           ]
         }
@@ -2212,6 +2848,38 @@
               },
               "default": "'click'",
               "description": "Interaction trigger mode; \"hover long-press\" uses fine-pointer hover on desktop and 380ms scroll-safe long-press on touch."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Popover visibility state."
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "'top' | 'bottom' | 'left' | 'right'"
+              },
+              "default": "'bottom'",
+              "description": "Anchor positioning placement."
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "Distance in px between trigger and popover."
+            },
+            {
+              "name": "arrow",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Renders directional arrow pointing to trigger."
             }
           ]
         }
@@ -2229,7 +2897,49 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Force card display open."
+            },
+            {
+              "name": "delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "300",
+              "description": "Hover delay in ms."
+            },
+            {
+              "name": "open-delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "200",
+              "description": "Hover delay before opening in ms."
+            },
+            {
+              "name": "close-delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "150",
+              "description": "Hover leave delay before closing in ms."
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "'top' | 'bottom' | 'left' | 'right'"
+              },
+              "default": "'bottom'",
+              "description": "Configures placement attribute."
+            }
+          ]
         }
       ]
     },
@@ -2361,6 +3071,14 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "autofocus",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Focuses prompt input on mount."
             }
           ],
           "events": [
@@ -2471,6 +3189,38 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'pro'",
+              "description": "Option value."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables option."
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Selected radio state."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pro Plan ($29/mo)'",
+              "description": "Radio label."
             }
           ]
         },
@@ -2812,7 +3562,41 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "'auto' | 'always' | 'scroll' | 'hover'"
+              },
+              "default": "'hover'",
+              "description": "Scrollbar visibility mode."
+            },
+            {
+              "name": "max-height",
+              "type": {
+                "text": "string"
+              },
+              "default": "'200px'",
+              "description": "Maximum viewport height."
+            },
+            {
+              "name": "max-width",
+              "type": {
+                "text": "string"
+              },
+              "default": "'380px'",
+              "description": "Maximum viewport width."
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "string"
+              },
+              "default": "'140px'",
+              "description": "Explicit viewport height."
+            }
+          ]
         }
       ]
     },
@@ -2862,6 +3646,13 @@
                 "text": "boolean"
               },
               "description": "Triggers brief tactile vibration on coarse-pointer mobile devices when switching segments."
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "string"
+              },
+              "description": "JSON or comma-separated options list."
             }
           ],
           "events": [
@@ -2917,6 +3708,13 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "string"
+              },
+              "description": "JSON or comma-separated options list."
             }
           ],
           "events": [
@@ -2940,7 +3738,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "description": "Separator direction."
+            },
+            {
+              "name": "decorative",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether element is purely visual or semantic hr."
+            }
+          ]
         }
       ]
     },
@@ -2978,6 +3794,14 @@
                 "text": "'left' | 'right'"
               },
               "default": "'left'"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'default' | 'floating' | 'inset'"
+              },
+              "default": "'default'",
+              "description": "Sidebar visual layout variant."
             }
           ],
           "events": [
@@ -2998,7 +3822,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Configures collapsed attribute."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -3007,7 +3841,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Configures collapsed attribute."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -3016,7 +3860,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Configures collapsed attribute."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -3025,7 +3879,8 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": []
         }
       ]
     },
@@ -3087,16 +3942,85 @@
             "module": "src/index.js"
           },
           "attributes": [
-            { "name": "value", "type": { "text": "number" }, "default": "50", "description": "Current numeric value." },
-            { "name": "min", "type": { "text": "number" }, "default": "0", "description": "Minimum allowed value." },
-            { "name": "max", "type": { "text": "number" }, "default": "100", "description": "Maximum allowed value." },
-            { "name": "step", "type": { "text": "number" }, "default": "1", "description": "Increment step size." },
-            { "name": "orientation", "type": { "text": "'horizontal' | 'vertical'" }, "default": "'horizontal'", "description": "Track orientation." },
-            { "name": "disabled", "type": { "text": "boolean" }, "default": "false", "description": "Disables slider interaction." },
-            { "name": "name", "type": { "text": "string" }, "description": "Form field name." },
-            { "name": "unit", "type": { "text": "string" }, "default": "\"\"", "description": "Optional unit suffix appended to min, value, and max readouts (e.g. '%' or 'ms')." },
-            { "name": "hide-value", "type": { "text": "boolean" }, "default": "false", "description": "Hide the live current-value readout below the track." },
-            { "name": "hide-bounds", "type": { "text": "boolean" }, "default": "false", "description": "Hide the min/max bound labels below the track." }
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "Current numeric value."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Minimum allowed value."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Maximum allowed value."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Increment step size."
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "description": "Track orientation."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables slider interaction."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Form field name."
+            },
+            {
+              "name": "unit",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Optional unit suffix appended to min, value, and max readouts (e.g. '%' or 'ms')."
+            },
+            {
+              "name": "hide-value",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide the live current-value readout below the track."
+            },
+            {
+              "name": "hide-bounds",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide the min/max bound labels below the track."
+            }
           ]
         }
       ]
@@ -3298,6 +4222,22 @@
                 "text": "boolean"
               },
               "description": "Triggers brief tactile vibration on coarse-pointer mobile devices when toggled."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Form value when checked."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Notification Alerts'",
+              "description": "Slotted or attribute text label."
             }
           ],
           "events": [
@@ -3369,6 +4309,37 @@
               },
               "default": "false",
               "description": "Render accessible skeleton loading rows and set aria-busy=\"true\"."
+            },
+            {
+              "name": "data",
+              "type": {
+                "text": "string"
+              },
+              "description": "Configures data attribute."
+            },
+            {
+              "name": "columns",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Configures columns attribute."
+            },
+            {
+              "name": "hover",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Highlights row on hover."
+            },
+            {
+              "name": "striped",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Alternates row background colors."
             }
           ],
           "events": [
@@ -3442,6 +4413,22 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "'overview'",
+              "description": "Tab identifier matching el-tabs value."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables tab item."
             }
           ]
         }
@@ -3543,6 +4530,13 @@
               "type": {
                 "text": "number"
               }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Textarea content."
             }
           ],
           "events": [
@@ -3576,6 +4570,16 @@
               "name": "themechange",
               "description": "Fired when theme toggles: detail.theme"
             }
+          ],
+          "attributes": [
+            {
+              "name": "theme",
+              "type": {
+                "text": "'light' | 'dark' | 'system'"
+              },
+              "default": "'system'",
+              "description": "Active color scheme theme."
+            }
           ]
         }
       ]
@@ -3600,6 +4604,14 @@
                 "text": "'vertical' | 'horizontal'"
               },
               "default": "'vertical'"
+            },
+            {
+              "name": "reverse",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Reverses chronological order of items."
             }
           ]
         },
@@ -3625,6 +4637,22 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "name": "title",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Event Title'",
+              "description": "Item headline."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Synchronizing edge workers.'",
+              "description": "Fallback body description text."
             }
           ]
         }
@@ -3642,7 +4670,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "position",
+              "type": {
+                "text": "'bottom-right' | 'top-right' | 'bottom-left' | 'top-left' | 'top-center' | 'bottom-center'"
+              },
+              "default": "'bottom-right'",
+              "description": "Screen docking quadrant."
+            },
+            {
+              "name": "expand",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Always expand toast stack instead of collapsing cards."
+            }
+          ]
         }
       ]
     },
@@ -3674,7 +4720,56 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether the toggle button is pressed."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables user interaction."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Configures value attribute."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'",
+              "description": "Component sizing."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'default' | 'primary' | 'secondary' | 'danger' | 'success' | 'warning' | 'info' | 'outline'"
+              },
+              "default": "'primary'",
+              "description": "Configures variant attribute."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Toggle Item'",
+              "description": "Text label."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -3780,7 +4875,25 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "description": "Toolbar layout orientation."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables all toolbar controls."
+            }
+          ]
         }
       ]
     },
@@ -3817,6 +4930,14 @@
                 "text": "number"
               },
               "default": "150"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables tooltip."
             }
           ]
         }
@@ -3834,7 +4955,17 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": [
+            {
+              "name": "max-width",
+              "type": {
+                "text": "string"
+              },
+              "default": "'320px'",
+              "description": "Maximum width constraint."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -3923,7 +5054,8 @@
           "superclass": {
             "name": "Elementum",
             "module": "src/index.js"
-          }
+          },
+          "attributes": []
         }
       ]
     },

@@ -255,3 +255,28 @@ test('Catalog Contract 6: Automated Source-vs-Catalog Diff Validator passes with
     `Catalog diff audit found issues:\n${JSON.stringify(report.findings, null, 2)}`
   );
 });
+
+test('Catalog Contract 7: Every component observedAttribute is declared in custom-elements.json', () => {
+  const cem = JSON.parse(fs.readFileSync(path.join(rootDir, 'custom-elements.json'), 'utf8'));
+  const missing = [];
+  for (const mod of cem.modules || []) {
+    for (const decl of mod.declarations || []) {
+      const tag = decl.tagName;
+      if (!tag) continue;
+      const cls = customElements.get(tag);
+      if (!cls) continue;
+      const cemAttrs = new Set((decl.attributes || []).map((a) => a.name));
+      for (const attr of cls.observedAttributes || []) {
+        if (!cemAttrs.has(attr)) {
+          missing.push(`${tag}.${attr}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(
+    missing,
+    [],
+    `Observed attributes missing from custom-elements.json (${missing.length}):\n${missing.join('\n')}`
+  );
+});
+
