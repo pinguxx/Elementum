@@ -1695,6 +1695,14 @@
               }
             },
             {
+              "name": "type",
+              "type": {
+                "text": "'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'search' | 'date' | 'time'"
+              },
+              "default": "'text'",
+              "description": "Native HTML input type."
+            },
+            {
               "name": "size",
               "type": {
                 "text": "'sm' | 'md' | 'lg'"

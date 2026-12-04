@@ -421,6 +421,7 @@ export type ElInputProps = ElementumComponentProps<ElementFor<'el-input'>, {
   required?: boolean;
   pattern?: string;
   minlength?: number;
+  type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'search' | 'date' | 'time';
   size?: 'sm' | 'md' | 'lg';
 }, {
   onInput?: (event: CustomEvent<any> & Event) => void;
