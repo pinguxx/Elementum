@@ -9,7 +9,7 @@ import { PROMPTS, createPromptHandlers } from './prompts.js';
 const textEncoder = new TextEncoder();
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
-export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBudgets = {} }) {
+export function createMcpHandler({ manifest, tokens, tokensCss = '', pkg, metadata = {}, sizeBudgets = {} }) {
   const MAX_PAYLOAD_BYTES = 128 * 1024;
   const MAX_BATCH_SIZE = 20;
   const SAFE_TAG_RE = /^[a-z][a-z0-9]*-[a-z0-9-]+$/;
@@ -57,8 +57,9 @@ export function createMcpHandler({ manifest, tokens, pkg, metadata = {}, sizeBud
   );
   const declByTag = new Map(allDeclarations.map((d) => [d.tagName, d]));
   const definedTokens = new Set();
-  if (typeof tokens === 'string') {
-    for (const m of tokens.matchAll(/(--el-[a-z0-9-]+)\s*:/gi)) {
+  const cssSource = typeof tokensCss === 'string' && tokensCss ? tokensCss : typeof tokens === 'string' ? tokens : '';
+  if (cssSource) {
+    for (const m of cssSource.matchAll(/(--el-[a-z0-9-]+)\s*:/gi)) {
       definedTokens.add(m[1].toLowerCase());
     }
   }
