@@ -537,7 +537,13 @@
 
       <el-code-block id="hero-install-code" copyable language="bash" compact code="npm install @wcomp/elementum && npx @wcomp/elementum init" style="margin: 0 auto;"></el-code-block>
       <br>
-      <el-code-block id="hero-agent-prompt" copyable compact language="text" code="Set up @wcomp/elementum in this project: 1) npm install @wcomp/elementum && npx @wcomp/elementum init, 2) npx skills add pinguxx/Elementum --skill elementum, 3) read node_modules/@wcomp/elementum/llms.txt before generating UI." style="margin: 0 auto;"></el-code-block>
+      <el-code-block id="hero-unpkg-code" copyable compact language="html" code='<link rel="stylesheet" href="https://unpkg.com/@wcomp/elementum/tokens.css" />
+<script type="module" src="https://unpkg.com/@wcomp/elementum"></script>' style="margin: 0 auto;"></el-code-block>
+      <div style="margin-top: 12px;">
+        <el-button id="copy-agent-prompt-btn" size="sm" variant="ghost" onclick="navigator.clipboard?.writeText('Set up @wcomp/elementum in this project: 1) npm install @wcomp/elementum && npx @wcomp/elementum init, 2) npx skills add pinguxx/Elementum --skill elementum, 3) read node_modules/@wcomp/elementum/llms.txt before generating UI.'); this.textContent = 'Copied Agent Prompt ✓'; setTimeout(() => { this.textContent = 'Copy Agent Setup Prompt (Claude / Cursor)'; }, 2000);">
+          Copy Agent Setup Prompt (Claude / Cursor)
+        </el-button>
+      </div>
 
       <p style="margin: 18px auto 0; font-size: 0.85rem; color: var(--el-text-secondary, #475569); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px;">
         <span>100/100 Edge MCP (<code>mcptry.com</code>)</span>
