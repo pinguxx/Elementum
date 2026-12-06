@@ -405,6 +405,21 @@
   visibility: hidden;
 }
 
+/* Optional page-level cloak while ES modules register custom elements (zero flash on dark/light switch) */
+:root:not([data-dsd]).el-cloak body {
+  opacity: 0;
+}
+
+:root:not([data-dsd]) body {
+  transition: opacity 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-dsd]) body {
+    transition: none;
+  }
+}
+
 /* ========================================================
    Sidebar Layout & State Helpers
    ======================================================== */
