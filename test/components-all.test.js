@@ -942,6 +942,48 @@ test('<el-slider> renders min, current value, and max by default with unit and h
   slider.remove();
 });
 
+test('<el-table> exposes keyboard-focusable .table-scroll region and native <button> inside sortable <th> (#41)', () => {
+  const ElTable = customElements.get('el-table');
+  const cssText = ElTable.styles.cssText;
+  assert.match(cssText, /\.table-scroll\s*\{[^}]*overflow-x:\s*auto/);
+  assert.doesNotMatch(cssText, /:host\s*\{[^}]*overflow-x:\s*auto/);
+
+  const table = document.createElement('el-table');
+  table.setAttribute('aria-label', 'Quarterly Metrics');
+  table.columns = [
+    { key: 'metric', label: 'Metric', sortable: true },
+    { key: 'notes', label: 'Notes', sortable: false },
+  ];
+  table.data = [
+    { metric: 'Revenue', notes: 'Q4 actual' },
+    { metric: 'Costs', notes: 'Q4 forecast' },
+  ];
+  document.body.appendChild(table);
+
+  const scroller = table.shadowRoot.querySelector('.table-scroll');
+  assert.ok(scroller);
+  assert.equal(scroller.getAttribute('tabindex'), '0');
+  assert.equal(scroller.getAttribute('role'), 'region');
+  assert.equal(scroller.getAttribute('aria-label'), 'Quarterly Metrics');
+
+  const headers = table.shadowRoot.querySelectorAll('thead th');
+  assert.equal(headers.length, 2);
+  assert.equal(headers[0].getAttribute('aria-sort'), 'none');
+  const sortBtn = headers[0].querySelector('button.sort-btn[type="button"]');
+  assert.ok(sortBtn);
+  assert.equal(headers[1].querySelector('button'), null);
+
+  sortBtn.click();
+  assert.equal(headers[0].getAttribute('aria-sort'), 'ascending');
+  sortBtn.click();
+  assert.equal(headers[0].getAttribute('aria-sort'), 'descending');
+  sortBtn.click();
+  assert.equal(headers[0].getAttribute('aria-sort'), 'none');
+
+  table.remove();
+});
+
+
 
 
 

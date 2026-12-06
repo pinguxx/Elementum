@@ -58,7 +58,7 @@ export class ElBottomNav extends Elementum {
       background: var(--el-surface-card, #ffffff);
       color: var(--el-text-primary, #0f172a);
       border-top: 1px solid var(--el-surface-border, #e5e7eb);
-      padding: 6px var(--el-spacing-sm, 8px) max(6px, env(safe-area-inset-bottom));
+      padding: 6px max(var(--el-spacing-sm, 8px), env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(var(--el-spacing-sm, 8px), env(safe-area-inset-left, 0px));
       box-sizing: border-box;
       width: 100%;
     }
@@ -284,35 +284,37 @@ export class ElBottomNavItem extends Elementum {
   };
 
   render() {
-    const content = () => {
+    const renderBadge = () => {
       const badgeText = formatBadge(this.badge.value);
-      return html`
-        <span class="icon-wrap" part="icon">
-          <slot name="icon"></slot>
-          ${badgeText ? html`<span class="badge" part="badge">${badgeText}</span>` : ''}
-        </span>
-        <span class="label" part="label"><slot>${() => this.label.value}</slot></span>
-      `;
+      return badgeText ? html`<span class="badge" part="badge">${badgeText}</span>` : '';
     };
 
+    const innerContent = () => html`
+      <span class="icon-wrap" part="icon">
+        <slot name="icon"></slot>
+        ${renderBadge}
+      </span>
+      <span class="label" part="label"><slot>${() => this.label.value}</slot></span>
+    `;
+
     return html`${() =>
-      this.href.value
+      Boolean(this.href.value)
         ? html`<a
             class="nav-item"
             part="item"
-            href=${sanitizeHref(this.href.value)}
-            aria-current=${this.active.value ? 'page' : null}
-            aria-disabled=${this.disabled.value ? 'true' : null}
+            href=${() => sanitizeHref(this.href.value)}
+            aria-current=${() => (this.active.value ? 'page' : null)}
+            aria-disabled=${() => (this.disabled.value ? 'true' : null)}
             @click=${this.#onActivate}
-          >${content()}</a>`
+          >${innerContent()}</a>`
         : html`<button
             type="button"
             class="nav-item"
             part="item"
-            ?disabled=${this.disabled.value}
-            aria-current=${this.active.value ? 'page' : null}
+            ?disabled=${() => this.disabled.value}
+            aria-current=${() => (this.active.value ? 'page' : null)}
             @click=${this.#onActivate}
-          >${content()}</button>`}`;
+          >${innerContent()}</button>`}`;
   }
 }
 

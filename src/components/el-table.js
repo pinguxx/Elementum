@@ -153,9 +153,20 @@ export class ElTable extends Elementum {
     :host {
       display: block;
       width: 100%;
+      max-width: 100%;
+      font-family: inherit;
+    }
+
+    .table-scroll {
+      width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      font-family: inherit;
+      overscroll-behavior-x: contain;
+    }
+
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--el-focus-ring, #2563eb);
+      outline-offset: -2px;
     }
 
     table {
@@ -178,12 +189,30 @@ export class ElTable extends Elementum {
     }
 
     th.sortable {
+      padding: 0;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      width: 100%;
+      padding: 12px 16px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
       cursor: pointer;
       transition: background-color 0.15s ease;
     }
 
-    th.sortable:hover {
+    .sort-btn:hover {
       background: var(--el-surface-border, #e2e8f0);
+    }
+
+    .sort-btn:focus-visible {
+      outline: 2px solid var(--el-focus-ring, #2563eb);
+      outline-offset: -2px;
     }
 
     .sort-icon {
@@ -252,11 +281,6 @@ export class ElTable extends Elementum {
       max-height: var(--el-table-height, 400px);
       overflow-y: auto;
       position: relative;
-    }
-
-    :host([virtual]) .table-scroll:focus-visible {
-      outline: 2px solid var(--el-primary, #3b82f6);
-      outline-offset: -2px;
     }
 
     :host([virtual]) thead th {
@@ -486,7 +510,9 @@ export class ElTable extends Elementum {
       <div
         class="table-scroll"
         part="scroll"
-        tabindex=${() => (this.virtual.value ? '0' : null)}
+        role="region"
+        aria-label=${() => this.getAttribute('aria-label') || 'Data table'}
+        tabindex="0"
         @scroll=${this.#onScroll}
       >
         <table
@@ -526,12 +552,16 @@ export class ElTable extends Elementum {
                               : 'descending'
                             : 'none'
                           : null}
-                      @click=${col.sortable ? () => this.sortBy(col.key) : null}
                     >
-                      ${col.label || col.key}
-                      ${() =>
-                        col.sortable
-                          ? html`
+                      ${col.sortable
+                        ? html`
+                            <button
+                              type="button"
+                              class="sort-btn"
+                              part="sort-button"
+                              @click=${() => this.sortBy(col.key)}
+                            >
+                              ${col.label || col.key}
                               <span
                                 class=${() =>
                                   `sort-icon ${this.sortKey.value === col.key ? 'active' : ''}`}
@@ -544,8 +574,9 @@ export class ElTable extends Elementum {
                                       : '▼'
                                     : '⇅'}
                               </span>
-                            `
-                          : ''}
+                            </button>
+                          `
+                        : col.label || col.key}
                     </th>
                   `
                 );

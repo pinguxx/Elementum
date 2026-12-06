@@ -4,6 +4,15 @@ All notable changes to `@wcomp/elementum` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.2] - 2026-12-05
+
+### Fixed
+- **`<el-bottom-nav-item>` link persistence & horizontal safe-area fallbacks (#39):** Kept the outer link/button element stable across reactive attribute updates (`active`, `disabled`, `badge`, `label`) by moving those bindings inside inner reactive expressions so connected `<a>` elements are never detached mid-click; added `env(safe-area-inset-left/right, 0px)` and `0px` safe-area fallbacks on `<el-bottom-nav>`.
+- **`<el-tabs>` mobile horizontal scrolling & overflow containment (#40):** Constrained `:host` and `.tablist` with `max-width: 100%`, enabled smooth horizontal touch scrolling (`overflow-x: auto`, `overscroll-behavior-x: contain`, `scrollbar-width: none`, `white-space: nowrap`, `flex-shrink: 0`), fixed `.tab-indicator` `bottom: 0` clipping, and scrolled selected tabs into view on click/keyboard activation.
+- **`<el-table>` accessible scroll region & keyboard-sortable column headers (#41):** Moved horizontal scroll onto `.table-scroll` (`role="region"`, `tabindex="0"`, contextual `aria-label`) for WCAG 2.2 AA `scrollable-region-focusable` compliance, and rendered native `<button type="button" class="sort-btn" part="sort-button">` controls inside sortable `<th>` cells (`Tab`, `Enter`, `Space`) with `aria-sort` preserved on `<th>`.
+- **`<el-alert-dialog>` & dark-mode/FOUC polish:** Applied `visibility: hidden` to closed `<el-alert-dialog>` backdrops to keep closed dialogs out of the accessibility tree and Tab order; added instant-theme inline init and `.el-cloak` reveal across 14 docs/example pages plus `src/tokens.css`; fixed undefined surface tokens in `examples/webmcp.html` and `examples/registry.html`; wired `src/tokens.css` (`tokensCss`) into MCP token linting; and restored the 2-line zero-build CDN snippet on `index.html`.
+- **Custom Elements Manifest (`custom-elements.json`) attribute parity:** Exposed `el-input` `type` (`text`, `email`, `password`, `tel`, `url`, `number`, `search`, `date`, `time`) and backfilled `128` missing `observedAttributes` across `53` components, syncing React wrappers, IDE metadata, and `Catalog Contract 7`.
+
 ## [0.12.1] - 2026-12-03
 
 ### Fixed

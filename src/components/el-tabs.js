@@ -51,6 +51,7 @@ export class ElTabs extends Elementum {
   static styles = css`
     :host {
       display: block;
+      max-width: 100%;
       font-family: inherit;
     }
 
@@ -58,8 +59,19 @@ export class ElTabs extends Elementum {
       position: relative;
       display: flex;
       gap: 4px;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
       border-bottom: 1px solid var(--el-surface-border, #e5e7eb);
       margin-bottom: var(--el-spacing-md, 16px);
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
     }
 
     :host([variant='pill']) .tablist {
@@ -73,7 +85,7 @@ export class ElTabs extends Elementum {
     .tab-indicator {
       position: absolute;
       left: 0;
-      bottom: -1px;
+      bottom: 0;
       height: 2px;
       background: var(--el-color-primary-text, #1d4ed8);
       border-radius: 9999px;
@@ -102,6 +114,9 @@ export class ElTabs extends Elementum {
       z-index: 1;
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 44px;
       padding: var(--el-spacing-sm, 8px) var(--el-spacing-md, 16px);
       font-size: 0.9375rem;
       font-weight: 500;
@@ -287,8 +302,9 @@ export class ElTabs extends Elementum {
     const targetVal = tabList[nextIndex].value;
     this.selectTab(targetVal);
     const allIdx = this.tabs.value.findIndex((t) => t.value === targetVal);
-    const buttons = this.root.querySelectorAll('.tab-btn');
-    buttons[allIdx]?.focus();
+    const btn = this.root.querySelectorAll('.tab-btn')[allIdx];
+    btn?.focus();
+    btn?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   };
 
   render() {
@@ -310,8 +326,11 @@ export class ElTabs extends Elementum {
                 class=${() => `tab-btn ${this.activeTab.value === tab.value ? 'active' : ''}`}
                 aria-selected=${() => (this.activeTab.value === tab.value ? 'true' : 'false')}
                 tabindex=${() => (this.activeTab.value === tab.value ? '0' : '-1')}
-                @click=${() => {
-                  if (!tab.disabled) this.selectTab(tab.value);
+                @click=${(e) => {
+                  if (!tab.disabled) {
+                    this.selectTab(tab.value);
+                    e.currentTarget?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+                  }
                 }}
               >
                 ${tab.label}

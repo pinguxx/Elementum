@@ -106,7 +106,7 @@ test.describe('Hard-8 Complex Component Stress Tests (1000+ rows, Nested Modals,
       const scrolledFirstIndex = Number(scrolledRows[0]?.getAttribute('aria-rowindex') || 0);
 
       // Toggle sort and verify aria-sort
-      table.shadowRoot.querySelector('thead th.sortable').click();
+      table.shadowRoot.querySelector('thead th.sortable button').click();
       const ariaSort = table.shadowRoot.querySelector('thead th.sortable').getAttribute('aria-sort');
 
       // Verify loading skeleton state
@@ -405,6 +405,152 @@ test.describe('Hard-8 Complex Component Stress Tests (1000+ rows, Nested Modals,
       if (dd && typeof dd.close === 'function') dd.close();
     });
     await page.waitForTimeout(250);
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const serious = axe.violations.filter((v) => ['critical', 'serious'].includes(v.impact));
+    expect(serious).toEqual([]);
+  });
+
+  test('Mobile 375px regression (#39, #40, #41): bottom-nav a-tag persistence, scrollable pill tabs, accessible & sortable table', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/index.html');
+    await page.waitForFunction(() =>
+      customElements.get('el-table') &&
+      customElements.get('el-tabs') &&
+      customElements.get('el-tab') &&
+      customElements.get('el-bottom-nav') &&
+      customElements.get('el-bottom-nav-item')
+    );
+
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('dir');
+      document.body.innerHTML = '';
+      const main = document.createElement('main');
+      main.style.cssText = 'padding: 16px 16px 96px; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px;';
+      main.innerHTML = `
+        <h1>Mobile Viewport Regressions</h1>
+        <el-tabs id="mobile-tabs" variant="pill" value="overview">
+          <el-tab value="overview" label="Overview">Overview content</el-tab>
+          <el-tab value="analytics" label="Analytics">Analytics content</el-tab>
+          <el-tab value="customers" label="Customers">Customers content</el-tab>
+          <el-tab value="billing" label="Billing &amp; Usage">Billing content</el-tab>
+          <el-tab value="integrations" label="Integrations">Integrations content</el-tab>
+          <el-tab value="security" label="Security">Security content</el-tab>
+        </el-tabs>
+        <el-table id="static-table" aria-label="Quarterly Metrics"></el-table>
+        <button id="before-sort-table" type="button">Focus Jump</button>
+        <el-table id="sortable-table" aria-label="Sortable Metrics"></el-table>
+      `;
+      document.body.appendChild(main);
+
+      const nav = document.createElement('el-bottom-nav');
+      nav.id = 'mobile-nav';
+      nav.setAttribute('aria-label', 'Mobile navigation');
+      nav.setAttribute('value', 'home');
+      nav.innerHTML = `
+        <el-bottom-nav-item id="nav-home" value="home" href="#home" label="Home"></el-bottom-nav-item>
+        <el-bottom-nav-item id="nav-search" value="search" href="#search" label="Search"></el-bottom-nav-item>
+        <el-bottom-nav-item id="nav-settings" value="settings" href="#settings" label="Settings" badge="2"></el-bottom-nav-item>
+      `;
+      document.body.appendChild(nav);
+
+      const staticTable = document.getElementById('static-table');
+      staticTable.columns = [
+        { key: 'quarter', label: 'Quarter' },
+        { key: 'region', label: 'Region Segment' },
+        { key: 'revenue', label: 'Gross Revenue' },
+        { key: 'margin', label: 'Net Margin' },
+        { key: 'pipeline', label: 'Active Pipeline' },
+      ];
+      staticTable.data = [
+        { quarter: 'Q1 2026', region: 'North America', revenue: '$1,420,000', margin: '34.2%', pipeline: '$4,800,000' },
+        { quarter: 'Q2 2026', region: 'EMEA Enterprise', revenue: '$1,680,000', margin: '36.8%', pipeline: '$5,150,000' },
+      ];
+
+      const sortableTable = document.getElementById('sortable-table');
+      sortableTable.columns = [
+        { key: 'service', label: 'Service', sortable: true },
+        { key: 'latency', label: 'P95 Latency', sortable: true },
+        { key: 'owner', label: 'Owner' },
+      ];
+      sortableTable.data = [
+        { service: 'Gateway', latency: '42ms', owner: 'Core' },
+        { service: 'Billing', latency: '18ms', owner: 'Payments' },
+      ];
+    });
+
+    await page.waitForTimeout(80);
+
+    // #40: el-tabs mobile scrolling without document overflow or wrapping
+    const tabsMetrics = await page.evaluate(() => {
+      const tabs = document.getElementById('mobile-tabs');
+      const btns = Array.from(tabs.shadowRoot.querySelectorAll('.tab-btn'));
+      return {
+        docScrollWidth: document.documentElement.scrollWidth,
+        whiteSpaces: btns.map((b) => getComputedStyle(b).whiteSpace),
+      };
+    });
+    expect(tabsMetrics.docScrollWidth).toBeLessThanOrEqual(375);
+    expect(tabsMetrics.whiteSpaces.length).toBe(6);
+    expect(tabsMetrics.whiteSpaces.every((ws) => ws === 'nowrap')).toBe(true);
+
+    // #41: el-table keyboard focus on sort-btn via Tab and sort via Enter/Space
+    await page.locator('#before-sort-table').focus();
+    await page.keyboard.press('Tab'); // .table-scroll region (tabindex="0")
+    await page.keyboard.press('Tab'); // first th.sortable button.sort-btn
+
+    const focusClass = await page.evaluate(() => {
+      const table = document.getElementById('sortable-table');
+      const active = table.shadowRoot.activeElement;
+      return active ? `${active.tagName.toLowerCase()}.${active.className}` : null;
+    });
+    expect(focusClass).toBe('button.sort-btn');
+
+    await page.keyboard.press('Enter');
+    const ascSort = await page.evaluate(() => {
+      const table = document.getElementById('sortable-table');
+      return table.shadowRoot.querySelector('th.sortable')?.getAttribute('aria-sort');
+    });
+    expect(ascSort).toBe('ascending');
+
+    await page.keyboard.press('Space');
+    const descSort = await page.evaluate(() => {
+      const table = document.getElementById('sortable-table');
+      return table.shadowRoot.querySelector('th.sortable')?.getAttribute('aria-sort');
+    });
+    expect(descSort).toBe('descending');
+
+    // #39: el-bottom-nav-item keeps exact <a> node connected during & after click
+    const navPersist = await page.evaluate(() => {
+      const nav = document.getElementById('mobile-nav');
+      const item = document.getElementById('nav-settings');
+      const aBefore = item.shadowRoot.querySelector('a');
+      let sameDuringSyncClick = false;
+      let connectedDuringSyncClick = false;
+      aBefore.addEventListener('click', (e) => {
+        e.preventDefault();
+        sameDuringSyncClick = item.shadowRoot.querySelector('a') === aBefore;
+        connectedDuringSyncClick = aBefore.isConnected;
+      }, { once: true });
+      aBefore.click();
+      const aAfter = item.shadowRoot.querySelector('a');
+      return {
+        navValue: nav.getAttribute('value'),
+        sameDuringSyncClick,
+        connectedDuringSyncClick,
+        sameAfter: aAfter === aBefore,
+        connectedAfter: aAfter?.isConnected === true,
+      };
+    });
+    expect(navPersist).toEqual({
+      navValue: 'settings',
+      sameDuringSyncClick: true,
+      connectedDuringSyncClick: true,
+      sameAfter: true,
+      connectedAfter: true,
+    });
 
     const axe = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
