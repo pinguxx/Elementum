@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+vendor/
+
+# Build outputs and caches
+target/
+dist/
+build/
+.next/
+.nuxt/
+.svelte-kit/
+.cache/
+__pycache__/
+.godot/
+coverage/
+playwright-report/
+test-results/
+
+# Lockfiles and generated bundles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lockb
+Cargo.lock
+uv.lock
+*.min.js
+*.min.css
+*.map
+
+# Graph/index output and binary assets
+graphify-out/
+.codegraph/
+*.wasm
+*.bin
+*.sqlite
+*.db
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.ico
+*.pdf
+*.zip

@@ -86,3 +86,9 @@ npm run bench:frameworks -- --write  # Re-measure React vs. Vue 3 vs. Vanilla co
 npm run react:generate    # Regenerate src/react/index.js & src/react/index.d.ts from CEM
 npm run mcp:metadata      # Regenerate mcp/component-metadata.json
 ```
+
+## Token-Efficient Agent Workflow
+
+- Prefer `rtk`-prefixed CLI commands when RTK is available.
+- Query `graphify-out/graph.json` for symbols and relationships before reading multiple source files; run `graphify update .` after code changes.
+- Avoid reading lockfiles, dependency directories, and build output; use `rg` and focused file ranges.
