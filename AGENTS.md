@@ -92,3 +92,4 @@ npm run mcp:metadata      # Regenerate mcp/component-metadata.json
 - Prefer `rtk`-prefixed CLI commands when RTK is available.
 - Query `graphify-out/graph.json` for symbols and relationships before reading multiple source files; run `graphify update .` after code changes.
 - Avoid reading lockfiles, dependency directories, and build output; use `rg` and focused file ranges.
+- **Git Commit Author Hygiene:** Never commit with `noreply@github.com` (maps to GitHub `web-flow`) or default `Antigravity` from `/etc/gitconfig`. Before running `git commit`, check `git config user.email`; if unset or `noreply@github.com`, set repo-local `user.name` and `user.email` from `gh api user` (falling back to `<id>+<login>@users.noreply.github.com` if `email` is null), or ask the contributor if `gh` is unavailable.
