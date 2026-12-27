@@ -44,21 +44,21 @@ Once `1.0.0` is tagged, **breaking changes require a major version bump (`2.0.0`
 
 ## 4. Pre-1.0 Roadmap (`0.8.x` -> `0.9.x` -> `0.10.x+` -> `1.0.0`)
 
-`1.0.0` is not imminent. Freezing 115 components under SemVer requires multiple `0.x` minor cycles (at least 5 to 6 releases) shaped by real user feedback before tagging `1.0.0-rc.1`.
+`1.0.0` is not imminent. Freezing 116 components under SemVer requires multiple `0.x` minor cycles (at least 5 to 6 releases) shaped by real user feedback before tagging `1.0.0-rc.1`.
 
 ### Completed baseline (`0.8.x`)
 
 - [x] Zero runtime dependencies enforced by external consumer tarball install (`npm run verify:consumer`)
 - [x] >= 95% automated line coverage, strict TypeScript checking (`npm run typecheck`), and per-entrypoint gzip budgets (`npm run check:size`)
 - [x] Exhaustive formal invariant verification (`npm run verify:formal`, 6,147 states/topologies across `signal.js`, `a2ui.js`, and `el-toast.js`) enforced in CI
-- [x] Cross-browser E2E and WCAG 2.2 AA `axe-core` checks (`npm run test:e2e`) across Chromium, Firefox, and WebKit, including dark-mode contrast across all 115 components (`e2e/dark-mode-contrast.spec.js`), 10-widget WAI-ARIA APG keyboard state machines (`e2e/a11y-keyboard-apg.spec.js`), and Hard-8 stress tests (`e2e/hard-8-stress.spec.js`)
+- [x] Cross-browser E2E and WCAG 2.2 AA `axe-core` checks (`npm run test:e2e`) across Chromium, Firefox, and WebKit, including dark-mode contrast across all 116 components (`e2e/dark-mode-contrast.spec.js`), 10-widget WAI-ARIA APG keyboard state machines (`e2e/a11y-keyboard-apg.spec.js`), and Hard-8 stress tests (`e2e/hard-8-stress.spec.js`)
 - [x] Official React wrapper entrypoint (`@wcomp/elementum/react`) verified against React 18 and 19 consumers (`npm run verify:react`)
 - [x] Public migration guides (`docs/migration-guide.md`, `docs/tailwind-guide.md`), auto-generated `::part()` reference (`docs/styling-reference.md`), and connected platform showcase (`showcase.html`)
 
 ### Completed hardening (`0.9.x` – `0.10.x`)
 
 - [x] **Cross-browser dark-mode parity without `:host-context()`**: Migrate remaining `:host-context([data-theme="dark"])` rules in `src/components/*.js` to `--el-*` CSS custom properties so Firefox and Safari dark mode match Chromium 1:1.
-- [x] **API surface consistency pass (`v0.11.0`, #18)**: Normalized attribute types, closed variant/size/orientation unions, and `name` parity across all 115 components and 17 FACE controls, permanently enforced by `npm run audit:api`.
+- [x] **API surface consistency pass (`v0.11.0`, #18)**: Normalized attribute types, closed variant/size/orientation unions, and `name` parity across all 116 components and 17 FACE controls, permanently enforced by `npm run audit:api`.
 - [x] **State-transition E2E coverage across stateful components (`v0.11.0`, #19)**: Expanded real pointer and keyboard interaction assertions across form controls, groups, pickers, disclosures, overlays, and navigation (`e2e/state-transitions.spec.js`).
 - [x] **Complex widget hardening (`v0.11.0`)**: Hardened `el-table` (opt-in 10k-row virtualization, loading skeleton, `aria-sort`, live announcements), `el-datepicker` / `el-calendar` (`min`/`max` clamping, typed entry, `ArrowDown` focus), `el-dropdown` / `el-select` (roving focus & multi-char typeahead), `el-dialog` / `el-drawer` / `el-popover` (ref-counted scroll lock & nested `Escape` stacking), `el-autocomplete` (error+retry & stale-request race guard), `el-command` (nested sub-pages), `el-tree-view` (typeahead & lazy-load), and CJK IME guards.
 
@@ -93,7 +93,7 @@ node benchmarks/agent-eval/score.js benchmarks/agent-eval/submissions/arm-1-elem
 ```
 
 ### Known Trade-Offs (Honest Caveats at `v0.12.2`)
-- **Surface area vs. depth**: 115 components is a wide catalog; while all 115 pass unit + Playwright + `axe-core` gates, complex widgets (`el-table`, `el-datepicker`, `el-autocomplete`, `el-command`, `el-tree-view`) are our highest priority for real-world edge-case hardening before `1.0.0`.
+- **Surface area vs. depth**: 116 components is a wide catalog; while all 116 pass unit + Playwright + `axe-core` gates, complex widgets (`el-table`, `el-datepicker`, `el-autocomplete`, `el-command`, `el-tree-view`) are our highest priority for real-world edge-case hardening before `1.0.0`.
 - **Shadow DOM & Tailwind**: Global utility classes do not pierce Shadow DOM; teams use `--el-*` tokens, `[&::part(...)]:` variants ([`docs/tailwind-guide.md`](./tailwind-guide.md)), or `unstyled` mode + `@wcomp/elementum/behaviors`.
 - **Protocol maturity**: `@wcomp/elementum/a2ui`, `@wcomp/elementum/ag-ui`, and `@wcomp/elementum/agent` remain `Beta` / `Experimental` while upstream agent UI protocols continue to evolve.
 

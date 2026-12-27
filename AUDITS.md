@@ -10,12 +10,12 @@
 | Field | Verified Value |
 | :--- | :--- |
 | **Package & Version** | `@wcomp/elementum@0.12.2` |
-| **Git Commit SHA (HEAD)** | `f6da9f3` |
-| **Audit Date (UTC)** | `2026-12-06` |
+| **Git Commit SHA (HEAD)** | `4f7ba95` |
+| **Audit Date (UTC)** | `2026-12-27` |
 | **Runtime Dependencies** | **0 (Verified)** (optional React `peerDependencies`: `>=18.0.0`) |
-| **Registered Components** | **115** Custom Elements (`115` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |
-| **Canonical MCP Endpoint** | `https://elementum-sage.vercel.app/mcp` (**115** component specs) |
-| **Gated Entrypoint Budgets** | **91** ESM entrypoints tracked in [size-budget.json](./size-budget.json) |
+| **Registered Components** | **116** Custom Elements (`116` Production Verified · `0` Stable · `0` Experimental in [QUALITY.md](./QUALITY.md)) |
+| **Canonical MCP Endpoint** | `https://elementum-sage.vercel.app/mcp` (**116** component specs) |
+| **Gated Entrypoint Budgets** | **93** ESM entrypoints tracked in [size-budget.json](./size-budget.json) |
 
 ### Toolchain Versions Used
 
@@ -34,7 +34,7 @@
 | Audit Area | Dedicated Report / Artifact | Automated Gate |
 | :--- | :--- | :--- |
 | **Per-Component Maturity Matrix** | [QUALITY.md](./QUALITY.md) | `npm run quality:report` & `npm run catalog:diff` |
-| **Manual Assistive-Technology Audit** | [docs/accessibility-audit.md](./docs/accessibility-audit.md) | Automated WCAG 2.2 AA `115 / 115` + pre-`1.0.0` NVDA / VoiceOver sign-off log |
+| **Manual Assistive-Technology Audit** | [docs/accessibility-audit.md](./docs/accessibility-audit.md) | Automated WCAG 2.2 AA `116 / 116` + pre-`1.0.0` NVDA / VoiceOver sign-off log |
 | **Security & MCP Threat Model** | [SECURITY.md](./SECURITY.md) & [test/security.test.js](./test/security.test.js) | GitHub CodeQL (0 alerts) + `npm test` |
 | **Performance Benchmarks** | [BENCHMARKS.md](./BENCHMARKS.md) | `npm run bench` |
 | **3-Way Framework Parity Benchmark** | [starters/framework-comparison/README.md](./starters/framework-comparison/README.md) | `npm run bench:frameworks` (React vs. Vue 3 vs. Vanilla) |
