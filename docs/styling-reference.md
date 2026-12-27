@@ -4,7 +4,7 @@
 > Use this cheat sheet to style Elementum components with Tailwind CSS (`[&::part(...)]:...`), custom CSS, or design-system overrides without reading component source files.
 
 - **Components scanned**: 84
-- **Components exposing `::part()`**: 71 (234 part selectors total)
+- **Components exposing `::part()`**: 71 (236 part selectors total)
 - **Global `--el-*` design tokens in `src/tokens.css`**: 93
 
 ## Quick Usage Recipes
@@ -43,7 +43,7 @@ el-button::part(button) {
 | `<el-aspect-ratio>` | `container` | _(inherits root tokens)_ |
 | `<el-autocomplete>` | `actions`, `announcer`, `chip`, `chips`, `clear-button`, `error`, `input`, `listbox`, `option`, `prefix`, `retry`, `spinner`, `wrapper` | `--el-color-danger-text`, `--el-color-primary`, `--el-color-primary-text`, `--el-font-sans`, `--el-radius-md`, `--el-radius-sm`, `--el-surface-border`, `--el-surface-card` _(+5 more)_ |
 | `<el-avatar>` | `avatar`, `initials`, `overflow`, `status` | `--el-avatar-overlap`, `--el-color-danger`, `--el-color-success`, `--el-font-sans`, `--el-radius-full`, `--el-radius-md`, `--el-surface-border`, `--el-surface-card` _(+3 more)_ |
-| `<el-badge>` | `badge` | `--el-color-primary`, `--el-font-sans`, `--el-radius-full`, `--el-surface-border`, `--el-surface-muted`, `--el-text-muted`, `--el-text-primary` |
+| `<el-badge>` | `badge` | `--el-color-primary`, `--el-font-sans`, `--el-radius-full`, `--el-surface-border`, `--el-surface-muted`, `--el-text-primary`, `--el-text-secondary` |
 | `<el-bones>` | `bone`, `bones`, `container` | `--el-radius-md`, `--el-skeleton-bg`, `--el-skeleton-shimmer` |
 | `<el-border-beam>` | _(tokens / slots)_ | `--el-color-accent`, `--el-color-primary` |
 | `<el-bottom-nav>` | `badge`, `icon`, `item`, `label`, `nav` | `--el-color-danger`, `--el-color-danger-contrast`, `--el-color-primary-text`, `--el-disabled-opacity`, `--el-focus-ring`, `--el-font-sans`, `--el-radius-md`, `--el-spacing-sm` _(+6 more)_ |
@@ -65,7 +65,7 @@ el-button::part(button) {
 | `<el-datepicker>` | `dropdown`, `input`, `panel-content` | `--el-radius-sm`, `--el-spacing-sm`, `--el-spacing-xs`, `--el-surface-border`, `--el-surface-muted`, `--el-text-base`, `--el-text-muted` |
 | `<el-dialog>` | `body`, `dialog`, `footer` | `--el-radius-lg`, `--el-radius-sm`, `--el-spacing-lg`, `--el-spacing-md`, `--el-spacing-sm`, `--el-surface-base`, `--el-surface-border`, `--el-surface-muted` _(+2 more)_ |
 | `<el-diff-viewer>` | `body`, `container`, `footer`, `header` | `--el-color-danger-text`, `--el-color-primary`, `--el-color-success`, `--el-color-success-text`, `--el-ease-out-expo`, `--el-font-mono`, `--el-font-sans`, `--el-radius-md` _(+10 more)_ |
-| `<el-drawer>` | `body`, `footer`, `handle`, `header`, `panel` | `--el-color-primary`, `--el-drawer-size`, `--el-font-sans`, `--el-radius-md`, `--el-radius-xl`, `--el-shadow-popover`, `--el-spacing-lg`, `--el-spacing-md` _(+7 more)_ |
+| `<el-drawer>` | `body`, `close-button`, `footer`, `handle`, `header`, `panel`, `title` | `--el-color-primary`, `--el-drawer-close-size`, `--el-drawer-size`, `--el-font-sans`, `--el-radius-md`, `--el-radius-xl`, `--el-shadow-popover`, `--el-spacing-lg` _(+8 more)_ |
 | `<el-dropdown>` | `panel`, `trigger` | `--el-radius-md`, `--el-spacing-sm`, `--el-spacing-xs`, `--el-surface-base`, `--el-surface-border` |
 | `<el-dropzone>` | `dropzone`, `file-list`, `headline`, `icon`, `subtext` | `--el-color-primary`, `--el-color-primary-text`, `--el-font-sans`, `--el-radius-lg`, `--el-radius-sm`, `--el-step-2`, `--el-surface-border`, `--el-surface-elevated` _(+5 more)_ |
 | `<el-empty-state>` | `actions`, `description`, `icon`, `title` | `--el-font-sans`, `--el-radius-lg`, `--el-step-2`, `--el-surface-border`, `--el-surface-elevated`, `--el-text-muted`, `--el-text-primary`, `--el-text-secondary` |

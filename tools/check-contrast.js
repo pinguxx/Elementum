@@ -63,6 +63,7 @@ const PAIRS = [
   ['--el-text-primary', '--el-surface-muted', 4.5, 'text-primary on surface-muted'],
   ['--el-text-secondary', '--el-surface-card', 4.5, 'text-secondary on surface-card'],
   ['--el-text-secondary', '--el-surface-elevated', 4.5, 'text-secondary on surface-elevated'],
+  ['--el-text-secondary', '--el-surface-muted', 4.5, 'text-secondary on surface-muted'],
   ['--el-text-muted', '--el-surface-card', 4.5, 'text-muted on surface-card'],
   ['--el-text-muted', '--el-surface-muted', 4.5, 'text-muted on surface-muted'],
   ['--el-color-primary-text', '--el-surface-card', 4.5, 'primary-text on surface-card'],

@@ -72,7 +72,7 @@ export class ElBadge extends Elementum {
 
     :host([variant="secondary"]) span {
       background: var(--el-surface-muted, #f1f5f9);
-      color: var(--el-text-muted, #475569);
+      color: var(--el-text-secondary, #334155);
       border: 1px solid var(--el-surface-border, #cbd5e1);
     }
 

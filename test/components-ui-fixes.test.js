@@ -10,6 +10,8 @@ import { ElTable } from '../src/components/el-table.js';
 import { ElChip } from '../src/components/el-chip.js';
 import { ElTimeline, ElTimelineItem } from '../src/components/el-timeline.js';
 import { ElProgress } from '../src/components/el-progress.js';
+import { ElBadge } from '../src/components/el-badge.js';
+import { ElDrawer } from '../src/components/el-drawer.js';
 
 test('<el-tooltip> has dark mode tokens and accessible high contrast bubble', () => {
   const tooltip = document.createElement('el-tooltip');
@@ -386,5 +388,25 @@ test('Overlays, Navigation, Card, Tabs, Breadcrumb, and Router comprehensive fix
   router.setAttribute('default', '/analytics');
   assert.ok(router.querySelector('el-route[path="/analytics"]').hasAttribute('active'));
   document.body.removeChild(router);
+});
+
+test('Regression #46 & #47: <el-badge variant="secondary"> uses --el-text-secondary and <el-drawer> exposes close-button/title parts with 44px mobile target', () => {
+  assert.match(
+    ElBadge.styles.cssText,
+    /:host\(\[variant="secondary"\]\)\s*span\s*\{[^}]*--el-text-secondary/
+  );
+
+  const drawer = document.createElement('el-drawer');
+  drawer.setAttribute('heading', 'Settings');
+  document.body.appendChild(drawer);
+  const closeBtn = drawer.shadowRoot.querySelector('button.close-btn[part="close-button"]');
+  const titleEl = drawer.shadowRoot.querySelector('h2.drawer-title[part="title"]');
+  assert.ok(closeBtn, 'expected button.close-btn[part="close-button"]');
+  assert.ok(titleEl, 'expected h2.drawer-title[part="title"]');
+  assert.match(
+    ElDrawer.styles.cssText,
+    /@media\s*\(pointer:\s*coarse\),\s*\(max-width:\s*640px\)\s*\{[^}]*\.close-btn\s*\{[^}]*44px/
+  );
+  document.body.removeChild(drawer);
 });
 

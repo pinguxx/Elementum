@@ -702,8 +702,11 @@ export class ElDrawer extends Elementum {
       font-size: 18px;
       cursor: pointer;
       color: var(--el-text-muted, #64748b);
-      width: 32px;
-      height: 32px;
+      width: var(--el-drawer-close-size, 32px);
+      height: var(--el-drawer-close-size, 32px);
+      min-width: var(--el-drawer-close-size, 32px);
+      min-height: var(--el-drawer-close-size, 32px);
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -751,6 +754,15 @@ export class ElDrawer extends Elementum {
       .drawer-footer {
         padding-left: var(--el-spacing-md, 16px);
         padding-right: var(--el-spacing-md, 16px);
+      }
+    }
+
+    @media (pointer: coarse), (max-width: 640px) {
+      .close-btn {
+        width: var(--el-drawer-close-size, 44px);
+        height: var(--el-drawer-close-size, 44px);
+        min-width: var(--el-drawer-close-size, 44px);
+        min-height: var(--el-drawer-close-size, 44px);
       }
     }
 
@@ -816,12 +828,13 @@ export class ElDrawer extends Elementum {
             : null}
 
         <div class="drawer-header" part="header">
-          <h2 id="drawer-title" class="drawer-title">
+          <h2 id="drawer-title" class="drawer-title" part="title">
             <slot name="header">${() => this.titleText.value}</slot>
           </h2>
           <button
             type="button"
             class="close-btn"
+            part="close-button"
             aria-label="Close drawer"
             @click=${() => this.close()}
           >
