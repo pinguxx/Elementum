@@ -62,7 +62,7 @@
 
 ---
 
-# Complete 115-Component Schema Contract (`custom-elements.json`)
+# Complete 116-Component Schema Contract (`custom-elements.json`)
 
 | Tag | Class | Attributes | Events | Slots | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -76,6 +76,7 @@
 | `<el-avatar>` | `ElAvatar` | src: string, alt: string, name: string, size: 'sm' \| 'md' \| 'lg', shape: 'circle' \| 'square', status: 'online' \| 'offline' \| 'busy' \| 'away' | — | — | User avatar with image fallback, automatic initials, and status indicator. |
 | `<el-avatar-group>` | `ElAvatarGroup` | max: number | — | — | Clustered avatar stack with overlapping borders. |
 | `<el-badge>` | `ElBadge` | variant: 'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'outline', count: string, label: string, size: 'sm' \| 'md' \| 'lg' | — | — | Minimal status indicator and notification badge. |
+| `<el-bones>` | `ElBones` | name: string, loading: boolean, auto: boolean, animation: 'wave' \| 'pulse' \| 'none', min-height: string | — | (default), fixture | Auto-generated, layout-matching skeleton loading boundary supporting runtime auto mode and build-time snapshot/SSR mode. |
 | `<el-border-beam>` | `ElBorderBeam` | size: number, duration: number, color-from: string, color-to: string, border-width: number, reverse: boolean | — | — | Luminous animated border ray highlight that circles any container perimeter. |
 | `<el-bottom-nav>` | `ElBottomNav` | value: string, label: string, fixed: boolean | change | (default) | Mobile-first bottom tab navigation bar with env(safe-area-inset-bottom) padding, aria-current="page" state, and keyboard arrow roving focus. |
 | `<el-bottom-nav-item>` | `ElBottomNavItem` | value: string, label: string, href: string, badge: string, active: boolean, disabled: boolean, haptic: boolean | — | icon, (default) | Individual tab item inside <el-bottom-nav> with optional href, icon slot, aria-current="page", and 99+ capped badge pill. |

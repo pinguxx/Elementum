@@ -1,5 +1,5 @@
 /**
- * Auto-generated React wrappers for all 115 @wcomp/elementum Web Components.
+ * Auto-generated React wrappers for all 116 @wcomp/elementum Web Components.
  * Generated from custom-elements.json via tools/generate-react-wrappers.js.
  */
 
@@ -96,6 +96,7 @@ export const ELEMENTUM_REACT_TAGS = Object.freeze([
   'el-sidebar-footer',
   'el-sidebar-trigger',
   'el-skeleton',
+  'el-bones',
   'el-slider',
   'el-sources',
   'el-spinner',
@@ -213,6 +214,7 @@ export const ElSidebarContent = createElementumReactComponent(React, 'el-sidebar
 export const ElSidebarFooter = createElementumReactComponent(React, 'el-sidebar-footer', {});
 export const ElSidebarTrigger = createElementumReactComponent(React, 'el-sidebar-trigger', {});
 export const ElSkeleton = createElementumReactComponent(React, 'el-skeleton', {});
+export const ElBones = createElementumReactComponent(React, 'el-bones', {});
 export const ElSlider = createElementumReactComponent(React, 'el-slider', {});
 export const ElSources = createElementumReactComponent(React, 'el-sources', {});
 export const ElSpinner = createElementumReactComponent(React, 'el-spinner', {});

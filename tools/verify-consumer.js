@@ -68,6 +68,8 @@ import { renderComponentToDSD } from '@wcomp/elementum/ssr';
 import { createAgUiStore, applyJsonPatch } from '@wcomp/elementum/ag-ui';
 import { createPressBehavior, createRovingFocus, createSelectionBehavior, createReorderBehavior, announce } from '@wcomp/elementum/behaviors';
 import { ElButton } from '@wcomp/elementum/components/el-button.js';
+import { ElBones } from '@wcomp/elementum/components/el-bones.js';
+import { registerBones, clearBones, hasBones } from '@wcomp/elementum/bones';
 
 assert.equal(typeof main.signal, 'function');
 assert.equal(typeof main.computed, 'function');
@@ -97,6 +99,14 @@ const dsd = renderComponentToDSD('el-button', ElButton, { variant: 'primary' }, 
 assert.ok(dsd.includes('<template shadowrootmode="open">'));
 assert.ok(dsd.includes('variant="primary"'));
 
+// Pure-Node Bones registry + DSD SSR
+registerBones('consumer-card', { w: 320, h: 120, bones: [[5, 16, 40, 20, 4]] });
+assert.equal(hasBones('consumer-card'), true);
+const bonesDsd = renderComponentToDSD('el-bones', ElBones, { name: 'consumer-card', loading: true });
+assert.ok(bonesDsd.includes('class="bone"'));
+assert.ok(bonesDsd.includes('min-height:120px;'));
+clearBones('consumer-card');
+
 // AG-UI store from installed package
 const store = createAgUiStore({ count: 1 });
 store.dispatch({ type: 'STATE_DELTA', delta: [{ op: 'replace', path: '/count', value: 42 }] });
@@ -110,7 +120,7 @@ assert.ok(fs.readFileSync(tokensPath, 'utf8').includes('--el-color-primary'));
 const cem = JSON.parse(fs.readFileSync(cemPath, 'utf8'));
 assert.ok(cem.modules.length >= 70);
 
-console.log('✔ All 9 ESM subpath exports & pure-Node SSR/AG-UI/Behaviors verified');
+console.log('✔ All 10 ESM subpath exports & pure-Node SSR/Bones/AG-UI/Behaviors verified');
 `
   );
   execFileSync(process.execPath, [esmTestFile], { cwd: consumerDir, stdio: 'inherit' });
@@ -130,11 +140,18 @@ console.log('✔ All 9 ESM subpath exports & pure-Node SSR/AG-UI/Behaviors verif
   if (!checkReport.valid || checkReport.totalTagsChecked < 1) {
     throw new Error(`Installed CLI check failed: ${checkJson}`);
   }
+  const bonesHelp = execFileSync(process.execPath, [cliBin, 'bones', '--help'], {
+    cwd: consumerDir,
+    encoding: 'utf8',
+  });
+  if (!bonesHelp.includes('elementum bones --url=')) {
+    throw new Error(`Installed CLI bones --help failed: ${bonesHelp}`);
+  }
   const installedBudget = path.join(consumerDir, 'node_modules', '@wcomp', 'elementum', 'size-budget.json');
   if (!fs.existsSync(installedBudget)) {
     throw new Error('size-budget.json missing from installed npm tarball');
   }
-  console.log('✔ Installed CLI `elementum check` & MCP server tarball smoke test passed');
+  console.log('✔ Installed CLI `elementum check`, `elementum bones --help` & MCP server tarball smoke test passed');
 
   // 5. Verify strict TypeScript consumer compilation against installed index.d.ts, signal.d.ts & core.d.ts
   const tsFile = path.join(consumerDir, 'verify-types.ts');

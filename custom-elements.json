@@ -3930,6 +3930,86 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/el-bones.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ElBones",
+          "tagName": "el-bones",
+          "description": "Auto-generated, layout-matching skeleton loading boundary supporting runtime auto mode and build-time snapshot/SSR mode.",
+          "superclass": {
+            "name": "Elementum",
+            "module": "src/index.js"
+          },
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Registered bone snapshot name."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When true, displays skeleton bones instead of slotted content."
+            },
+            {
+              "name": "auto",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Measures slotted content at runtime to generate matching skeleton bones automatically."
+            },
+            {
+              "name": "animation",
+              "type": {
+                "text": "'wave' | 'pulse' | 'none'"
+              },
+              "default": "'wave'",
+              "description": "Skeleton shimmer animation style."
+            },
+            {
+              "name": "min-height",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fallback minimum height reserved while loading with no snapshot height."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Real content to wrap and mask while loading."
+            },
+            {
+              "name": "fixture",
+              "description": "Optional representative fixture markup measured in auto mode when the default slot is empty."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "container",
+              "description": "Outer boundary wrapper."
+            },
+            {
+              "name": "bones",
+              "description": "Accessible status container holding generated bone placeholders."
+            },
+            {
+              "name": "bone",
+              "description": "Individual positioned skeleton bone rectangle."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/el-slider.js",
       "declarations": [
         {

@@ -420,6 +420,51 @@
       ]
     },
     {
+      "name": "el-bones",
+      "description": "Auto-generated, layout-matching skeleton loading boundary supporting runtime auto mode and build-time snapshot/SSR mode.",
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Registered bone snapshot name."
+        },
+        {
+          "name": "loading",
+          "description": "When true, displays skeleton bones instead of slotted content.",
+          "valueSet": "v"
+        },
+        {
+          "name": "auto",
+          "description": "Measures slotted content at runtime to generate matching skeleton bones automatically.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation",
+          "description": "Skeleton shimmer animation style.",
+          "values": [
+            {
+              "name": "wave"
+            },
+            {
+              "name": "pulse"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "min-height",
+          "description": "Fallback minimum height reserved while loading with no snapshot height."
+        }
+      ],
+      "references": [
+        {
+          "name": "Elementum Component Catalog",
+          "url": "https://elementum-sage.vercel.app/examples/index.html#el-bones"
+        }
+      ]
+    },
+    {
       "name": "el-border-beam",
       "description": "Luminous animated border ray highlight that circles any container perimeter.",
       "attributes": [

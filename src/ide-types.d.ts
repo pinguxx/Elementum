@@ -16,6 +16,7 @@ declare module "vue" {
     'el-avatar': HTMLElementTagNameMap['el-avatar'] & Record<string, any>;
     'el-avatar-group': HTMLElementTagNameMap['el-avatar-group'] & Record<string, any>;
     'el-badge': HTMLElementTagNameMap['el-badge'] & Record<string, any>;
+    'el-bones': HTMLElementTagNameMap['el-bones'] & Record<string, any>;
     'el-border-beam': HTMLElementTagNameMap['el-border-beam'] & Record<string, any>;
     'el-bottom-nav': HTMLElementTagNameMap['el-bottom-nav'] & Record<string, any>;
     'el-bottom-nav-item': HTMLElementTagNameMap['el-bottom-nav-item'] & Record<string, any>;
@@ -136,6 +137,7 @@ declare namespace svelteHTML {
     'el-avatar': Partial<HTMLElementTagNameMap['el-avatar']> & Record<string, any>;
     'el-avatar-group': Partial<HTMLElementTagNameMap['el-avatar-group']> & Record<string, any>;
     'el-badge': Partial<HTMLElementTagNameMap['el-badge']> & Record<string, any>;
+    'el-bones': Partial<HTMLElementTagNameMap['el-bones']> & Record<string, any>;
     'el-border-beam': Partial<HTMLElementTagNameMap['el-border-beam']> & Record<string, any>;
     'el-bottom-nav': Partial<HTMLElementTagNameMap['el-bottom-nav']> & Record<string, any>;
     'el-bottom-nav-item': Partial<HTMLElementTagNameMap['el-bottom-nav-item']> & Record<string, any>;

@@ -1,5 +1,5 @@
 /**
- * Auto-generated strict TypeScript definitions for @wcomp/elementum/react (115 components).
+ * Auto-generated strict TypeScript definitions for @wcomp/elementum/react (116 components).
  * Self-contained React-compatible types (no @types/react dependency required).
  */
 
@@ -821,6 +821,15 @@ export type ElSkeletonProps = ElementumComponentProps<ElementFor<'el-skeleton'>,
   height?: string;
 }, {}>;
 export declare const ElSkeleton: ElementumReactComponent<ElSkeletonProps>;
+
+export type ElBonesProps = ElementumComponentProps<ElementFor<'el-bones'>, {
+  name?: string;
+  loading?: boolean;
+  auto?: boolean;
+  animation?: 'wave' | 'pulse' | 'none';
+  'min-height'?: string;
+}, {}>;
+export declare const ElBones: ElementumReactComponent<ElBonesProps>;
 
 export type ElSliderProps = ElementumComponentProps<ElementFor<'el-slider'>, {
   value?: number;

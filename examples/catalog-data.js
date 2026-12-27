@@ -3928,6 +3928,71 @@ export const components = {
       }
     ]
   },
+  "el-bones": {
+    "tag": "el-bones",
+    "name": "Bones",
+    "category": "feedback",
+    "description": "Auto-generated, layout-matching skeleton loading boundary supporting runtime auto mode and build-time snapshot/SSR mode.",
+    "formAssociated": false,
+    "props": [
+      {
+        "name": "name",
+        "type": "text",
+        "default": "",
+        "description": "Registered bone snapshot name."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": true,
+        "description": "Displays skeleton bones while loading."
+      },
+      {
+        "name": "auto",
+        "type": "boolean",
+        "default": true,
+        "description": "Extracts matching bones from slotted content at runtime."
+      },
+      {
+        "name": "animation",
+        "type": "select",
+        "options": [
+          "wave",
+          "pulse",
+          "none"
+        ],
+        "default": "wave",
+        "description": "Skeleton shimmer animation style."
+      },
+      {
+        "name": "min-height",
+        "type": "text",
+        "default": "",
+        "description": "Minimum height reserved while loading without a snapshot."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "description": "Real content wrapped and masked while loading."
+      },
+      {
+        "name": "fixture",
+        "description": "Optional hidden fixture layout measured in auto mode when default content is empty."
+      }
+    ],
+    "events": [],
+    "examples": [
+      {
+        "title": "Auto Mode Card",
+        "code": "<el-bones auto loading animation=\"wave\" min-height=\"120px\">\n  <el-card style=\"padding:16px;\">\n    <div style=\"display:flex;gap:12px;align-items:center;\">\n      <el-avatar initials=\"EL\"></el-avatar>\n      <div>\n        <div style=\"font-weight:600;\">Elementum Bones</div>\n        <div style=\"font-size:0.875rem;opacity:0.75;\">Zero-drift skeleton boundary</div>\n      </div>\n    </div>\n    <el-button variant=\"primary\" style=\"margin-top:12px;\">Open</el-button>\n  </el-card>\n</el-bones>"
+      },
+      {
+        "title": "Named Snapshot Boundary",
+        "code": "<el-bones name=\"profile-card\" loading min-height=\"96px\"></el-bones>"
+      }
+    ]
+  },
   "el-spinner": {
     "tag": "el-spinner",
     "name": "Spinner",

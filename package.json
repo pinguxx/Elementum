@@ -67,6 +67,10 @@
     },
     "./react/runtime": "./src/react/runtime.js",
     "./behaviors": "./src/behaviors/index.js",
+    "./bones": {
+      "types": "./src/bones.d.ts",
+      "default": "./src/bones.js"
+    },
     "./agent": "./src/agent/index.js",
     "./testing": "./src/testing/index.js",
     "./tokens.css": "./src/tokens.css",
@@ -88,7 +92,7 @@
     "test:visual": "playwright test --config=playwright.visual.config.js",
     "test:visual:update": "playwright test --config=playwright.visual.config.js --update-snapshots",
     "test:catalog": "playwright test e2e/catalog-sweep.spec.js",
-    "typecheck": "tsc --noEmit --strict --lib es2022,dom --target es2022 src/index.d.ts src/signal.d.ts src/core.d.ts",
+    "typecheck": "tsc --noEmit --strict --lib es2022,dom --target es2022 src/index.d.ts src/signal.d.ts src/core.d.ts src/bones.d.ts",
     "verify:consumer": "node tools/verify-consumer.js",
     "verify:react": "node tools/verify-react.js",
     "verify:starters": "node tools/verify-starters.js",

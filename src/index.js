@@ -72,6 +72,17 @@ export { ElMenubar } from './components/el-menubar.js';
 
 // Base UI & shadcn/ui Complete Suite
 export { ElSkeleton } from './components/el-skeleton.js';
+export { ElBones } from './components/el-bones.js';
+export {
+  registerBones,
+  getBones,
+  hasBones,
+  clearBones,
+  subscribeBones,
+  selectBoneSnapshot,
+  extractBonesFromElement,
+  formatBoneStyle,
+} from './bones.js';
 export { ElBreadcrumb, ElBreadcrumbItem } from './components/el-breadcrumb.js';
 export { ElKbd } from './components/el-kbd.js';
 export { ElAlert } from './components/el-alert.js';

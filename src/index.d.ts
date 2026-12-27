@@ -691,6 +691,35 @@ export class ElSkeleton extends Elementum {
   height: Signal<string>;
 }
 
+export class ElBones extends Elementum {
+  name: Signal<string>;
+  loading: Signal<boolean>;
+  auto: Signal<boolean>;
+  animation: Signal<'wave' | 'pulse' | 'none'>;
+  minHeight: Signal<string>;
+  remeasure(): import('./bones.js').BoneSnapshot | null;
+  measureNow(): import('./bones.js').BoneSnapshot | null;
+}
+
+export {
+  registerBones,
+  getBones,
+  hasBones,
+  clearBones,
+  subscribeBones,
+  selectBoneSnapshot,
+  extractBonesFromElement,
+  formatBoneStyle,
+  ATOMIC_BONE_TAGS,
+} from './bones.js';
+export type {
+  BoneTuple,
+  BoneSnapshot,
+  ResponsiveBoneDefinition,
+  BoneDefinition,
+  ExtractBonesOptions,
+} from './bones.js';
+
 export class ElBreadcrumb extends Elementum {
   separator: Signal<string>;
 }
@@ -1310,6 +1339,7 @@ declare global {
     'el-context-menu': ElContextMenu;
     'el-menubar': ElMenubar;
     'el-skeleton': ElSkeleton;
+    'el-bones': ElBones;
     'el-breadcrumb': ElBreadcrumb;
     'el-breadcrumb-item': ElBreadcrumbItem;
     'el-kbd': ElKbd;
@@ -1428,6 +1458,7 @@ declare global {
       'el-context-menu': any;
       'el-menubar': any;
       'el-skeleton': any;
+      'el-bones': any;
       'el-breadcrumb': any;
       'el-breadcrumb-item': any;
       'el-kbd': any;

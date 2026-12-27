@@ -11,14 +11,14 @@
 
 ## Summary (`@wcomp/elementum@0.12.2`)
 
-- **Total Registered Custom Elements**: **115**
-- **🟢 Production Verified**: **115**
+- **Total Registered Custom Elements**: **116**
+- **🟢 Production Verified**: **116**
 - **🔵 Stable**: **0**
 - **🟡 Experimental**: **0**
-- **Instantiated in Unit Tests**: **115 / 115**
-- **Dedicated `test()` Blocks**: **97 / 115**
-- **Direct Real-Browser Playwright E2E**: **115 / 115** (Chromium, Firefox, WebKit)
-- **`@axe-core/playwright` WCAG 2.2 AA Audited**: **115 / 115**
+- **Instantiated in Unit Tests**: **116 / 116**
+- **Dedicated `test()` Blocks**: **98 / 116**
+- **Direct Real-Browser Playwright E2E**: **116 / 116** (Chromium, Firefox, WebKit)
+- **`@axe-core/playwright` WCAG 2.2 AA Audited**: **116 / 116**
 - **One-Command Full Verification**: `npm run verify:all`
 
 ## Per-Component Evidence Matrix
@@ -35,6 +35,7 @@
 | `<el-avatar>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-avatar-group>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-badge>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
+| `<el-bones>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-border-beam>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-bottom-nav>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |
 | `<el-bottom-nav-item>` | 🟢 Production Verified | ✅ Yes | ✅ Yes | ✅ Playwright | ✅ axe-core |

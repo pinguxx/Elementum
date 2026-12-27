@@ -612,13 +612,32 @@ export function isCliEntry(metaUrl, argv1 = process.argv[1]) {
 if (isCliEntry(import.meta.url)) {
   const args = process.argv.slice(2);
   const usageText =
-    `Usage:\n  npx @wcomp/elementum init [--dir=<path>] [--example] [--mcp-only] [--dry-run]\n  npx @wcomp/elementum check [files-or-dirs...] [--design=<path>] [--no-design] [--json]\n  npx @wcomp/elementum mcp`;
+    `Usage:\n  npx @wcomp/elementum init [--dir=<path>] [--example] [--mcp-only] [--dry-run]\n  npx @wcomp/elementum check [files-or-dirs...] [--design=<path>] [--no-design] [--json]\n  npx @wcomp/elementum bones --url=<url> [--routes=/] [--out=src/bones] [--widths=375,768,1280] [--wait=250] [--force] [--dry-run] [--json]\n  npx @wcomp/elementum mcp`;
 
   if (args[0] === 'mcp' || (args.length === 0 && !process.stdin.isTTY)) {
     const { startStdioServer } = await import('../mcp/server.js');
     startStdioServer();
   } else if (args.includes('--help') || args.includes('-h') || (args.length === 0 && process.stdin.isTTY)) {
+    if (args[0] === 'bones') {
+      const { BONES_USAGE } = await import('./bones-cli.js');
+      console.log(BONES_USAGE);
+      process.exit(0);
+    }
     console.log(usageText);
+    process.exit(0);
+  } else if (args[0] === 'bones') {
+    const { runBonesCli } = await import('./bones-cli.js');
+    const result = await runBonesCli(args.slice(1));
+    if (args.includes('--json')) {
+      console.log(JSON.stringify(result, null, 2));
+    } else if (result.help) {
+      console.log(result.message);
+    } else {
+      const prefix = result.dryRun ? '[dry-run] Would write' : 'Captured';
+      console.log(
+        `${prefix} ${result.count} bone definition(s) (${result.written.length} written, ${result.skipped.length} unchanged) -> ${result.registryPath}`
+      );
+    }
     process.exit(0);
   } else if (args[0] === 'check') {
     const checkArgs = args.slice(1);

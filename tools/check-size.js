@@ -20,6 +20,7 @@ const CORE_FILES = [
   ['@wcomp/elementum/elementum', 'src/elementum.js'],
   ['@wcomp/elementum/ssr', 'src/ssr.js'],
   ['@wcomp/elementum/behaviors', 'src/behaviors/index.js'],
+  ['@wcomp/elementum/bones', 'src/bones.js'],
   ['@wcomp/elementum/agent', 'src/agent/index.js'],
   ['@wcomp/elementum/testing', 'src/testing/index.js'],
   ['@wcomp/elementum/ag-ui', 'src/ag-ui.js'],
@@ -62,6 +63,7 @@ function measureTransitiveGzip(entryRelPath) {
 const PUBLIC_GRAPHS = [
   ['Core Runtime (elementum + signal + template)', 'src/elementum.js'],
   ['@wcomp/elementum/behaviors (transitive)', 'src/behaviors/index.js'],
+  ['@wcomp/elementum/bones (transitive)', 'src/bones.js'],
   ['@wcomp/elementum/agent (transitive)', 'src/agent/index.js'],
   ['@wcomp/elementum/testing (transitive)', 'src/testing/index.js'],
   ['@wcomp/elementum/ssr (transitive)', 'src/ssr.js'],
